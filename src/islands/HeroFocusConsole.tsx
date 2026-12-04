@@ -91,7 +91,7 @@ export default function HeroFocusConsole({ lang = 'id', tabs }: Props) {
           <button
             type="button"
             data-project-trigger={active.triggerId}
-            class="btn-interactive font-mono text-[11px] text-secondary hover:underline px-2 py-2 min-h-[44px] cursor-pointer"
+            class="btn-interactive font-mono text-[11px] text-accent hover:underline px-2 py-2 min-h-[44px] cursor-pointer"
           >
             {active.actionLabel}
           </button>

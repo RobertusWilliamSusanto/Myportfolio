@@ -109,7 +109,7 @@ export default function YoloDemo() {
 
       {/* 3. Draggable Split Line Handle */}
       <div
-        class="absolute top-0 bottom-0 w-0.5 bg-secondary shadow-[0_0_8px_rgba(52,211,153,0.8)] pointer-events-none z-20"
+        class="absolute top-0 bottom-0 w-0.5 bg-secondary shadow-[0_0_8px_var(--slider-glow)] pointer-events-none z-20"
         style={{ left: `${sliderPos}%` }}
       >
         <div
