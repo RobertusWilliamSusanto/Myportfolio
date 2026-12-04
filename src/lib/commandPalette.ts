@@ -38,7 +38,11 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     label: s.label,
     hint: s.hint,
     run: () => {
-      document.getElementById(s.id)?.scrollIntoView({ behavior: 'auto' });
+      if (window.__smoothScroll) {
+        window.__smoothScroll.scrollTo('#' + s.id);
+      } else {
+        document.getElementById(s.id)?.scrollIntoView({ behavior: 'auto' });
+      }
     }
   }));
 
@@ -117,6 +121,7 @@ export function openCommandPalette(
     dialog = document.createElement('dialog');
     dialog.id = 'cmd-palette-dialog';
     dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('data-lenis-prevent', '');
     dialog.setAttribute('aria-label', isId ? 'Menu perintah cepat' : 'Quick command palette');
     dialog.className =
       'project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/40 rounded-2xl p-0 max-w-lg w-[92vw] text-on-surface shadow-2xl m-auto z-[220] focus:outline-none';
@@ -178,7 +183,7 @@ export function openCommandPalette(
 
   const closeDialog = (restoreFocus = true) => {
     if (dialog && dialog.open) dialog.close();
-    document.body.style.overflow = '';
+    window.__smoothScroll?.start();
     if (restoreFocus && triggerEl && document.contains(triggerEl)) {
       requestAnimationFrame(() => triggerEl.focus());
     }
@@ -220,7 +225,7 @@ export function openCommandPalette(
   };
 
   dialog.onclose = () => {
-    document.body.style.overflow = '';
+    window.__smoothScroll?.start();
   };
   dialog.onclick = (e: MouseEvent) => {
     if (e.target === dialog) closeDialog(true);
@@ -233,11 +238,11 @@ export function openCommandPalette(
   renderList();
   if (!dialog.open) {
     dialog.showModal();
-    document.body.style.overflow = 'hidden';
+    window.__smoothScroll?.stop();
     input.focus();
     const panel = dialog.firstElementChild;
     if (panel) {
-      void lazyAnimate(panel, { opacity: [0.4, 1], transform: ['translateY(6px) scale(0.985)', 'translateY(0) scale(1)'] }, { duration: 0.18 });
+      void lazyAnimate(panel, { opacity: [0.3, 1], filter: ['blur(6px)', 'blur(0px)'], transform: ['translateY(8px) scale(0.985)', 'translateY(0) scale(1)'] }, { duration: 0.22 });
     }
   }
 }
