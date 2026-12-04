@@ -1,3 +1,7 @@
+> [!NOTE]
+> **Superseded by `docs/DECISION_REPORT_v2.md` (2026-12-05).**
+> `docs/DECISION_REPORT_v2.md` supersedes this document for architecture, visual system, and budget baselines. That audit confirmed Option A (Astro 7 + Preact 11 + strict TypeScript) with Candidate 1 Midnight Emerald and Sunset Coral, shipped via PR-1 (`978ed8a`), PR-2 (`8f6e134`), and PR-3 (`chore/a11y-docs-v2`).
+
 # Interaction Direction & Framework Decision Report
 
 - **Branch:** `exp/interaction-direction` (branched from `feat/motion-ux-upgrade` HEAD `aa90c9b`)

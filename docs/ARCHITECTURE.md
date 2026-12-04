@@ -14,7 +14,7 @@ This repository hosts the active **Astro + Preact + Tailwind CSS v4** static por
 
 | Layer | Technology | Declared (`package.json`) | Locked (`package-lock.json`) | Role |
 | --- | --- | --- | --- | --- |
-| Static Framework | Astro | `^7.4.1` | `7.4.1` | Static HTML compilation & i18n routing (`src/pages/`) |
+| Static Framework | Astro | `^7.4.1` | `7.4.14` | Static HTML compilation & i18n routing (`src/pages/`) |
 | Interactive Islands | Preact + `@astrojs/preact` | `^11.0.1` / `^6.1.0` | `11.0.1` / `6.1.0` | Selective hydration (`client:visible`, `client:idle`) |
 | Lazy Motion Engine | `motion` (`motion/mini`) | `14.12.0` | `14.12.0` | Lazy-imported WAAPI micro-choreography (MIT) |
 | Styling | Tailwind CSS + `@tailwindcss/vite` | `^4` / `^4.3.3` | `4.2.1` / `4.3.3` | Design tokens (`@theme`) & utility CSS |
@@ -35,11 +35,13 @@ flowchart LR
   subgraph BuildTime["Build Time (astro build)"]
     JSON["src/data/profile.json"] -->|"Zod parse"| Data["src/data/profile.ts"]
     Schema["src/data/schema.ts"] --> Data
-    Data --> AstroPages["src/pages/{index,en/index}.astro"]
+    Data -->|"Unify specs"| Catalog["src/data/projectCatalog.ts"]
+    Catalog --> AstroPages["src/pages/{index,en/index}.astro"]
     MainPage["src/components/MainPage.astro"] --> AstroPages
-    CSS["src/styles/{global,motion}.css"] -->|"Tailwind v4 Vite"| InlineCSS["Inlined CSS (~48.8 KB)"]
+    CSS["src/styles/{global,motion}.css"] -->|"Tailwind v4 Vite"| InlineCSS["Inlined CSS (56,155 B raw / 10,790 B gz)"]
     InlineCSS --> DistHTML["dist/index.html & dist/en/index.html"]
-    Islands["src/islands/{ProjectFilter,ProjectModal,YoloDemo}.tsx"] -->|"Preact JS chunks"| DistAstro["dist/_astro/*.js"]
+    Islands["src/islands/{HeroFocusConsole,ProjectFilter,CipherPreview,YoloDemo,ProjectModal,CommandPalette}.tsx"] -->|"Preact JS chunks"| DistAstro["dist/_astro/*.js"]
+    LazyLib["src/lib/{lazyMotion,commandPalette}.ts"] -->|"On-demand chunks"| DistAstro
     Public["public/{fonts,images,js,CV.pdf,robots.txt,sitemap.xml}"] -->|"Copied verbatim"| DistStatic["dist/{fonts,images,js,...}"]
   end
 
@@ -71,9 +73,9 @@ flowchart LR
 | `src/lib/` | Lazy-loaded utilities (`lazyMotion.ts`, `commandPalette.ts`) | Dynamically imported on interaction; 0 B before LCP |
 | `src/data/` | `profile.json`, `schema.ts` (Zod), `profile.ts` (`ProfileSchema.parse`, `getLocalized`), `projectCatalog.ts` (`getPublicProjectCatalog`) | Imported by `BaseLayout`, `Hero`, `Projects`, `Experience`, `Skills`, `Education`, `MainPage` |
 | `src/styles/` | `global.css` (Tailwind v4 + `@font-face` + `@theme` tokens), `motion.css` (animations + filter rules) | `global.css` imported by `BaseLayout.astro` |
-| `public/` | Static assets copied directly to `dist/`: `fonts/`, `images/`, `js/{main,motion}.js`, `CV.pdf`, `robots.txt`, `sitemap.xml`, `favicon.ico`, plus fallback photos (`profile.png`, `project-ai.jpg`, `Kriptografi.jpg`, `project-todo.jpg`) | Served from `/` by Astro & Vercel |
+| `public/` | Static assets copied directly to `dist/`: `fonts/`, `images/`, `js/{main,motion}.js`, `CV.pdf`, `robots.txt`, `sitemap.xml`, `favicon.ico`, plus optimized hero/demo media | Served from `/` by Astro & Vercel |
 | `api/` | `api/README.md` reserving future Vercel serverless functions (e.g., AI chatbot) | Reserved; no active `.ts`/`.js` endpoints |
-| `docs/` | Technical documentation (`AGENT.md`, `ARCHITECTURE.md`, `AUDIT_REPORT.md`, `DECISION_REPORT.md`) | Human & AI onboarding/audit docs; zero runtime coupling |
+| `docs/` | Technical documentation (`AGENT.md`, `ARCHITECTURE.md`, `AUDIT_REPORT.md`, `DECISION_REPORT.md` superseded, `DECISION_REPORT_v2.md`) | Human & AI onboarding/audit docs; zero runtime coupling |
 | `tests/` | `test-functional.mjs`, `test-content-parity.mjs`, `test-motion-budgets.mjs` (`npm run test:motion`), fixtures & allowlist | Executed via `node tests/...` and `npm run test:motion` |
 | `scripts/` | 4 QA/Lighthouse scripts (`run-quality-gate.mjs`, `run-gate.mjs`, `verify-final.mjs`, `capture-viewports.js`) | Executed manually; not wired into `npm test` |
 | `dist/`, `.astro/`, `screenshots/` | Generated build outputs, Astro cache, and local screenshots (gitignored) | Generated locally |
@@ -100,7 +102,7 @@ flowchart LR
   - `ProjectFilter.tsx` (`client:visible` in `Projects.astro`): Computes domain counts dynamically from `[data-domain]` cards, slides a compositor `translate3d`/`scaleX` `.filter-indicator-pill`, runs `motion/mini` FLIP card transitions on interaction, listens for `ProjectPeek` `<details>` toggles, hides non-matching cards (`hidden` + `inert` + `aria-hidden="true"`), and announces filtered counts via `aria-live="polite"`.
   - `CipherPreview.tsx` (`client:visible` inside Card 3): Interactive classical-cipher sandbox (`role="radiogroup"` for Caesar/Vigenere/Affine with `[Edit Text]` lazy `<input>` trigger to keep initial TBT near zero).
   - `YoloDemo.tsx` (`client:visible` in `Projects.astro`): Interactive drag/keyboard (`ArrowLeft`/`ArrowRight`) comparison slider using `clipPath: inset(0 0 0 ${sliderPos}%)` over two `<picture>` layers of `/project-ai.jpg`.
-  - `ProjectModal.tsx` (`client:idle` in `MainPage.astro`, receives `catalog={projectCatalog}`): Attaches a global `document` click listener for `[data-project-trigger]` attributes (`yolo`, `sibarista`, `kriptografi`, `portfolio`, `expense-tracker`, `partsbin`), opens `<dialog>` (`backdrop:bg-black/85`, no fullscreen backdrop blur) via `showModal()`, renders WAI-ARIA APG `Overview`/`Architecture`/`Stack` tabs with `lazyAnimate`, traps `Tab`/`Shift+Tab`, restores trigger focus on close, and animates via `@starting-style` + `transition-behavior: allow-discrete` (`[UNVERIFIED on Safari/Firefox]`).
+  - `ProjectModal.tsx` (`client:idle` in `MainPage.astro`, receives `catalog={projectCatalog}`): Attaches a global `document` click listener for `[data-project-trigger]` attributes (`yolo`, `sibarista`, `kriptografi`, `portfolio`, `expense-tracker`, `partsbin`), opens `<dialog>` (`backdrop:bg-black/85`, `overscroll-behavior: contain`) via `showModal()`, renders WAI-ARIA APG `Overview`/`Architecture`/`Stack` tabs with `lazyAnimate`, traps `Tab`/`Shift+Tab`, restores trigger focus on close, and animates via `@starting-style` + `transition-behavior: allow-discrete` (`[UNVERIFIED on Safari/Firefox]`).
   - `CommandPalette.tsx` (`client:idle` in `MainPage.astro`, returns `null`): Prefetches `src/lib/commandPalette.ts` on pointer/focus of `#cmd-palette-open` and mounts an on-demand `<dialog>` command palette on click or `Ctrl/Cmd+K`, deriving project entries from `#projects-grid` DOM cards to avoid duplicating JSON in HTML.
 - **Cross-Cutting DOM Controllers (`public/js/`)**:
   - `main.js`: Exposes `window.openDirectEmail` and `window.copyEmailAddress` (updates `#clipboard-live` `aria-live`, toggles checkmark icon, syncs `aria-label` in copied state); binds `.theme-toggle-btn` (progressive `document.startViewTransition` crossfade, `[UNVERIFIED on Safari/Firefox]`), mobile drawer, and `IntersectionObserver` active-nav highlighting with `translate3d`/`scaleX` indicators (`#desktop-nav-indicator`, `#bottom-nav-indicator`) measured lazily on `load`/`fonts.ready`/`resize`.
@@ -122,18 +124,19 @@ flowchart LR
 ## 8. State Management
 
 No global state library (Redux/Zustand/Nano Stores) is used. State is localized to:
-- **Theme Preference**: Persisted in `localStorage.getItem('theme')` (`'light'` | `'dark'`) and mirrored onto `document.documentElement.classList` (`BaseLayout.astro:88-107`, `public/js/main.js:56-70`).
-- **UI Island State**: `ProjectFilter` (`active: string`), `ProjectModal` (`selectedId: string | null` + `document.body.style.overflow`), `YoloDemo` (`sliderPos: number`, `isDragging: boolean`).
+- **Theme Preference**: Persisted in `localStorage.getItem('theme')` (`'light'` | `'dark'`) and mirrored onto `document.documentElement.classList` (`BaseLayout.astro:88-107`, `public/js/main.js:90-114`).
+- **UI Island State**: `HeroFocusConsole` (`activeFocus`), `ProjectFilter` (`active: string`), `CipherPreview` (`mode`, `plaintext`, `isEditing`), `YoloDemo` (`sliderPos: number`, `isDragging: boolean`), `ProjectModal` (`selectedId: string | null`, `activeTab`), `CommandPalette` (lazy dialog mount state in `commandPalette.ts`).
 - **DOM Attribute Bridge**: `ProjectFilter` communicates with static Astro `<article>` cards by mutating `#projects-grid[data-active-filter]`; Astro triggers communicate with `ProjectModal` via `[data-project-trigger]` DOM attributes.
 
 ---
 
 ## 9. Styling & Design System
 
-- **Tailwind CSS v4**: Loaded via `@tailwindcss/vite` (`astro.config.mjs:20`) and `@import "tailwindcss";` (`src/styles/global.css:1`). `build.inlineStylesheets: 'always'` embeds `48,804 B` of compiled CSS into `<style>` tags inside each HTML file.
-- **Design Tokens (`src/styles/global.css:22-102`)**:
-  - **Dark Theme (`:root`, default)**: `--surface: #131313`, `--surface-container-lowest: #0e0e0e`, `--surface-container-low: #1c1b1b`, `--surface-container: #201f1f`, `--surface-container-high: #2a2a2a`, `--primary: #ffffff`, `--on-surface: #e5e2e1`, `--on-surface-variant: #c4c7c9`, `--outline: #8e9193`, `--secondary: #34d399` (emerald accent), `--dot-color: rgba(255, 255, 255, 0.045)`.
-  - **Light Theme (`html.light`)**: `--surface: #f8f9fa`, `--surface-container-low: #f1f3f5`, `--primary: #121212`, `--on-surface: #1a1a1a`, `--secondary: #059669`, `--dot-color: rgba(18, 18, 18, 0.06)`.
+- **Tailwind CSS v4**: Loaded via `@tailwindcss/vite` (`astro.config.mjs:20`) and `@import "tailwindcss";` (`src/styles/global.css:1`). `build.inlineStylesheets: 'always'` embeds `56,155 B` raw (`10,790 B` gz measured) of compiled CSS into `<style>` tags inside each HTML file.
+- **Design Tokens (`src/styles/global.css:22-137`, Candidate 1 60/30/10 Midnight Emerald + Sunset Coral)**:
+  - **Dark Theme (`:root`, default)**: 60% surface `--surface: #071D16`, `--surface-container-lowest: #04120E`, 30% cards/panels `--surface-container-low: #0B2A20`, `--surface-container: #10372A`, `--surface-container-high: #144433`, `--primary: #ECFDF5`, `--on-surface: #D6F7E8`, `--on-surface-variant: #A7D7C2`, `--outline: #7AB89D`, `--secondary: #6ED4AA`, and 10% coral accent `--accent: #FF806A` / `--on-accent: #2B0B0F`.
+  - **Light Theme (`html.light`)**: `--surface: #F4FAF7`, `--surface-container-low: #E8F3EE`, `--surface-container: #DCEBE4`, `--primary: #071D16`, `--on-surface: #0B261D`, `--on-surface-variant: #245240`, `--secondary: #174D38`, `--accent: #B32F2D` / `--on-accent: #FFFFFF`.
+  - **Hit-Target Rules (`src/styles/global.css:151-172`)**: `[data-project-trigger]::before` expands card trigger touch targets to at least `44x44px` out of flow (`position: absolute`).
   - **Motion Tokens (`:root`)**: `--duration-instant: 100ms`, `--duration-fast: 150ms`, `--duration-base: 250ms`, `--duration-slow: 500ms`, `--duration-hero: 650ms`, `--ease-standard: cubic-bezier(0.22, 1, 0.36, 1)`, `--ease-decelerate: cubic-bezier(0, 0, 0.2, 1)`, `--ease-accelerate: cubic-bezier(0.4, 0, 1, 1)`, `--stagger-step: 60ms`, `--motion-distance-sm: 8px`, `--motion-distance-md: 16px`.
   - **Typography**: `'Geist'` (`--font-sans`, `/fonts/geist-latin.woff2`) and `'JetBrains Mono'` (`--font-mono`, `/fonts/jetbrains-mono-latin.woff2`).
 - **Responsive Breakpoints**: Standard Tailwind breakpoints (`sm` 640px, `md` 768px, `lg` 1024px) inside `max-w-[1280px]` containers; mobile uses `BottomNav` + `MobileDrawer` below `lg`, desktop uses top `#desktop-nav` at `lg+`.
@@ -170,9 +173,19 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 ## 12. Performance Strategy
 
 - **Zero-JS by Default & Lazy Motion**: Static sections ship pure HTML; 6 islands hydrate selectively (`client:idle` or `client:visible`), while `motion/mini` (`14.12.0`, `4,373 B` gz measured in Vite) and `commandPalette.ts` load ONLY dynamically after LCP / user interaction.
-- **Asset Strategy**: Hero avatar uses `<picture>` with AVIF/WebP (`/images/profile-352.avif` ~11.6 KB, `.webp` ~12.5 KB) and `fetchpriority="high"`; `YoloDemo` uses responsive `480w`/`800w`/`1200w` AVIF/WebP with `loading="lazy"` (`~24-86 KB`). Unoptimized `/project-ai.jpg` (`1.45 MB`) and `/Kriptografi.jpg` (`440 KB`) remain as fallbacks.
+- **Asset Strategy**: Hero avatar uses `<picture>` with AVIF/WebP (`/images/profile-352.avif` ~11.6 KB, `.webp` ~12.5 KB) and `fetchpriority="high"`; `YoloDemo` uses responsive `480w`/`800w`/`1200w` AVIF/WebP with `loading="lazy"` (`~24-86 KB`). Unoptimized legacy JPG fallbacks and `src/fonts` duplicates were pruned (`dist/` total raw size reduced to `1,374,820 B` / `1.31 MB`).
 - **Font Loading**: Self-hosted Latin subset `.woff2` (`geist-latin.woff2` 29.4 KB preloaded, `jetbrains-mono-latin.woff2` 31.4 KB).
-- **Observed Tiered Budgets (`npm run test:motion`, Phase D vs `aa90c9b`)**: Critical JS `4,464 B` (`+0 / +3,072 B`), New Deferred JS `+12,426 / +30,720 B` (`page-total: 32,211 B` including pre-existing `19,785 B`), Inline CSS `11,235 B` (`+469 B` vs `aa90c9b`, `+1,590 B` vs `acf6c6b`), `afterLcp` enforced, `4x-CPU TBT < 250ms` (measured `46–181 ms`). Lighthouse Perf `>= 95`, A11y/BP/SEO `100`, CLS `<= 0.05`.
+- **Final Measured Performance Budgets (`[MEASURED]` post-PR-2 / PR-3 build)**:
+
+| Metric | Budget Cap | Measured Value (`[MEASURED]`) |
+| :--- | :--- | :--- |
+| Critical JS (`main.js` + `motion.js`) | `<= 7,536 B` gz (`+3,072 B` delta vs `aa90c9b`) | `4,514 B` gz (`+50 B` delta) |
+| Deferred JS (new vs `aa90c9b`) | `<= +30,720 B` gz | `+8,924 B` gz (`page-total: 28,709 B` gz) |
+| Inline CSS (`<style>` in HTML) | `<= +4,096 B` gz vs `aa90c9b` | `10,790 B` gz (`+24 B` vs `aa90c9b`, `+1,145 B` vs `acf6c6b`) |
+| Pre-LCP Astro/Preact Chunks (`afterLcp`) | `0` chunks before LCP | `0` chunks (`9` eager chunks load `>= 492 ms`) |
+| `4x-CPU TBT` (`npm run test:motion`) | `< 250 ms` | `133–159 ms` |
+| Total `dist/` Raw Size | `<= 1.6 MB` | `1,374,820 B` (`1.31 MB`) |
+| Lighthouse Mobile (`run-quality-gate.mjs`) | Perf `>= 95`, A11y/BP/SEO `= 100`, CLS `< 0.05` | Perf `96`, A11y `100`, BP `100`, SEO `100`, CLS `0.0005`, TBT `35 ms` |
 
 ---
 
@@ -188,7 +201,7 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 - **Secrets**: None stored in repository; `.env*` ignored via `.gitignore:22-23`.
 - **XSS / Injection**: Astro escapes template expressions; no `dangerouslySetInnerHTML` in `src/`; `BaseLayout.astro:110` injects `JSON.stringify(personSchema)` into JSON-LD; external links include `rel="noopener noreferrer"`.
 - **HTTP Headers (`vercel.json:47-54`)**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`. Missing CSP, HSTS, and `Permissions-Policy` (`F-010`).
-- **Dependencies**: `npm audit` reports 19 vulnerabilities largely due to unused `next@16.1.6` (`F-002`).
+- **Dependencies**: `npm audit` reports **`0 vulnerabilities`** (`[MEASURED]`; legacy Next.js dependencies removed and `astro` updated to `7.4.14`).
 
 ---
 
@@ -196,13 +209,11 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 
 | Suite / Script | Tooling | Scope | Current Status |
 | --- | --- | --- | --- |
-| `tests/test-functional.mjs` | Puppeteer + Chrome | Verifies switcher, filter buttons, `ProjectModal` open, and copy email on `dist/{index,en/index}.html` | **Passing** (exit `0`) |
-| `tests/test-content-parity.mjs` | Puppeteer + fixture | Verifies 15 forbidden terms and exact ID/EN text parity for 6 projects, 4 experiences, education, 6 certifications | **Passing** (exit `0`) |
-| `tests/test-motion-budgets.mjs` (`npm run test:motion`) | Node + Puppeteer | Asserts JS/CSS gzip deltas vs Phase 0 baseline, zero `transition: all` / non-compositor keyframes, and `prefers-reduced-motion` runtime behavior | **Passing** (exit `0`) |
-| `scripts/run-quality-gate.mjs` | Puppeteer + Lighthouse | 5-run mobile Lighthouse + console error gate on `localhost:4175` | Manual execution only |
+| `npm test` (`test-functional` + `test-content-parity`) | Puppeteer + Chrome | Verifies switcher, filter buttons, `ProjectModal` open, copy email, forbidden terms, and ID/EN parity on `dist/{index,en/index}.html` | **Passing** (exit `0`) |
+| `tests/test-motion-budgets.mjs` (`npm run test:motion`) | Node + Puppeteer | Asserts JS/CSS gzip deltas, `afterLcp`, zero non-compositor keyframes, `4x-CPU TBT < 250 ms`, and `prefers-reduced-motion` | **Passing** (exit `0`, `133–159 ms` TBT) |
+| `scripts/run-quality-gate.mjs` | Puppeteer + Lighthouse | 5-run mobile Lighthouse + console error gate on `localhost:4175` | **Passing** (exit `0`, Perf `96`, A11y/BP/SEO `100`) |
 | `scripts/run-gate.mjs` | Puppeteer + Lighthouse | Visual screenshots, CLS, 4× CPU long-task check, 3-run Lighthouse | Manual execution only |
 | `npx tsc --noEmit` | TypeScript | Checks `src/**/*.ts(x)` only (excludes `.astro`) | **Passing** (exit `0`) |
-| `npx eslint .` | ESLint (`eslint-config-next`) | Misconfigured for Next.js; scans `dist/`, `.astro/`, `_legacy/` | **Failing** (179 issues, `F-006`) |
 
 ---
 
@@ -241,23 +252,26 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
    - *Decision*: Keep Astro 7 + Preact 11 and add `motion@14.12.0` (`motion/mini`, `4,373 B` gz, MIT, lazy-imported only on interaction via `src/lib/lazyMotion.ts`); reject `gsap@3.15.1` (`49,016 B` gz, non-MIT license) and `lenis@1.3.28` (`6,099 B` gz, `< 14d` release age, `+10 ms` LH TBT overhead to `105 ms`).
    - *Consequences*: `0 B` added to critical LCP path (`Critical JS +0 B`), full interactive islands (`HeroFocusConsole`, `CipherPreview`, `ProjectFilter` FLIP, `ProjectModal` tabs, `CommandPalette`), and reversible per-commit rollout.
 
+6. **ADR-006: Candidate 1 60/30/10 In-Place Visual Redesign (`DECISION_REPORT_v2.md`)**
+   - *Context*: Owner reported stale perceived aesthetics despite high Lighthouse scores.
+   - *Decision*: Keep Option A (Astro 7 + Preact 11 + strict TypeScript) and apply Candidate 1 Midnight Emerald (60/30) + Sunset Coral (10) tokens, asymmetric 2-column Hero layout, balanced Bento project cards, and single-source `ProjectModal` (`projectCatalog.ts`). Reject `<ClientRouter />`, TS-to-JS conversion, `content-visibility: auto`, and `container-type: inline-size` after spike measurements showed `perf` and `4x-CPU TBT` regressions.
+   - *Consequences*: Shipped across PR-1 (`978ed8a`), PR-2 (`8f6e134`), and PR-3 (`chore/a11y-docs-v2`) with all WCAG 2.2 AA contrast pairs passing and `4x-CPU TBT` cut to `133–159 ms`.
+
 ---
 
 ## 17. Known Tech Debt & Risks
 
 | Risk / Debt | Audit Finding IDs | Summary |
 | --- | --- | --- |
-| Broken ESLint & missing `.astro` typecheck | `F-006` | `eslint` targets Next.js and scans `dist/` (out-of-scope follow-up; `F-001` resolved). |
-| Vulnerable & dead dependencies | `F-002`, `F-003` | Unused `next@16.1.6` introduces Critical/High `npm audit` alerts alongside dead `app/`/`_legacy/`. |
-| Content duplication & ignored `public` flag | `F-007` | `ProjectModal`, `ProjectFilter`, `About`, `Experience`, `Skills`, `Projects` hardcode data instead of reading `profile.ts`. |
-| Unoptimized fallback assets & duplicate `public/` | `F-008` | 1.45 MB `project-ai.jpg` and duplicate root asset folders remain (`F-009` resolved). |
+| Missing `.astro` typecheck & ESLint | `F-006` | `npx tsc --noEmit` skips `.astro` templates until `@astrojs/check` is adopted. |
+| Remaining component hardcoding & ignored `public` flag | `F-007` | `ProjectModal`, `Projects`, and `ProjectPeek` share `src/data/projectCatalog.ts`; `About`, `Experience` tags, and `Skills` items still live inside templates. |
 | Missing CSP/HSTS & CI automation | `F-010`, `F-012` | Inline `onclick` handlers block strict CSP; no GitHub Actions workflow runs gates on PRs. |
 
 ---
 
 ## 18. Extension Guide
 
-- **Add a Project** (current system; see `AGENT.md` for step-by-step): Update `src/data/profile.json` (`projects[]`), add/update card markup in `src/components/Projects.astro` (`data-domain`, `data-project-trigger`), add entry in `src/islands/ProjectModal.tsx` (`PROJECT_DETAILS`), update filter counts in `src/islands/ProjectFilter.tsx` (`FILTERS`), and update `tests/test-content-parity.mjs` / fixture.
+- **Add a Project** (see `AGENT.md` for step-by-step): Update `src/data/profile.json` (`projects[]`), add the matching entry in `src/data/projectCatalog.ts` (`PROJECT_SPECS`), add card markup in `src/components/Projects.astro` (`data-domain`, `data-project-trigger`), and update `tests/test-content-parity.mjs` / fixture. `ProjectModal.tsx` and `ProjectFilter.tsx` read `projectCatalog` and DOM `[data-domain]` cards dynamically.
 - **Add a New Page (e.g., `/blog` or `/projects/[slug]`)**: Create `src/pages/<route>.astro` and `src/pages/en/<route>.astro` wrapping `<BaseLayout lang={lang}>`, add routes to `public/sitemap.xml` (or adopt `@astrojs/sitemap`), and link from `Navbar.astro`/`MobileDrawer.astro`.
 - **Add a Blog Post (Recommended Pattern)**: Use Astro Content Collections (`src/content/blog/{id,en}/*.md` or `.mdx`) with a Zod `content.config.ts` schema, dynamic routes `src/pages/blog/[slug].astro` & `src/pages/en/blog/[slug].astro`, and `hreflang` mapping.
 - **Add a Language**: Add locale code to `astro.config.mjs` `locales`, extend `LocalizedStringSchema` in `src/data/schema.ts` and `Lang` in `src/data/profile.ts`, add `src/pages/<locale>/index.astro`, update `BaseLayout.astro` (`hreflang`, `og:locale`, JSON-LD), `Navbar.astro`/`MobileDrawer.astro` switchers, and `public/sitemap.xml`.

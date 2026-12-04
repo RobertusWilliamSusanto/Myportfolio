@@ -2,7 +2,7 @@
 
 ## 1. Project Snapshot
 Bilingual (`id` default at `/`, `en` at `/en`) static personal portfolio for Robertus William Susanto, deployed on Vercel (`dist/`).
-Built with **Astro 7.4.1** (`output: 'static'`), **Preact 11.0.1** islands, **Tailwind CSS 4.2.1**, **Zod 4.6.7**, and **TypeScript 5.9.3**.
+Built with **Astro 7.4.14** (`output: 'static'`), **Preact 11.0.1** islands, **Tailwind CSS 4.2.1**, **Zod 4.6.7**, and **TypeScript 5.9.3**.
 Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance, strict content accuracy, and WCAG 2.2 AA accessibility.
 
 ---
@@ -15,18 +15,19 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 | Dev server | `npm run dev` | Runs `astro dev` (local preview with HMR). |
 | Production build | `npm run build` | Runs `astro build` -> emits `dist/index.html`, `dist/en/index.html`, `dist/_astro/*` (~2.2s, exit `0`). |
 | Preview build | `npm run preview` | Runs `astro preview` serving `dist/`. |
-| Typecheck (`.ts`/`.tsx`) | `npm run typecheck` (`npx tsc --noEmit`) | Exit `0` for `src/**/*.ts(x)`. Does **not** check `.astro` files (`@astrojs/check` not installed). |
-| Lint | *Not configured* | Legacy `eslint-config-next` removed in cleanup (`F-003`); Astro ESLint + `@astrojs/check` remain follow-up (`F-006`). |
+| Typecheck (`.ts`/`.tsx`) | `npm run typecheck` (`npx tsc --noEmit`) | Exit `0` for `src/**/*.ts(x)`. Excludes `.astro` files (`@astrojs/check` not installed). |
+| Combined functional suite | `npm test` | **Passes** (`exit 0`); runs `test-functional.mjs` + `test-content-parity.mjs`. |
+| Lint | *Not configured* | Legacy `eslint-config-next` removed (`F-003` resolved); Astro ESLint + `@astrojs/check` remain follow-up (`F-006`). |
 | Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` and verifies `HeroFocusConsole`, filter FLIP/Peek, `CipherPreview`, `ProjectModal` tabs, `CommandPalette`, No-JS SSR, `:has()` hover, and `360..1440px`. |
 | Content parity test | `node tests/test-content-parity.mjs` | **Passes** (`exit 0`); dynamically checks 6 projects, 6 certifications, and 15 forbidden terms. |
-| Motion & budget gate | `npm run test:motion` | **Passes** (`exit 0`); asserts tiered critical/deferred JS & CSS gzip deltas vs `aa90c9b`, `afterLcp` chunk load order, compositor-only CSS, `4x-CPU TBT < 250ms`, and `prefers-reduced-motion`. |
-| Quality gate (Lighthouse) | `node scripts/run-quality-gate.mjs` | Runs 5× mobile Lighthouse + console check on `dist/` (writes `lighthouse-motion-final.json`). |
-| Security audit | `npm audit` | 5 remaining advisories (`0` Critical, 2 High, 2 Moderate, 1 Low — `next` Critical/High removed; `F-002` partially resolved). |
+| Motion & budget gate | `npm run test:motion` | **Passes** (`exit 0`); asserts tiered critical/deferred JS & CSS gzip deltas vs `aa90c9b`, `afterLcp` chunk load order, compositor-only CSS, `4x-CPU TBT < 250ms` (`133–159 ms` `[MEASURED]`), and `prefers-reduced-motion`. |
+| Quality gate (Lighthouse) | `node scripts/run-quality-gate.mjs` | **Passes** (`exit 0`); 5x mobile Lighthouse + console check on `dist/` (`Perf 96`, `A11y/BP/SEO 100`, `Console 0`). |
+| Security audit | `npm audit` | **`0 vulnerabilities`** (`[MEASURED]`; legacy Next.js removed, `astro` updated to `7.4.14`). |
 
 ---
 
 ## 3. Tech Stack & Versions (Active Only)
-- `astro@7.4.1` (`output: 'static'`, `build.inlineStylesheets: 'always'`, i18n `id`/`en`)
+- `astro@7.4.14` (`output: 'static'`, `build.inlineStylesheets: 'always'`, i18n `id`/`en`)
 - `@astrojs/preact@6.1.0` + `preact@11.0.1` (`jsxImportSource: "preact"` in `tsconfig.json`)
 - `motion@14.12.0` (MIT; pinned exact; import **only** via `import('motion/mini')` inside `src/lib/lazyMotion.ts`, never eagerly before LCP)
 - `tailwindcss@4.2.1` + `@tailwindcss/vite@4.3.3`
@@ -44,7 +45,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) §4 for the full annotated tree. Key acti
 - `src/data/{profile.json,schema.ts,profile.ts,projectCatalog.ts}` — Zod-validated bilingual profile & unified public project catalog
 - `src/styles/{global,motion}.css` — Tailwind v4 `@theme` tokens & motion CSS (`[UNVERIFIED on Safari/Firefox]` for `animation-timeline`, `@starting-style`, `:has()`, View Transitions)
 - `public/` — Fonts, images, `CV.pdf`, `js/{main,motion}.js`, `robots.txt`, `sitemap.xml`
-- `docs/` — Architecture, audit, decision, and operating manuals (`AGENT.md`, `ARCHITECTURE.md`, `AUDIT_REPORT.md`, `DECISION_REPORT.md`)
+- `docs/` : Architecture, audit, decision, and operating manuals (`AGENT.md`, `ARCHITECTURE.md`, `AUDIT_REPORT.md`, `DECISION_REPORT.md` superseded, `DECISION_REPORT_v2.md`)
 - `tests/` — Puppeteer functional & content-parity checks
 
 ---
@@ -53,7 +54,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) §4 for the full annotated tree. Key acti
 - **Path alias**: `@/*` maps to `src/*` (`tsconfig.json:9`), though active files mostly use relative imports (`../data/profile`).
 - **Preact JSX attributes**: Use `class="..."` (not `className`) in both `.astro` and `.tsx` islands (`jsxImportSource: "preact"`).
 - **Localized strings**: Wrap bilingual values in `{ id: string, en: string }` and resolve via `getLocalized(field, lang)`.
-- **Design tokens**: Always use semantic Tailwind tokens (`bg-surface-container-low`, `text-primary`, `text-secondary`, `border-outline-variant/30`), never raw hex in components.
+- **Design tokens**: Always use semantic Tailwind tokens (`bg-surface-container-low`, `text-primary`, `text-secondary`, `bg-accent`, `text-on-accent`, `bg-accent-container`, `text-accent-fixed`, `text-accent`, `border-outline-variant/40`), never raw hex or hardcoded `rgba()` in components or CSS. Keep `[data-project-trigger]::before` touch-target expansion out of layout flow (`src/styles/global.css:151-172`).
 - **Compositor-only motion**: Animate exclusively `transform`, `opacity`, and `clip-path` using tokens in `src/styles/global.css`. Wrap reduced-motion overrides in `src/styles/motion.css`.
 
 | Token | Value | Purpose |
@@ -163,20 +164,24 @@ const sectionTag = lang === 'id' ? 'LANDASAN AKADEMIK' : 'ACADEMIC FOUNDATION';
 ---
 
 ## 9. Quality Budgets
-- **Lighthouse**: Performance >= `95` (current ~97–98 mobile / 100 desktop), Accessibility = `100` (`0` failing audits), Best Practices = `100`, SEO = `100`.
-- **Core Web Vitals**: `LCP <= 2.5s` (mobile, early-warning `> 2.3s`), `INP <= 200ms` (`LH TBT < 100ms`, `4x-CPU TBT < 250ms`), `CLS <= 0.05` (alarm `> 0.01`).
-- **Tiered Motion & Bundle Caps (Phase D vs `aa90c9b`: `4,464 B` Critical JS, `19,785 B` pre-existing Deferred JS, `10,766 B` CSS gz)**:
-  - New Critical JS `<= +3 KB` (`3,072 B`) gz (currently `+0 B`);
-  - New Deferred JS `<= +30 KB` (`30,720 B`) gz (currently `+12,426 B`; page-total deferred `32,211 B`);
-  - New Inline CSS `<= +4 KB` (`4,096 B`) gz (currently `+469 B` vs `aa90c9b`);
-  - `afterLcp` network order enforced and all eager chunks wait for idle/visible hydration.
-  - Optimized images `< 150 KB` AVIF/WebP; avoid adding React runtime to `dist/_astro/`.
+- **Lighthouse**: Performance >= `95` (`96–97` mobile / `100` desktop `[MEASURED]`), Accessibility = `100` (`0` failing audits), Best Practices = `100`, SEO = `100`.
+- **Core Web Vitals**: `LCP <= 2.5s` mobile (`527 ms` desktop `[MEASURED]`), `INP <= 200ms` (`LH TBT 35 ms`, `4x-CPU TBT 133–159 ms` < `250 ms` `[MEASURED]`), `CLS <= 0.05` (`0.0005` `[MEASURED]`).
+- **Tiered Motion & Bundle Caps (vs `aa90c9b`: `4,464 B` Critical JS, `19,785 B` pre-existing Deferred JS, `10,766 B` CSS gz)**:
+  - New Critical JS `<= +3,072 B` gz (`4,514 B`, `+50 B` `[MEASURED]`);
+  - New Deferred JS `<= +30,720 B` gz (`+8,924 B`; page-total `28,709 B` `[MEASURED]`);
+  - New Inline CSS `<= +4,096 B` gz (`10,790 B` gz, `+24 B` vs `aa90c9b`, `56,155 B` raw `[MEASURED]`);
+  - `afterLcp` enforced (`9` eager chunks load >= `492 ms`, `0` chunks pre-LCP `[MEASURED]`);
+  - Total `dist/` raw size `1,374,820 B` (`1.31 MB` `[MEASURED]`); optimized images `< 150 KB` AVIF/WebP.
 
 ---
 
 ## 10. Git Workflow
-- **Active Branch History**: `feat/motion-ux-upgrade` (`PR #9`, `0ad9462`) shipped CSS/vanilla motion baseline; `feat/signature-interactions` branches from `main` with `DECISION_REPORT.md` + 14 atomic Conventional Commits (`feat(hero|projects|modal|nav)`, `fix(nav|content)`, `refactor(projects)`, `chore(deps)`, `test(budgets)`, `docs`).
-- **Standard**: Branch from `main` using `feat/<topic>`, `fix/<topic>`, or `chore/<topic>`; use atomic Conventional Commits; pass `build`, `tsc`, `test-functional`, `test-content-parity`, and `test:motion` before PR merge.
+- **Completed PR History**:
+  - `PR #13` (`978ed8a`, `feat/stabilize-v2`): Single-source `ProjectModal` (`catalog` prop), pruned unused fallback JPGs and `src/fonts/`, updated `astro` to `7.4.14`.
+  - `PR #14` (`8f6e134`, `feat/visual-redesign-v2`): Candidate 1 Midnight Emerald + Sunset Coral 60/30/10 tokens, 2-column Hero redesign, Bento card height balance, localized `YoloDemo`, and reduced-motion pill fix.
+  - `PR-3` (`chore/a11y-docs-v2`): `44x44px` hit areas (`ID|EN` switcher, `#cmd-palette-open`, `[data-project-trigger]::before`), forced-reflow fixes (`public/js/main.js`, `ProjectModal.tsx`), and documentation sync.
+- **Rollback Tags on `main`**: `pre-redesign-20261204`, `post-pr1-20261204`, `post-pr2-20261205`.
+- **Standard**: Branch from `main` using `feat/<topic>`, `fix/<topic>`, or `chore/<topic>`; commit atomic Conventional Commits; pass `build`, `tsc`, `npm test`, and `npm run test:motion` before PR merge.
 
 ---
 
@@ -185,9 +190,10 @@ const sectionTag = lang === 'id' ? 'LANDASAN AKADEMIK' : 'ACADEMIC FOUNDATION';
 2. **Remaining split data (`F-007`)**: Project cards, peek specs, and `ProjectModal` share `src/data/projectCatalog.ts` + `profile.json`, whereas `About.astro`, `Experience.astro` pills, and `Skills.astro` still hardcode items.
 3. **Hero LCP element & offscreen `<input>` hazard**: Lighthouse identifies Hero subtitle `<p>` (and portrait) as LCP—never start them at `opacity: 0`. Never mount eager `<input>` controls inside offscreen `.scroll-reveal` cards (triggers heavy initial `styleLayout` / `TBT`); keep them behind click triggers (`[Edit Text]`, `CommandPalette`).
 4. **Mutually exclusive scroll & `:has()` rules**: `animation-timeline: view()` (`animation-fill-mode: both`) sits above normal author declarations in Chrome's cascade; target `> *` inside `#projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover)` and keep `transition: none !important; opacity: 1 !important;` under `prefers-reduced-motion`.
-5. **No fullscreen `<dialog>` `backdrop-blur`**: Avoid `backdrop:backdrop-blur-*` on large `<dialog>` modals (spikes `4x-CPU` compositing TBT); use `backdrop:bg-black/85`.
-6. **Broken ESLint (`F-006`)**: `npx eslint .` still runs legacy Next.js rules over `dist/` and `.astro/` (out-of-scope follow-up).
-7. **Cross-browser note**: `@starting-style`, `animation-timeline`, `document.startViewTransition`, and `:has()` are `[UNVERIFIED on Safari/Firefox]` (tested in Chromium only).
+5. **No fullscreen `<dialog>` `backdrop-blur` or `body.style.overflow` toggle**: Avoid `backdrop:backdrop-blur-*` and mutating `document.body.style.overflow` on `<dialog>` open/close (triggers full-document `UpdateLayoutTree` under 4x CPU); use `backdrop:bg-black/85` and `overscroll-behavior: contain` on `dialog.project-dialog`.
+6. **Measured forbidden CSS/architecture patterns (`DECISION_REPORT_v2.md`)**: Avoid `content-visibility: auto`, `container-type: inline-size`, `<ClientRouter />`, multi-layer hover `box-shadow`, synchronous `getBoundingClientRect()` inside initial `IntersectionObserver` callbacks (`main.js` defers to idle), negative-margin refactors on project card triggers (use `::before` in `global.css`), and `transform: none !important` on `.nav-indicator` / `.filter-indicator-pill` under `prefers-reduced-motion`.
+7. **Missing `.astro` typecheck (`F-006`)**: `npx tsc --noEmit` excludes `.astro` files until `@astrojs/check` is configured.
+8. **Cross-browser note**: `@starting-style`, `animation-timeline`, `document.startViewTransition`, and `:has()` are `[UNVERIFIED on Safari/Firefox]` (tested in Chromium only).
 
 ---
 
