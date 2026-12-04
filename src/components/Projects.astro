@@ -174,8 +174,8 @@ const archFlows = {
           <CipherPreview client:visible lang={lang} />
           {specByTrigger.kriptografi && <ProjectPeek item={specByTrigger.kriptografi} lang={lang} />}
         </div>
-        <div class="px-6 py-4 flex items-center justify-between border-t border-outline-variant/10">
-          <div class="flex items-center gap-3">
+        <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-4 border-t border-outline-variant/10">
+          <div class="flex flex-wrap items-center gap-3">
             <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://tugas-proyek-kriptografi-klasik.vercel.app" target="_blank" rel="noopener noreferrer">
               <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
@@ -189,7 +189,7 @@ const archFlows = {
               <span>{sourceCodeText}</span>
             </a>
           </div>
-          <button type="button" data-project-trigger="kriptografi" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer" aria-label={lang === 'id' ? 'CIPHER CORE — Lihat rincian teknis Kriptografi' : 'CIPHER CORE — View Cryptography technical details'}>
+          <button type="button" data-project-trigger="kriptografi" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'CIPHER CORE — Lihat rincian teknis Kriptografi' : 'CIPHER CORE — View Cryptography technical details'}>
             CIPHER CORE
           </button>
         </div>

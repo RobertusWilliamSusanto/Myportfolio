@@ -20,10 +20,10 @@
 }
 
 :root {
-  /* 60% Dominant: Midnight Emerald Base */
-  --bg: #071D16;
-  --surface: #071D16;
-  --surface-container-lowest: #05140F;
+  /* 60% Dominant: Deeper Midnight Emerald Canvas for Stronger Figure-Ground Contrast */
+  --bg: #05130E;
+  --surface: #05130E;
+  --surface-container-lowest: #030D09;
   /* 30% Secondary: Mid-Emerald Panels, Borders & Mint Typography */
   --surface-container-low: #0B2A20;
   --surface-container: #0E3B2E;
@@ -47,42 +47,42 @@
   --accent-container: #4A1820;
   --accent-fixed: #FFB29D;
   /* Precomputed Static Gradient / Interactive Tokens */
-  --dot-color: rgba(214, 247, 232, 0.075);
-  --glow-color: rgba(110, 212, 170, 0.09);
-  --glow-mid: rgba(110, 212, 170, 0.025);
-  --glow-emerald: rgba(20, 80, 59, 0.56);
-  --glow-emerald-soft: rgba(110, 212, 170, 0.14);
-  --glow-coral: rgba(255, 128, 106, 0.11);
-  --glow-mid-section: rgba(20, 80, 59, 0.34);
-  --spotlight-color: rgba(110, 212, 170, 0.15);
+  --dot-color: rgba(214, 247, 232, 0.085);
+  --glow-color: rgba(110, 212, 170, 0.11);
+  --glow-mid: rgba(110, 212, 170, 0.035);
+  --glow-emerald: rgba(22, 92, 67, 0.68);
+  --glow-emerald-soft: rgba(110, 212, 170, 0.18);
+  --glow-coral: rgba(255, 128, 106, 0.16);
+  --glow-mid-section: rgba(22, 92, 67, 0.44);
+  --spotlight-color: rgba(110, 212, 170, 0.19);
   --border-hover: rgba(110, 212, 170, 0.55);
   --chip-hover-border: rgba(110, 212, 170, 0.45);
   --chip-focus-border: rgba(110, 212, 170, 0.30);
   --slider-glow: rgba(110, 212, 170, 0.75);
 
   /* Visual Depth & Glassmorphism Tokens */
-  --specular-top: rgba(214, 247, 232, 0.10);
-  --specular-strong: rgba(255, 255, 255, 0.15);
-  --surface-elevated-top: rgba(28, 88, 67, 0.24);
-  --surface-elevated-bottom: rgba(11, 42, 32, 0.92);
-  --surface-glass: rgba(11, 42, 32, 0.72);
-  --glass-border: rgba(110, 212, 170, 0.20);
-  --elevation-card: 0 14px 36px -14px rgba(2, 10, 7, 0.62);
-  --elevation-hero: 0 28px 64px -18px rgba(2, 12, 8, 0.76);
-  --elevation-nav: 0 10px 30px -12px rgba(2, 10, 7, 0.55);
-  --nav-bg-top: rgba(7, 29, 22, 0);
-  --nav-bg-scrolled: rgba(7, 29, 22, 0.84);
-  --nav-border-scrolled: rgba(110, 212, 170, 0.18);
-  --coral-glow-shadow: 0 10px 28px -6px rgba(255, 128, 106, 0.48);
+  --specular-top: rgba(214, 247, 232, 0.13);
+  --specular-strong: rgba(255, 255, 255, 0.18);
+  --surface-elevated-top: rgba(32, 104, 78, 0.28);
+  --surface-elevated-bottom: rgba(11, 42, 32, 0.94);
+  --surface-glass: rgba(11, 42, 32, 0.76);
+  --glass-border: rgba(110, 212, 170, 0.24);
+  --elevation-card: 0 18px 42px -14px rgba(1, 7, 5, 0.75), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+  --elevation-hero: 0 32px 72px -18px rgba(1, 8, 5, 0.85), 0 8px 24px -6px rgba(16, 70, 50, 0.35);
+  --elevation-nav: 0 12px 32px -10px rgba(1, 7, 5, 0.68);
+  --nav-bg-top: rgba(5, 19, 14, 0);
+  --nav-bg-scrolled: rgba(5, 19, 14, 0.86);
+  --nav-border-scrolled: rgba(110, 212, 170, 0.22);
+  --coral-glow-shadow: 0 12px 30px -6px rgba(255, 128, 106, 0.55);
 
   /* Studio Portrait Frame Tokens */
-  --studio-glow: rgba(34, 118, 86, 0.68);
-  --studio-mid: rgba(16, 62, 46, 0.88);
-  --studio-edge: #071D16;
-  --studio-warm-rim: rgba(255, 128, 106, 0.13);
-  --studio-vignette: rgba(7, 29, 22, 0.96);
-  --studio-vignette-mid: rgba(7, 29, 22, 0.52);
-  --studio-rim-border: rgba(110, 212, 170, 0.24);
+  --studio-glow: rgba(40, 138, 100, 0.76);
+  --studio-mid: rgba(16, 62, 46, 0.9);
+  --studio-edge: #05130E;
+  --studio-warm-rim: rgba(255, 128, 106, 0.18);
+  --studio-vignette: rgba(5, 19, 14, 0.97);
+  --studio-vignette-mid: rgba(5, 19, 14, 0.56);
+  --studio-rim-border: rgba(110, 212, 170, 0.28);
 
   /* Motion Design Tokens */
   --duration-instant: 100ms;
@@ -129,25 +129,25 @@ html.light {
   --dot-color: rgba(7, 29, 22, 0.075);
   --glow-color: rgba(23, 77, 56, 0.06);
   --glow-mid: rgba(23, 77, 56, 0.015);
-  --glow-emerald: rgba(23, 108, 76, 0.13);
-  --glow-emerald-soft: rgba(23, 77, 56, 0.07);
-  --glow-coral: rgba(179, 47, 45, 0.08);
-  --glow-mid-section: rgba(23, 108, 76, 0.09);
-  --spotlight-color: rgba(23, 77, 56, 0.11);
+  --glow-emerald: rgba(23, 108, 76, 0.17);
+  --glow-emerald-soft: rgba(23, 77, 56, 0.09);
+  --glow-coral: rgba(179, 47, 45, 0.11);
+  --glow-mid-section: rgba(23, 108, 76, 0.12);
+  --spotlight-color: rgba(23, 77, 56, 0.15);
   --border-hover: rgba(23, 77, 56, 0.50);
   --chip-hover-border: rgba(23, 77, 56, 0.45);
   --chip-focus-border: rgba(23, 77, 56, 0.30);
   --slider-glow: rgba(23, 77, 56, 0.65);
 
   /* Visual Depth & Glassmorphism Tokens (Light) */
-  --specular-top: rgba(255, 255, 255, 0.85);
-  --specular-strong: rgba(255, 255, 255, 0.94);
-  --surface-elevated-top: rgba(255, 255, 255, 0.88);
-  --surface-elevated-bottom: rgba(232, 243, 238, 0.92);
-  --surface-glass: rgba(255, 255, 255, 0.78);
-  --glass-border: rgba(23, 77, 56, 0.16);
-  --elevation-card: 0 12px 28px -14px rgba(7, 29, 22, 0.12);
-  --elevation-hero: 0 24px 52px -18px rgba(7, 29, 22, 0.18);
+  --specular-top: rgba(255, 255, 255, 0.9);
+  --specular-strong: rgba(255, 255, 255, 0.96);
+  --surface-elevated-top: rgba(255, 255, 255, 0.92);
+  --surface-elevated-bottom: rgba(226, 240, 234, 0.95);
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(23, 77, 56, 0.20);
+  --elevation-card: 0 16px 36px -14px rgba(7, 29, 22, 0.16), 0 4px 12px -4px rgba(7, 29, 22, 0.08);
+  --elevation-hero: 0 28px 60px -18px rgba(7, 29, 22, 0.22), 0 8px 24px -6px rgba(23, 77, 56, 0.12);
   --elevation-nav: 0 8px 24px -12px rgba(7, 29, 22, 0.12);
   --nav-bg-top: rgba(244, 250, 247, 0);
   --nav-bg-scrolled: rgba(244, 250, 247, 0.86);
@@ -291,6 +291,12 @@ html.light .bg-noise {
 }
 
 /* Studio Framing for Hero Portrait */
+.hero-portrait-aura {
+  background:
+    radial-gradient(ellipse 46% 42% at 72% 24%, var(--glow-coral) 0%, transparent 72%),
+    radial-gradient(ellipse 52% 50% at 50% 48%, var(--glow-emerald-soft) 0%, transparent 74%);
+}
+
 .hero-portrait-frame {
   background:
     radial-gradient(circle at 82% 16%, var(--studio-warm-rim) 0%, transparent 46%),

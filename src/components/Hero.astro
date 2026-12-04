@@ -110,9 +110,11 @@ const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
     </div>
 
     <!-- Right Column: Dimensional Studio Portrait Composition -->
-    <div data-hero-portrait class="lg:col-span-5 flex flex-col items-start lg:items-end justify-center">
-      <figure class="hero-settle flex flex-col items-start lg:items-end w-full" style="--hero-delay: 120ms;">
-        <div class="card-interactive hero-portrait-frame relative w-full max-w-[184px] sm:max-w-[290px] lg:max-w-[330px] aspect-square sm:aspect-[4/5] rounded-2xl overflow-hidden">
+    <div data-hero-portrait class="lg:col-span-5 flex flex-col items-start lg:items-end justify-center relative">
+      <figure class="hero-settle relative z-10 flex flex-col items-start lg:items-end w-full" style="--hero-delay: 120ms;">
+        <div class="relative w-full max-w-[184px] sm:max-w-[290px] lg:max-w-[330px]">
+          <div class="hero-portrait-aura pointer-events-none absolute -inset-20 z-0" aria-hidden="true"></div>
+          <div class="card-interactive hero-portrait-frame relative z-10 w-full aspect-square sm:aspect-[4/5] rounded-2xl overflow-hidden">
           <div data-portrait-layer class="hero-portrait-layer w-full h-full">
             <picture>
               <source srcset="/images/profile-352.avif" type="image/avif" />
@@ -130,6 +132,7 @@ const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
             </picture>
           </div>
           <div class="hero-portrait-vignette pointer-events-none absolute inset-x-0 bottom-0 h-[44%] z-[1]" aria-hidden="true"></div>
+          </div>
         </div>
         <figcaption class="mt-3.5 flex items-center gap-2.5 font-mono text-[11px] tracking-wide text-outline">
           <span>Semarang, Indonesia</span>
