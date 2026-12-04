@@ -460,13 +460,15 @@ dialog.project-dialog[open]::backdrop {
     display: none !important;
   }
   .scroll-reveal,
-  .nav-indicator,
-  .filter-indicator-pill,
   .peek-chevron,
   dialog.project-dialog,
   dialog.project-dialog::backdrop {
     transition: none !important;
     transform: none !important;
+  }
+  .nav-indicator,
+  .filter-indicator-pill {
+    transition: none !important;
   }
   .card-interactive,
   .hover-lift {

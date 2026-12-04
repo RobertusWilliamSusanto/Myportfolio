@@ -149,7 +149,11 @@ export default function ProjectFilter({ lang = 'id' }: Props) {
   }, [applyFilterToGrid, syncIndicator]);
 
   useEffect(() => {
-    syncIndicator(active);
+    const syncAfterLayout = () => requestAnimationFrame(() => syncIndicator(active));
+    syncAfterLayout();
+    if (document.fonts && document.fonts.ready) {
+      void document.fonts.ready.then(syncAfterLayout);
+    }
     const onResize = () => syncIndicator(active);
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);

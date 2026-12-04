@@ -1,9 +1,18 @@
 import { useState, useRef, useCallback, useEffect } from 'preact/hooks';
 
-export default function YoloDemo() {
+export default function YoloDemo({ lang = 'id' }: { lang?: 'id' | 'en' }) {
   const [sliderPos, setSliderPos] = useState<number>(55);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const regionAria = lang === 'id'
+    ? 'Slider Perbandingan Model YOLO Interaktif'
+    : 'Interactive YOLO Model Comparison Slider';
+  const rawAlt = lang === 'id' ? 'Citra input mentah' : 'Raw input image';
+  const detectedAlt = lang === 'id'
+    ? 'Visualisasi bounding box deteksi objek YOLO pada dataset penyakit'
+    : 'Visualization of YOLO object detection bounding boxes on disease dataset';
+  const sliderAria = lang === 'id' ? 'Posisi slider perbandingan' : 'Comparison slider position';
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -52,13 +61,13 @@ export default function YoloDemo() {
   return (
     <div
       ref={containerRef}
-      class="relative w-full aspect-[16/9] bg-surface-container-lowest overflow-hidden border-t border-outline-variant/20 select-none group/yolo cursor-ew-resize"
+      class="relative w-full h-full min-h-[220px] aspect-[16/9] lg:aspect-auto bg-surface-container-lowest overflow-hidden select-none group/yolo cursor-ew-resize"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       role="region"
-      aria-label="Interactive YOLO Model Comparison Slider"
+      aria-label={regionAria}
     >
       {/* 1. Underlying Raw Layer (Filter applied to demonstrate pre-processed tensor input) */}
       <div class="absolute inset-0 w-full h-full">
@@ -67,7 +76,7 @@ export default function YoloDemo() {
           <source srcset="/images/project-ai-1200.webp 1200w, /images/project-ai-800.webp 800w, /images/project-ai-480.webp 480w" sizes="(max-width: 1024px) 100vw, 800px" type="image/webp" />
           <img
             src="/project-ai.jpg"
-            alt="Raw input image"
+            alt={rawAlt}
             width={800}
             height={450}
             loading="lazy"
@@ -90,7 +99,7 @@ export default function YoloDemo() {
           <source srcset="/images/project-ai-1200.webp 1200w, /images/project-ai-800.webp 800w, /images/project-ai-480.webp 480w" sizes="(max-width: 1024px) 100vw, 800px" type="image/webp" />
           <img
             src="/project-ai.jpg"
-            alt="Visualization of YOLO object detection bounding boxes on disease dataset"
+            alt={detectedAlt}
             width={800}
             height={450}
             loading="lazy"
@@ -116,7 +125,7 @@ export default function YoloDemo() {
           class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-surface-container-highest border border-secondary text-secondary flex items-center justify-center shadow-lg pointer-events-auto cursor-ew-resize focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
           tabIndex={0}
           role="slider"
-          aria-label="Comparison slider position"
+          aria-label={sliderAria}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(sliderPos)}
