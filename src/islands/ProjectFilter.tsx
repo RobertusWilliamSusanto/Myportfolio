@@ -218,8 +218,8 @@ export default function ProjectFilter({ lang = 'id' }: Props) {
               onClick={() => handleSelect(f.id)}
               class={`px-3.5 py-2 rounded-full font-mono text-xs transition-colors duration-200 flex items-center gap-2 min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
                 isActive
-                  ? 'bg-secondary-container text-secondary-fixed border border-secondary/50 font-semibold shadow-sm'
-                  : 'bg-surface-container text-on-surface-variant hover:text-primary hover:bg-surface-container-high border border-outline-variant/40'
+                  ? 'bg-secondary-container text-secondary-fixed border border-secondary/35 font-semibold'
+                  : 'bg-surface-container text-on-surface-variant hover:text-primary hover:bg-surface-container-high border border-outline-variant/20'
               }`}
               aria-pressed={isActive}
             >

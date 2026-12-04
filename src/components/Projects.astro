@@ -37,7 +37,7 @@ const archFlows = {
 };
 ---
 <!-- SELECTED PROJECTS (BENTO GRID SECTION) -->
-<section id="projects" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 py-16 border-t border-outline-variant/20" aria-label={sectionTitle}>
+<section id="projects" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 py-20 border-t border-outline-variant/10" aria-label={sectionTitle}>
   <div class="flex flex-col gap-8">
     
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -55,7 +55,7 @@ const archFlows = {
     <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-group">
 
       <!-- Card 1: Flagship YOLO Card (Spans 2 cols on lg, balanced 2-col split) -->
-      <article data-domain="ai" class="scroll-reveal card-interactive group lg:col-span-2 rounded-xl bg-surface-container-low border border-outline-variant/40 border-t-[3px] border-t-accent overflow-hidden hover-lift grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      <article data-domain="ai" class="scroll-reveal card-interactive group lg:col-span-2 rounded-2xl bg-surface-container-low border border-outline-variant/15 border-t-[3px] border-t-accent overflow-hidden hover-lift grid grid-cols-1 lg:grid-cols-12 items-stretch">
         <div class="lg:col-span-7 p-6 md:p-7 flex flex-col justify-between gap-4">
           <div class="flex flex-col gap-3.5">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -92,13 +92,13 @@ const archFlows = {
         </div>
 
         <!-- Visual Preview with responsive picture element & interactive YOLO comparison island -->
-        <div class="lg:col-span-5 flex flex-col border-t lg:border-t-0 lg:border-l border-outline-variant/25">
+        <div class="lg:col-span-5 flex flex-col border-t lg:border-t-0 lg:border-l border-outline-variant/10">
           <YoloDemo client:visible lang={lang} />
         </div>
       </article>
 
       <!-- Card 2: SIBARISTA Tourism Information System -->
-      <article data-domain="backend" class="scroll-reveal card-interactive group rounded-xl bg-surface-container-low border border-outline-variant/40 overflow-hidden hover-lift flex flex-col justify-between">
+      <article data-domain="backend" class="scroll-reveal card-interactive group rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
         <div class="p-6 flex flex-col gap-3.5">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold">RESTful API &amp; RBAC</span>
@@ -128,7 +128,7 @@ const archFlows = {
           <ArchitectureStrip title={archLabel} nodes={archFlows.sibarista} />
           {specByTrigger.sibarista && <ProjectPeek item={specByTrigger.sibarista} lang={lang} />}
         </div>
-        <div class="px-6 py-4 flex items-center justify-between border-t border-outline-variant/20">
+        <div class="px-6 py-4 flex items-center justify-between border-t border-outline-variant/10">
           <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://sibarista-disbudpar.vercel.app" target="_blank" rel="noopener noreferrer">
             <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
@@ -142,7 +142,7 @@ const archFlows = {
       </article>
 
       <!-- Card 3: Classical Cryptography & Security Tools -->
-      <article data-domain="security" class="scroll-reveal card-interactive group rounded-xl bg-surface-container-low border border-outline-variant/40 overflow-hidden hover-lift flex flex-col justify-between">
+      <article data-domain="security" class="scroll-reveal card-interactive group rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
         <div class="p-6 flex flex-col gap-4">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-mono text-[11px]">SECURITY</span>
@@ -172,7 +172,7 @@ const archFlows = {
           <CipherPreview client:visible lang={lang} />
           {specByTrigger.kriptografi && <ProjectPeek item={specByTrigger.kriptografi} lang={lang} />}
         </div>
-        <div class="px-6 py-4 flex items-center justify-between border-t border-outline-variant/20">
+        <div class="px-6 py-4 flex items-center justify-between border-t border-outline-variant/10">
           <div class="flex items-center gap-3">
             <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://tugas-proyek-kriptografi-klasik.vercel.app" target="_blank" rel="noopener noreferrer">
               <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
@@ -194,7 +194,7 @@ const archFlows = {
       </article>
 
       <!-- Card 4: Digital Portfolio & Web Applications (Spans 2 cols on md/lg) -->
-      <article data-domain="web" class="scroll-reveal card-interactive group md:col-span-2 rounded-xl bg-surface-container-low border border-outline-variant/40 overflow-hidden hover-lift flex flex-col justify-between">
+      <article data-domain="web" class="scroll-reveal card-interactive group md:col-span-2 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
         <div class="p-6 md:p-8 flex flex-col gap-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -224,7 +224,7 @@ const archFlows = {
           <ArchitectureStrip title={archLabel} nodes={archFlows.portfolio} />
           {specByTrigger.portfolio && <ProjectPeek item={specByTrigger.portfolio} lang={lang} />}
         </div>
-        <div class="px-6 md:px-8 py-4 flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant/20">
+        <div class="px-6 md:px-8 py-4 flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant/10">
           <div class="flex items-center gap-3">
             <a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-bright text-primary text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors min-h-[44px]" href="https://myportfolio-zeta-peach-42.vercel.app" target="_blank" rel="noopener noreferrer">
               <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -252,7 +252,7 @@ const archFlows = {
       </article>
 
       <!-- Card 5: Expense Tracker & Automation Tools -->
-      <article data-domain="web" class="scroll-reveal card-interactive group rounded-xl bg-surface-container-low border border-outline-variant/40 overflow-hidden hover-lift flex flex-col justify-between">
+      <article data-domain="web" class="scroll-reveal card-interactive group rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
         <div class="p-6 flex flex-col gap-4">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-mono text-[11px]">TOOLING</span>
@@ -279,7 +279,7 @@ const archFlows = {
           <ArchitectureStrip title={archLabel} nodes={archFlows['expense-tracker']} />
           {specByTrigger['expense-tracker'] && <ProjectPeek item={specByTrigger['expense-tracker']} lang={lang} />}
         </div>
-        <div class="px-6 py-4 flex items-center justify-between border-t border-outline-variant/20">
+        <div class="px-6 py-4 flex items-center justify-between border-t border-outline-variant/10">
           <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://expense-tracker-six-sigma-30.vercel.app" target="_blank" rel="noopener noreferrer">
             <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
@@ -293,7 +293,7 @@ const archFlows = {
       </article>
 
       <!-- Card 6: PartsBin — Component Catalog & BOM Calculator (Spans 2 cols on lg) -->
-      <article data-domain="web backend" class="scroll-reveal card-interactive group lg:col-span-2 rounded-xl bg-surface-container-low border border-outline-variant/40 overflow-hidden hover-lift flex flex-col justify-between">
+      <article data-domain="web backend" class="scroll-reveal card-interactive group lg:col-span-2 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
         <div class="p-6 md:p-8 flex flex-col gap-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -323,7 +323,7 @@ const archFlows = {
           <ArchitectureStrip title={archLabel} nodes={archFlows.partsbin} />
           {specByTrigger.partsbin && <ProjectPeek item={specByTrigger.partsbin} lang={lang} />}
         </div>
-        <div class="px-6 md:px-8 py-4 flex items-center justify-between border-t border-outline-variant/20">
+        <div class="px-6 md:px-8 py-4 flex items-center justify-between border-t border-outline-variant/10">
           <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://partsbin-web.vercel.app" target="_blank" rel="noopener noreferrer">
             <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>

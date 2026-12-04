@@ -1,5 +1,4 @@
 ---
-import HeroFocusConsole, { type ConsoleTab } from '../islands/HeroFocusConsole';
 import { profile, getLocalized, type Lang } from '../data/profile';
 import { getPublicProjectCatalog } from '../data/projectCatalog';
 
@@ -10,200 +9,151 @@ interface Props {
 const { lang = 'id' } = Astro.props;
 
 const availabilityStatus = getLocalized(profile.identity.availability.status, lang);
-const roleTag = lang === 'id'
-  ? 'Mahasiswa Teknik Komputer // Universitas Diponegoro'
-  : 'Computer Engineering Student // Diponegoro University';
+const disciplineTag = lang === 'id'
+  ? 'AI VISION & REKAYASA PERANGKAT LUNAK'
+  : 'AI VISION & SOFTWARE ENGINEERING';
 
 const catalog = getPublicProjectCatalog(lang);
-const yolo = catalog.find((p) => p.triggerId === 'yolo');
-const sibarista = catalog.find((p) => p.triggerId === 'sibarista');
-const kripto = catalog.find((p) => p.triggerId === 'kriptografi');
-const partsbin = catalog.find((p) => p.triggerId === 'partsbin');
-
-const consoleTabs: ConsoleTab[] = lang === 'id'
-  ? [
-      {
-        id: 'overview',
-        label: 'Ringkasan',
-        heading: 'FOKUS SISTEM // VERIFIED PROFILE',
-        items: [
-          `${catalog.length} proyek teknis tervalidasi lintas AI Vision, Backend API, Security, & PWA.`,
-          `${yolo?.title}: ${yolo?.badge} (${yolo?.techStack.join(', ')}).`
-        ],
-        actionLabel: 'Lihat Proyek ↗',
-        triggerId: 'yolo'
-      },
-      {
-        id: 'vision',
-        label: 'AI & Vision',
-        heading: `${yolo?.title} — ${yolo?.badge}`,
-        items: [
-          yolo?.description || '',
-          `Stack: ${yolo?.techStack.join(' • ')}`
-        ],
-        actionLabel: 'Detail YOLO ↗',
-        triggerId: 'yolo'
-      },
-      {
-        id: 'backend',
-        label: 'Backend & Web',
-        heading: `${sibarista?.title} & ${partsbin?.title}`,
-        items: [
-          `${sibarista?.badge}: ${sibarista?.techStack.join(', ')}`,
-          `${kripto?.title}: ${kripto?.techStack.slice(0, 4).join(', ')} • ${partsbin?.badge}`
-        ],
-        actionLabel: 'Detail SIBARISTA ↗',
-        triggerId: 'sibarista'
-      }
-    ]
-  : [
-      {
-        id: 'overview',
-        label: 'Overview',
-        heading: 'SYSTEM FOCUS // VERIFIED PROFILE',
-        items: [
-          `${catalog.length} verified engineering artifacts spanning AI Vision, Backend APIs, Security, & PWA.`,
-          `${yolo?.title}: ${yolo?.badge} (${yolo?.techStack.join(', ')}).`
-        ],
-        actionLabel: 'Inspect YOLO ↗',
-        triggerId: 'yolo'
-      },
-      {
-        id: 'vision',
-        label: 'AI & Vision',
-        heading: `${yolo?.title} — ${yolo?.badge}`,
-        items: [
-          yolo?.description || '',
-          `Stack: ${yolo?.techStack.join(' • ')}`
-        ],
-        actionLabel: 'YOLO Specs ↗',
-        triggerId: 'yolo'
-      },
-      {
-        id: 'backend',
-        label: 'Backend & Web',
-        heading: `${sibarista?.title} & ${partsbin?.title}`,
-        items: [
-          `${sibarista?.badge}: ${sibarista?.techStack.join(', ')}`,
-          `${kripto?.title}: ${kripto?.techStack.slice(0, 4).join(', ')} • ${partsbin?.badge}`
-        ],
-        actionLabel: 'SIBARISTA Specs ↗',
-        triggerId: 'sibarista'
-      }
-    ];
 
 const viewProjectsText = lang === 'id' ? 'Lihat Proyek' : 'View Projects';
 const downloadCvText = lang === 'id' ? 'Unduh CV' : 'Download CV';
-const copiedFeedback = lang === 'id' ? 'TERSALIN KE CLIPBOARD!' : 'COPIED TO CLIPBOARD!';
+const copiedFeedback = lang === 'id' ? 'Tersalin!' : 'Copied!';
 const copyEmailAria = lang === 'id' ? 'robertuswilliamsusanto@gmail.com — Salin alamat email' : 'robertuswilliamsusanto@gmail.com — Copy email address';
 const portraitAlt = lang === 'id' ? 'Potret Robertus William Susanto' : 'Portrait of Robertus William Susanto';
-const snapshotLabel = lang === 'id' ? 'RINGKASAN SISTEM' : 'SYSTEM SNAPSHOT';
-const snapshotRole = lang === 'id' ? 'AI Vision & Rekayasa Perangkat Lunak' : 'AI Vision & Software Engineering';
-const snapshotMeta = lang === 'id'
-  ? `${catalog.length} Artefak Terverifikasi • Semarang, ID`
-  : `${catalog.length} Verified Artifacts • Semarang, ID`;
+const artifactCountLabel = lang === 'id'
+  ? `${catalog.length} Artefak Terverifikasi`
+  : `${catalog.length} Verified Artifacts`;
+const scrollCueLabel = lang === 'id' ? 'Gulir ke bawah' : 'Scroll to explore';
+const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
 ---
-<!-- HERO SECTION (Asymmetric 12-Col Editorial Bento Layout) -->
-<section class="relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 pt-3 pb-6 sm:pt-8 sm:pb-12 lg:pt-14 lg:pb-16" aria-label="Hero Introduction">
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-center">
+<!-- HERO SECTION (Full-Viewport Editorial Layout) -->
+<section
+  id="hero"
+  class="relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-4 pb-20 sm:pt-12 sm:pb-10 lg:pt-14 lg:pb-10"
+  aria-label="Hero Introduction"
+>
+  <div class="my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-14 items-center">
 
     <!-- Left Column: Editorial Identity & Coral Primary CTA -->
     <div class="lg:col-span-7 flex flex-col items-start text-left">
-      <!-- Status Pill with Compositor-Only Radar Pulse (E2 Ladder A) -->
-      <div class="hero-status-pill hero-settle inline-flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-accent-container border border-accent/60 mb-3 sm:mb-5 shadow-sm" style="--hero-delay: 40ms;">
+      <!-- Subtle Availability Indicator (No noisy pill border) -->
+      <div class="hero-status-pill hero-settle inline-flex items-center gap-2.5 mb-4 sm:mb-5" style="--hero-delay: 40ms;">
         <span class="relative flex h-2.5 w-2.5 items-center justify-center" aria-hidden="true">
           <span class="status-dot-pulse"></span>
         </span>
-        <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-accent-fixed font-semibold">{availabilityStatus}</span>
+        <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-on-surface-variant font-medium">
+          {availabilityStatus}
+        </span>
       </div>
 
-      <!-- Role tag with CSS steps typing on desktop, smooth fade on mobile (E3 Ladder A) -->
-      <div class="hero-mono-container font-mono text-[11px] sm:text-xs uppercase tracking-widest text-secondary mb-1.5 sm:mb-2.5 font-semibold justify-start">
-        <span class="hero-mono-typing">{roleTag}</span>
+      <!-- Editorial Discipline Kicker -->
+      <div class="hero-mono-container font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-secondary mb-2.5 sm:mb-3 font-semibold justify-start">
+        <span class="hero-mono-typing">{disciplineTag}</span>
       </div>
 
       <!-- H1 Hero Name with Variable Font Weight & Tight Editorial Tracking -->
-      <h1 class="text-3xl sm:text-5xl lg:text-[64px] tracking-[-0.03em] text-primary font-extrabold m-0 leading-[1.06] min-h-[38px] sm:min-h-[60px] lg:min-h-[136px]">
+      <h1 class="text-4xl sm:text-5xl lg:text-[66px] tracking-[-0.035em] text-primary font-extrabold m-0 leading-[1.04]">
         <span class="hero-word"><span class="hero-word-inner">Robertus</span></span>{' '}
         <span class="hero-word"><span class="hero-word-inner">William</span></span>{' '}
         <span class="hero-word"><span class="hero-word-inner">Susanto</span></span>
       </h1>
 
-      <!-- Subtitle from summary (Static LCP element at opacity: 1) -->
-      <p class="text-[13px] sm:text-base md:text-lg text-on-surface-variant max-w-[58ch] mt-2 sm:mt-4 leading-snug sm:leading-relaxed font-normal">
+      <!-- Concise Lead Copy (Static LCP element at opacity: 1) -->
+      <p class="text-[15px] sm:text-lg md:text-[19px] text-on-surface-variant max-w-[52ch] mt-4 sm:mt-5 leading-relaxed font-normal">
         {lang === 'id' ? (
           <>
-            Berfokus pada <strong class="text-primary font-semibold">Pengembangan AI (Computer Vision)</strong> dan <strong class="text-primary font-semibold">Rekayasa Perangkat Lunak</strong>. Berpengalaman membangun model deteksi objek berakurasi tinggi (<span class="tabular-nums font-mono text-secondary">&gt;90%</span> evaluasi) serta mengelola proyek teknis secara terintegrasi.
+            Membangun sistem <strong class="text-primary font-semibold">Computer Vision</strong> berakurasi tinggi (<span class="tabular-nums font-mono text-secondary">&gt;90%</span> evaluasi YOLO) serta arsitektur web dan API backend yang terukur hingga produksi.
           </>
         ) : (
           <>
-            Focusing on <strong class="text-primary font-semibold">AI Development (Computer Vision)</strong> and <strong class="text-primary font-semibold">Software Engineering</strong>. Experienced in building high-accuracy detection models (<span class="tabular-nums font-mono text-secondary">&gt;90%</span> evaluation) and managing end-to-end technical projects.
+            Building high-accuracy <strong class="text-primary font-semibold">Computer Vision</strong> systems (<span class="tabular-nums font-mono text-secondary">&gt;90%</span> YOLO evaluation) alongside scalable web and backend API architectures for production.
           </>
         )}
       </p>
 
-      <!-- Hero CTAs (non-LCP, gentle stagger) -->
-      <div class="hero-settle flex flex-wrap items-center gap-2.5 sm:gap-3 mt-4 sm:mt-7 w-full" style="--hero-delay: 140ms;">
-        <a class="btn-interactive inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-lg bg-accent text-on-accent text-xs sm:text-sm font-bold shadow hover:opacity-90 min-h-[44px] min-w-[136px] sm:min-w-[152px]" href="#projects">
+      <!-- Clean Tactile CTA Row -->
+      <div class="hero-settle flex flex-wrap items-center gap-2.5 sm:gap-3 mt-5 sm:mt-8 w-full" style="--hero-delay: 140ms;">
+        <a
+          data-magnetic
+          class="btn-interactive group inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-xl bg-accent text-on-accent text-xs sm:text-sm font-bold min-h-[44px] min-w-[144px] sm:min-w-[160px]"
+          href="#projects"
+        >
           <span>{viewProjectsText}</span>
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+          <svg class="cta-arrow w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14m-6-6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
           </svg>
         </a>
 
-        <a class="btn-interactive inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-lg bg-surface-container-high border border-outline-variant/60 text-on-surface text-xs sm:text-sm font-medium hover:border-secondary min-h-[44px]" href="/CV.pdf" download="CV_Robertus_William_Susanto.pdf">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 16l4-4h-3V4h-2v8H8l4 4zm-8 4v2h16v-2H4z"/>
+        <a
+          data-magnetic
+          class="btn-interactive inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/20 text-on-surface text-xs sm:text-sm font-medium min-h-[44px]"
+          href="/CV.pdf"
+          download="CV_Robertus_William_Susanto.pdf"
+        >
+          <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16l4-4h-3V4h-2v8H8l4 4zm-8 4v2h16v-2H4z" />
           </svg>
           <span>{downloadCvText}</span>
         </a>
 
-        <button type="button" class="btn-interactive inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 text-on-surface-variant hover:text-primary hover:border-secondary min-h-[44px] cursor-pointer" onclick="copyEmailAddress(this)" aria-label={copyEmailAria} data-copied-text={copiedFeedback}>
-          <svg class="copy-icon-default w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M16 1H4C2.9 1 2 1.9 2 3v14h2V3h12V1zm3 4H8C6.9 5 6 5.9 6 7v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+        <button
+          type="button"
+          class="btn-interactive inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl bg-surface-container-low/70 hover:bg-surface-container border border-outline-variant/15 text-on-surface-variant hover:text-primary min-h-[44px] cursor-pointer"
+          onclick="copyEmailAddress(this)"
+          aria-label={copyEmailAria}
+          data-copied-text={copiedFeedback}
+        >
+          <svg class="copy-icon-default w-4 h-4 fill-current shrink-0 transition-transform duration-200" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16 1H4C2.9 1 2 1.9 2 3v14h2V3h12V1zm3 4H8C6.9 5 6 5.9 6 7v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
           </svg>
-          <svg class="copy-icon-done hidden w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          <svg class="copy-icon-done hidden w-4 h-4 fill-current shrink-0 text-secondary" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
           </svg>
           <span class="copy-label font-mono text-[11px] sm:text-xs">robertuswilliamsusanto@gmail.com</span>
         </button>
       </div>
     </div>
 
-    <!-- Right Column: Identity Snapshot Panel + Focus Console Above the Fold -->
-    <div class="lg:col-span-5 flex flex-col gap-3 sm:gap-4 w-full">
-      <div class="rounded-xl sm:rounded-2xl bg-surface-container-low border border-outline-variant/60 overflow-hidden">
-        <div class="px-3.5 py-1.5 bg-accent-container border-b border-accent/40 flex items-center justify-between">
-          <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-accent-fixed font-semibold">{snapshotLabel}</span>
-          <span class="font-mono text-[10px] text-accent-fixed/90 tabular-nums">ID / EN</span>
+    <!-- Right Column: Clean Editorial Portrait Composition -->
+    <div class="lg:col-span-5 flex flex-col items-start lg:items-end justify-center">
+      <figure class="hero-settle flex flex-col items-start lg:items-end w-full" style="--hero-delay: 120ms;">
+        <div class="card-interactive relative w-full max-w-[184px] sm:max-w-[290px] lg:max-w-[330px] aspect-square sm:aspect-[4/5] rounded-2xl overflow-hidden bg-surface-container-low border border-outline-variant/15 shadow-2xl">
+          <picture>
+            <source srcset="/images/profile-352.avif" type="image/avif" />
+            <source srcset="/images/profile-352.webp" type="image/webp" />
+            <img
+              src="/profile.png"
+              alt={portraitAlt}
+              width="352"
+              height="440"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="w-full h-full object-cover object-top img-zoom"
+            />
+          </picture>
         </div>
-        <div class="p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
-          <div class="relative w-14 h-14 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-outline-variant/60 shrink-0 bg-surface-container-high">
-            <picture>
-              <source srcset="/images/profile-352.avif" type="image/avif">
-              <source srcset="/images/profile-352.webp" type="image/webp">
-              <img
-                src="/profile.png"
-                alt={portraitAlt}
-                width="176"
-                height="176"
-                loading="eager"
-                fetchpriority="high"
-                decoding="async"
-                class="w-full h-full object-cover object-top img-zoom"
-              >
-            </picture>
-          </div>
-          <div class="flex flex-col gap-0.5 min-w-0">
-            <div class="text-xs sm:text-sm font-semibold text-primary truncate">{snapshotRole}</div>
-            <div class="font-mono text-[11px] sm:text-xs text-on-surface-variant tabular-nums">{snapshotMeta}</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Interactive Engineering Focus Console (Moment #1: client:idle, SSR fallback) -->
-      <HeroFocusConsole client:idle lang={lang} tabs={consoleTabs} />
+        <figcaption class="mt-3.5 flex items-center gap-2.5 font-mono text-[11px] tracking-wide text-outline tabular-nums">
+          <span>Semarang, Indonesia</span>
+          <span class="w-1 h-1 rounded-full bg-accent inline-block" aria-hidden="true"></span>
+          <span class="text-on-surface-variant">{artifactCountLabel}</span>
+        </figcaption>
+      </figure>
     </div>
 
+  </div>
+
+  <!-- Minimalist Scroll Cue (Fades automatically on scroll) -->
+  <div id="hero-scroll-cue" class="mt-6 sm:mt-8 flex justify-center">
+    <a
+      href="#about"
+      aria-label={scrollCueLabel}
+      class="btn-interactive inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full text-outline hover:text-secondary transition-colors"
+    >
+      <span class="font-mono text-[11px] uppercase tracking-[0.2em]">{scrollCueText}</span>
+      <svg class="w-3.5 h-3.5 fill-none stroke-current animate-bounce" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+      </svg>
+    </a>
   </div>
 </section>

@@ -9,12 +9,12 @@ const { lang = 'id' } = Astro.props;
 
 const tagText = lang === 'id' ? 'TENTANG' : 'ABOUT';
 const paragraph1 = lang === 'id'
-  ? 'Mahasiswa Teknik Komputer Universitas Diponegoro yang berfokus pada Pengembangan AI (Computer Vision) dan Rekayasa Perangkat Lunak. Berpengalaman membangun model deteksi objek berakurasi tinggi serta mengelola proyek teknis secara terintegrasi.'
-  : 'Computer Engineering Student at Diponegoro University with a focus on AI Development (Computer Vision) and Software Engineering. Experienced in building high-accuracy detection models and managing end-to-end technical projects.';
+  ? 'Mahasiswa Teknik Komputer Universitas Diponegoro yang mendalami alur rekayasa AI dan perangkat lunak secara end-to-end, mulai dari eksperimen model hingga layanan produksi.'
+  : 'Computer Engineering student at Diponegoro University working across end-to-end AI engineering and software delivery, from model experimentation to production services.';
 
 const paragraph2 = lang === 'id'
-  ? 'Berkomitmen menghadirkan solusi digital yang berorientasi pada pengguna melalui kerja sama tim yang solid, arsitektur terukur, serta keahlian teknis lintas platform. Berpengalaman dengan deep convolutional neural networks, alur deteksi objek YOLO, dan API backend berkinerja tinggi.'
-  : 'Committed to delivering user-centered digital solutions through robust teamwork, scalable architecture, and cross-platform technical expertise. Experienced with deep convolutional neural networks, YOLO object detection pipelines, and high-performance backend APIs.';
+  ? 'Menekankan arsitektur terstruktur, dokumentasi yang jelas, serta kolaborasi tim lintas platform dalam pipeline deteksi objek YOLO, deep convolutional networks, dan API backend.'
+  : 'Focused on structured architecture, maintainable code, and cross-platform collaboration across YOLO object detection pipelines, deep convolutional networks, and backend APIs.';
 
 const locationPill = lang === 'id'
   ? 'Semarang, Indonesia • Universitas Diponegoro (Teknik Komputer)'
@@ -23,20 +23,20 @@ const locationPill = lang === 'id'
 const statusVal = lang === 'id' ? 'Mahasiswa S1 Teknik Komputer' : 'Undergraduate Computer Engineering Student';
 const instVal = lang === 'id' ? 'Universitas Diponegoro' : 'Diponegoro University';
 ---
-<section id="about" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 py-16 border-t border-outline-variant/20" aria-label={tagText}>
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-    <div class="lg:col-span-3">
+<section id="about" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 py-20 border-t border-outline-variant/10" aria-label={tagText}>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start stagger-group">
+    <div class="scroll-reveal lg:col-span-3">
       <span class="font-mono text-xs uppercase tracking-widest text-outline font-semibold">{tagText}</span>
     </div>
 
-    <div class="lg:col-span-5 flex flex-col gap-5 text-on-surface-variant text-sm md:text-base leading-relaxed">
+    <div class="scroll-reveal lg:col-span-5 flex flex-col gap-5 text-on-surface-variant text-sm md:text-base leading-relaxed">
       <p class="text-on-surface font-medium">
         {paragraph1}
       </p>
       <p>
         {paragraph2}
       </p>
-      <div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant/30 flex items-center gap-3">
+      <div class="p-4 rounded-xl bg-surface-container-low border border-outline-variant/15 flex items-center gap-3">
         <span class="text-secondary shrink-0" aria-hidden="true">
           <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
@@ -47,8 +47,8 @@ const instVal = lang === 'id' ? 'Universitas Diponegoro' : 'Diponegoro Universit
     </div>
 
     <!-- Terminal Card -->
-    <div class="lg:col-span-4 rounded-xl bg-surface-container-low border border-outline-variant/40 p-5 shadow-lg font-mono text-xs" role="region" aria-label="Developer Profile Environment">
-      <div class="flex items-center gap-2 mb-4 pb-2 border-b border-outline-variant/20">
+    <div class="scroll-reveal card-interactive lg:col-span-4 rounded-xl bg-surface-container-low border border-outline-variant/15 p-5 shadow-lg font-mono text-xs" role="region" aria-label="Developer Profile Environment">
+      <div class="flex items-center gap-2 mb-4 pb-2 border-b border-outline-variant/10">
         <span class="w-3 h-3 rounded-full bg-red-500/80 inline-block" aria-hidden="true"></span>
         <span class="w-3 h-3 rounded-full bg-yellow-500/80 inline-block" aria-hidden="true"></span>
         <span class="w-3 h-3 rounded-full bg-green-500/80 inline-block" aria-hidden="true"></span>

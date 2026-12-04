@@ -18,8 +18,8 @@ const copyEmailText = lang === 'id' ? 'Salin robertuswilliamsusanto@gmail.com' :
 const copiedFeedback = lang === 'id' ? 'TERSALIN KE CLIPBOARD!' : 'COPIED TO CLIPBOARD!';
 ---
 <!-- CONTACT & ENGAGEMENT SECTION -->
-<section id="contact" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 py-20 border-t border-outline-variant/20" aria-label={sectionTitle}>
-  <div class="rounded-xl bg-surface-container-low border border-outline-variant/30 p-8 md:p-12 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
+<section id="contact" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 py-24 border-t border-outline-variant/10" aria-label={sectionTitle}>
+  <div class="card-interactive rounded-2xl bg-surface-container-low border border-outline-variant/15 p-8 md:p-12 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
     <div class="flex flex-col gap-3 max-w-xl">
       <span class="font-mono text-xs uppercase tracking-widest text-outline font-semibold">{sectionTag}</span>
       <h2 class="text-2xl sm:text-3xl font-semibold text-primary">
@@ -31,14 +31,17 @@ const copiedFeedback = lang === 'id' ? 'TERSALIN KE CLIPBOARD!' : 'COPIED TO CLI
     </div>
 
     <div class="w-full lg:w-auto flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
-      <a class="btn-interactive inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-accent text-on-accent text-sm font-bold shadow hover:opacity-90 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">
+      <a data-magnetic class="btn-interactive group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-accent text-on-accent text-sm font-bold hover:opacity-90 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">
         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
         </svg>
         <span>{sendEmailText}</span>
+        <svg class="cta-arrow w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14m-6-6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+        </svg>
       </a>
 
-      <button type="button" class="btn-interactive inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-surface-container-high border border-outline-variant/30 text-on-surface text-sm font-medium hover:bg-surface-bright min-h-[44px] cursor-pointer" onclick="copyEmailAddress(this)" data-copied-text={copiedFeedback} data-original-text={copyEmailText}>
+      <button type="button" class="btn-interactive inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-container-high border border-outline-variant/15 text-on-surface text-sm font-medium hover:bg-surface-bright min-h-[44px] cursor-pointer" onclick="copyEmailAddress(this)" data-copied-text={copiedFeedback} data-original-text={copyEmailText}>
         <svg class="copy-icon-default w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M16 1H4C2.9 1 2 1.9 2 3v14h2V3h12V1zm3 4H8C6.9 5 6 5.9 6 7v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
         </svg>
