@@ -96,88 +96,114 @@ const viewProjectsText = lang === 'id' ? 'Lihat Proyek' : 'View Projects';
 const downloadCvText = lang === 'id' ? 'Unduh CV' : 'Download CV';
 const copiedFeedback = lang === 'id' ? 'TERSALIN KE CLIPBOARD!' : 'COPIED TO CLIPBOARD!';
 const copyEmailAria = lang === 'id' ? 'robertuswilliamsusanto@gmail.com — Salin alamat email' : 'robertuswilliamsusanto@gmail.com — Copy email address';
+const portraitAlt = lang === 'id' ? 'Potret Robertus William Susanto' : 'Portrait of Robertus William Susanto';
+const snapshotLabel = lang === 'id' ? 'RINGKASAN SISTEM' : 'SYSTEM SNAPSHOT';
+const snapshotRole = lang === 'id' ? 'AI Vision & Rekayasa Perangkat Lunak' : 'AI Vision & Software Engineering';
+const snapshotMeta = lang === 'id'
+  ? `${catalog.length} Artefak Terverifikasi • Semarang, ID`
+  : `${catalog.length} Verified Artifacts • Semarang, ID`;
 ---
-<!-- HERO SECTION -->
-<section class="relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 pt-10 pb-14 md:pt-14 md:pb-20 flex flex-col items-center text-center justify-center" aria-label="Hero Introduction">
-  <!-- Status Pill with Compositor-Only Radar Pulse (E2 Ladder A) -->
-  <div class="hero-status-pill hero-settle inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-accent-container border border-accent/60 mb-8 shadow-sm" style="--hero-delay: 40ms;">
-    <span class="relative flex h-2.5 w-2.5 items-center justify-center" aria-hidden="true">
-      <span class="status-dot-pulse"></span>
-    </span>
-    <span class="font-mono text-[11px] uppercase tracking-wider text-accent-fixed font-semibold">{availabilityStatus}</span>
+<!-- HERO SECTION (Asymmetric 12-Col Editorial Bento Layout) -->
+<section class="relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 pt-3 pb-6 sm:pt-8 sm:pb-12 lg:pt-14 lg:pb-16" aria-label="Hero Introduction">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-center">
+
+    <!-- Left Column: Editorial Identity & Coral Primary CTA -->
+    <div class="lg:col-span-7 flex flex-col items-start text-left">
+      <!-- Status Pill with Compositor-Only Radar Pulse (E2 Ladder A) -->
+      <div class="hero-status-pill hero-settle inline-flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-accent-container border border-accent/60 mb-3 sm:mb-5 shadow-sm" style="--hero-delay: 40ms;">
+        <span class="relative flex h-2.5 w-2.5 items-center justify-center" aria-hidden="true">
+          <span class="status-dot-pulse"></span>
+        </span>
+        <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-accent-fixed font-semibold">{availabilityStatus}</span>
+      </div>
+
+      <!-- Role tag with CSS steps typing on desktop, smooth fade on mobile (E3 Ladder A) -->
+      <div class="hero-mono-container font-mono text-[11px] sm:text-xs uppercase tracking-widest text-secondary mb-1.5 sm:mb-2.5 font-semibold justify-start">
+        <span class="hero-mono-typing">{roleTag}</span>
+      </div>
+
+      <!-- H1 Hero Name with Variable Font Weight & Tight Editorial Tracking -->
+      <h1 class="text-3xl sm:text-5xl lg:text-[64px] tracking-[-0.03em] text-primary font-extrabold m-0 leading-[1.06] min-h-[38px] sm:min-h-[60px] lg:min-h-[136px]">
+        <span class="hero-word"><span class="hero-word-inner">Robertus</span></span>{' '}
+        <span class="hero-word"><span class="hero-word-inner">William</span></span>{' '}
+        <span class="hero-word"><span class="hero-word-inner">Susanto</span></span>
+      </h1>
+
+      <!-- Subtitle from summary (Static LCP element at opacity: 1) -->
+      <p class="text-[13px] sm:text-base md:text-lg text-on-surface-variant max-w-[58ch] mt-2 sm:mt-4 leading-snug sm:leading-relaxed font-normal">
+        {lang === 'id' ? (
+          <>
+            Berfokus pada <strong class="text-primary font-semibold">Pengembangan AI (Computer Vision)</strong> dan <strong class="text-primary font-semibold">Rekayasa Perangkat Lunak</strong>. Berpengalaman membangun model deteksi objek berakurasi tinggi (<span class="tabular-nums font-mono text-secondary">&gt;90%</span> evaluasi) serta mengelola proyek teknis secara terintegrasi.
+          </>
+        ) : (
+          <>
+            Focusing on <strong class="text-primary font-semibold">AI Development (Computer Vision)</strong> and <strong class="text-primary font-semibold">Software Engineering</strong>. Experienced in building high-accuracy detection models (<span class="tabular-nums font-mono text-secondary">&gt;90%</span> evaluation) and managing end-to-end technical projects.
+          </>
+        )}
+      </p>
+
+      <!-- Hero CTAs (non-LCP, gentle stagger) -->
+      <div class="hero-settle flex flex-wrap items-center gap-2.5 sm:gap-3 mt-4 sm:mt-7 w-full" style="--hero-delay: 140ms;">
+        <a class="btn-interactive inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-lg bg-accent text-on-accent text-xs sm:text-sm font-bold shadow hover:opacity-90 min-h-[44px] min-w-[136px] sm:min-w-[152px]" href="#projects">
+          <span>{viewProjectsText}</span>
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+          </svg>
+        </a>
+
+        <a class="btn-interactive inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-lg bg-surface-container-high border border-outline-variant/60 text-on-surface text-xs sm:text-sm font-medium hover:border-secondary min-h-[44px]" href="/CV.pdf" download="CV_Robertus_William_Susanto.pdf">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16l4-4h-3V4h-2v8H8l4 4zm-8 4v2h16v-2H4z"/>
+          </svg>
+          <span>{downloadCvText}</span>
+        </a>
+
+        <button type="button" class="btn-interactive inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 text-on-surface-variant hover:text-primary hover:border-secondary min-h-[44px] cursor-pointer" onclick="copyEmailAddress(this)" aria-label={copyEmailAria} data-copied-text={copiedFeedback}>
+          <svg class="copy-icon-default w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16 1H4C2.9 1 2 1.9 2 3v14h2V3h12V1zm3 4H8C6.9 5 6 5.9 6 7v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+          </svg>
+          <svg class="copy-icon-done hidden w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          </svg>
+          <span class="copy-label font-mono text-[11px] sm:text-xs">robertuswilliamsusanto@gmail.com</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Column: Identity Snapshot Panel + Focus Console Above the Fold -->
+    <div class="lg:col-span-5 flex flex-col gap-3 sm:gap-4 w-full">
+      <div class="rounded-xl sm:rounded-2xl bg-surface-container-low border border-outline-variant/60 overflow-hidden">
+        <div class="px-3.5 py-1.5 bg-accent-container border-b border-accent/40 flex items-center justify-between">
+          <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-accent-fixed font-semibold">{snapshotLabel}</span>
+          <span class="font-mono text-[10px] text-accent-fixed/90 tabular-nums">ID / EN</span>
+        </div>
+        <div class="p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
+          <div class="relative w-14 h-14 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-outline-variant/60 shrink-0 bg-surface-container-high">
+            <picture>
+              <source srcset="/images/profile-352.avif" type="image/avif">
+              <source srcset="/images/profile-352.webp" type="image/webp">
+              <img
+                src="/profile.png"
+                alt={portraitAlt}
+                width="176"
+                height="176"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="w-full h-full object-cover object-top img-zoom"
+              >
+            </picture>
+          </div>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="text-xs sm:text-sm font-semibold text-primary truncate">{snapshotRole}</div>
+            <div class="font-mono text-[11px] sm:text-xs text-on-surface-variant tabular-nums">{snapshotMeta}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Engineering Focus Console (Moment #1: client:idle, SSR fallback) -->
+      <HeroFocusConsole client:idle lang={lang} tabs={consoleTabs} />
+    </div>
+
   </div>
-
-  <!-- Real Portrait Avatar with Picture element and responsive WebP/AVIF -->
-  <div class="relative w-36 h-36 md:w-44 md:h-44 rounded-full overflow-hidden border-2 border-outline-variant/50 shadow-2xl mb-6 mx-auto bg-surface-container-high">
-    <picture>
-      <source srcset="/images/profile-352.avif" type="image/avif">
-      <source srcset="/images/profile-352.webp" type="image/webp">
-      <img 
-        src="/profile.png" 
-        alt="Portrait of Robertus William Susanto" 
-        width="176" 
-        height="176" 
-        loading="eager" 
-        fetchpriority="high"
-        decoding="async"
-        class="w-full h-full object-cover object-top img-zoom"
-      >
-    </picture>
-  </div>
-
-  <!-- Role tag with CSS steps typing on desktop, smooth fade on mobile (E3 Ladder A) -->
-  <div class="hero-mono-container font-mono text-xs uppercase tracking-widest text-outline mb-3 font-medium">
-    <span class="hero-mono-typing">{roleTag}</span>
-  </div>
-
-  <!-- H1 Hero Name with Safe Per-Word Mask Reveal (Ladder A) -->
-  <h1 class="text-3xl sm:text-5xl md:text-6xl tracking-tight text-primary font-bold m-0 max-w-4xl leading-tight min-h-[75px]">
-    <span class="hero-word"><span class="hero-word-inner">Robertus</span></span>{' '}
-    <span class="hero-word"><span class="hero-word-inner">William</span></span>{' '}
-    <span class="hero-word"><span class="hero-word-inner">Susanto</span></span>
-  </h1>
-
-  <!-- Subtitle from summary -->
-  <p class="text-sm sm:text-base md:text-lg text-on-surface-variant max-w-2xl mt-4 leading-relaxed font-normal">
-    {lang === 'id' ? (
-      <>
-        Berfokus pada <strong class="text-on-surface font-semibold">Pengembangan AI (Computer Vision)</strong> dan <strong class="text-on-surface font-semibold">Rekayasa Perangkat Lunak</strong>. Berpengalaman membangun model deteksi objek berakurasi tinggi (&gt;90% evaluasi) serta mengelola proyek teknis secara terintegrasi.
-      </>
-    ) : (
-      <>
-        Focusing on <strong class="text-on-surface font-semibold">AI Development (Computer Vision)</strong> and <strong class="text-on-surface font-semibold">Software Engineering</strong>. Experienced in building high-accuracy detection models (&gt;90% evaluation) and managing end-to-end technical projects.
-      </>
-    )}
-  </p>
-
-  <!-- Hero CTAs (non-LCP, gentle stagger) -->
-  <div class="hero-settle flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-8 w-full max-w-md sm:max-w-none" style="--hero-delay: 140ms;">
-    <a class="btn-interactive inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-accent text-on-accent text-sm font-bold shadow hover:opacity-90 min-h-[44px] min-w-[152px]" href="#projects">
-      <span>{viewProjectsText}</span>
-      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-      </svg>
-    </a>
-    
-    <a class="btn-interactive inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-surface-container-high border border-outline-variant/40 text-on-surface text-sm font-medium hover:bg-surface-bright min-h-[44px]" href="/CV.pdf" download="CV_Robertus_William_Susanto.pdf">
-      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 16l4-4h-3V4h-2v8H8l4 4zm-8 4v2h16v-2H4z"/>
-      </svg>
-      <span>{downloadCvText}</span>
-    </a>
-
-    <button type="button" class="btn-interactive inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-surface-container border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:bg-surface-container-high min-h-[44px] cursor-pointer" onclick="copyEmailAddress(this)" aria-label={copyEmailAria} data-copied-text={copiedFeedback}>
-      <svg class="copy-icon-default w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M16 1H4C2.9 1 2 1.9 2 3v14h2V3h12V1zm3 4H8C6.9 5 6 5.9 6 7v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
-      </svg>
-      <svg class="copy-icon-done hidden w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-      </svg>
-      <span class="copy-label font-mono text-xs">robertuswilliamsusanto@gmail.com</span>
-    </button>
-  </div>
-
-  <!-- Interactive Engineering Focus Console (Moment #1: client:idle, SSR fallback) -->
-  <HeroFocusConsole client:idle lang={lang} tabs={consoleTabs} />
-
 </section>

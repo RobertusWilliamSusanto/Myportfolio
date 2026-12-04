@@ -56,10 +56,10 @@ export default function HeroFocusConsole({ lang = 'id', tabs }: Props) {
   return (
     <div
       id="hero-focus-console"
-      class="mt-7 w-full max-w-2xl rounded-xl bg-surface-container-low/95 border border-outline-variant/40 p-4 text-left shadow-lg"
+      class="w-full rounded-xl sm:rounded-2xl bg-surface-container-low border border-outline-variant/60 p-3 sm:p-4 text-left shadow-sm"
     >
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/20">
-        <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={ariaTablist}>
+      <div class="flex items-center justify-between gap-1.5 pb-2.5 sm:pb-3 border-b border-outline-variant/20">
+        <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 overflow-x-auto" role="tablist" aria-label={ariaTablist}>
           {tabs.map((tab, idx) => {
             const isSelected = idx === activeIdx;
             return (
@@ -76,7 +76,7 @@ export default function HeroFocusConsole({ lang = 'id', tabs }: Props) {
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => void selectTab(idx, false)}
                 onKeyDown={(e) => handleKeyDown(e, idx)}
-                class={`btn-interactive px-3 py-2 rounded-md font-mono text-[11px] min-h-[44px] cursor-pointer ${
+                class={`btn-interactive px-2 sm:px-3 py-2 rounded-md font-mono text-[10px] sm:text-[11px] whitespace-nowrap min-h-[44px] cursor-pointer ${
                   isSelected
                     ? 'bg-secondary-container text-secondary-fixed font-semibold border border-secondary/40'
                     : 'bg-surface-container text-on-surface-variant hover:text-primary border border-transparent'
@@ -91,7 +91,7 @@ export default function HeroFocusConsole({ lang = 'id', tabs }: Props) {
           <button
             type="button"
             data-project-trigger={active.triggerId}
-            class="btn-interactive font-mono text-[11px] text-accent hover:underline px-2 py-2 min-h-[44px] cursor-pointer"
+            class="btn-interactive font-mono text-[10px] sm:text-[11px] text-accent hover:underline px-1.5 sm:px-2 py-2 whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer"
           >
             {active.actionLabel}
           </button>
@@ -104,7 +104,7 @@ export default function HeroFocusConsole({ lang = 'id', tabs }: Props) {
         role="tabpanel"
         aria-labelledby={`hero-tab-${active.id}`}
         tabIndex={0}
-        class="pt-3 min-h-[108px] flex flex-col gap-1.5 focus-visible:outline-2 focus-visible:outline-secondary rounded"
+        class="pt-2.5 sm:pt-3 min-h-[88px] sm:min-h-[108px] flex flex-col gap-1.5 focus-visible:outline-2 focus-visible:outline-secondary rounded"
       >
         <div class="font-mono text-xs text-secondary font-semibold">{active.heading}</div>
         {active.items.map((item, idx) => (
