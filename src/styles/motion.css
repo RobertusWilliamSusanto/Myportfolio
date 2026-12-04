@@ -114,16 +114,26 @@
   }
 }
 
-/* --- Lenis Smooth Scroll Core --- */
+/* --- Lenis Smooth Scroll Core (official lenis/dist/lenis.css rules) --- */
 html.lenis,
 html.lenis body {
   height: auto;
 }
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
-.lenis.lenis-stopped {
-  overflow: clip;
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
 
 /* --- Minimalist Hero Scroll Cue & Magnetic CTA Arrow --- */
@@ -155,23 +165,8 @@ html.lenis body {
   }
 }
 
-/* --- E4: Below-The-Fold Blur-to-Sharp Scroll Reveal (Progressive via html.js-reveal-ready) --- */
-html.js-reveal-ready:not(.reduced-motion) .scroll-reveal {
-  opacity: 0;
-  filter: blur(10px);
-  transform: translateY(22px);
-  transition:
-    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--stagger-delay, 0ms);
-}
-
-html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed {
-  opacity: 1;
-  filter: blur(0px);
-  transform: translateY(0);
-}
+/* --- Below-the-fold reveals are owned solely by GSAP ScrollTrigger in src/scripts/smoothMotion.ts --- */
+/* Static HTML stays visible & sharp (opacity: 1; filter: none) without JS or with data-motion="reduced". */
 
 /* --- E5: Scroll Progress, Timeline, Spotlight & Lift --- */
 .hero-glow {
@@ -222,9 +217,7 @@ html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed {
 }
 
 .card-interactive:focus-within,
-.hover-lift:focus-within,
-html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:focus-within,
-html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:focus-within {
+.hover-lift:focus-within {
   transform: translateY(-4px);
   border-color: var(--accent);
   transition: transform var(--duration-base) var(--ease-standard), border-color var(--duration-fast) ease;
@@ -237,14 +230,17 @@ html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:foc
 
 @media (hover: hover) and (pointer: fine) {
   .card-interactive:hover,
-  .hover-lift:hover,
-  html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:hover,
-  html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:hover {
-    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-5px) scale(1.008);
+  .hover-lift:hover {
+    transform: perspective(920px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-5px) scale(1.012);
     border-color: var(--border-hover);
     transition: transform 180ms var(--ease-standard), border-color var(--duration-fast) ease;
     transition-delay: 0ms;
     will-change: transform;
+  }
+
+  .hero-portrait-layer {
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.025);
+    transition: transform 220ms var(--ease-standard);
   }
 
   .card-interactive:hover::after {
@@ -256,19 +252,17 @@ html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:foc
   }
 
   /* Desktop sibling spotlight via :has() [UNVERIFIED on Safari/Firefox] */
-  html:not(.reduced-motion) #projects-grid .card-interactive > * {
+  html:not([data-motion="reduced"]) #projects-grid .card-interactive > * {
     transition: opacity var(--duration-base) ease;
   }
 
-  html:not(.reduced-motion) #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
+  html:not([data-motion="reduced"]) #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
     opacity: 0.72;
   }
 }
 
 .card-interactive:active,
-.hover-lift:active,
-html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:active,
-html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:active {
+.hover-lift:active {
   transform: translateY(-1px) scale(0.985);
   transition-duration: var(--duration-instant);
 }
@@ -437,68 +431,77 @@ dialog.project-dialog[open]::backdrop {
 }
 
 /* --- Simplified Crossfade Theme View Transition --- */
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: var(--duration-fast);
-  }
+html:not([data-motion="reduced"]) ::view-transition-old(root),
+html:not([data-motion="reduced"]) ::view-transition-new(root) {
+  animation-duration: var(--duration-fast);
 }
 
-/* --- Consolidated Reduced-Motion Safeguards --- */
-@media (prefers-reduced-motion: reduce) {
-  .hero-word-inner,
-  .hero-mono-typing,
-  .hero-settle,
-  .scroll-reveal,
-  .timeline-draw-line,
-  #projects-grid [data-domain].filter-enter {
-    animation: none !important;
-    opacity: 1 !important;
-    filter: none !important;
-    transform: none !important;
-  }
-  .hero-mono-typing {
-    clip-path: none !important;
-    border-right: none !important;
-    white-space: normal !important;
-  }
-  .status-dot-pulse::after,
-  #scroll-progress,
-  .card-interactive::after {
-    animation: none !important;
-    display: none !important;
-  }
-  .scroll-reveal,
-  .peek-chevron,
-  .cta-arrow,
-  #hero-scroll-cue,
-  [data-magnetic],
-  dialog.project-dialog,
-  dialog.project-dialog::backdrop {
-    transition: none !important;
-    filter: none !important;
-    transform: none !important;
-  }
-  .nav-indicator,
-  .filter-indicator-pill {
-    transition: none !important;
-  }
-  .card-interactive,
-  .hover-lift {
-    transform: none !important;
-    will-change: auto !important;
-  }
-  #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
-    transition: none !important;
-    opacity: 1 !important;
-  }
-  .btn-interactive,
-  .skill-chip {
-    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, border-color var(--duration-fast) ease, opacity var(--duration-fast) ease !important;
-  }
-  .btn-interactive:hover:not(:disabled),
-  .btn-interactive:active:not(:disabled),
-  .skill-chip:hover {
-    transform: none !important;
-  }
+/* --- Explicit Opt-In Reduced-Motion Safeguards (via Command Palette / localStorage) --- */
+html[data-motion="reduced"] .hero-word-inner,
+html[data-motion="reduced"] .hero-mono-typing,
+html[data-motion="reduced"] .hero-settle,
+html[data-motion="reduced"] .scroll-reveal,
+html[data-motion="reduced"] .timeline-draw-line,
+html[data-motion="reduced"] #projects-grid [data-domain].filter-enter {
+  animation: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+html[data-motion="reduced"] .hero-mono-typing {
+  clip-path: none !important;
+  border-right: none !important;
+  white-space: normal !important;
+}
+html[data-motion="reduced"] .status-dot-pulse::after,
+html[data-motion="reduced"] #scroll-progress,
+html[data-motion="reduced"] .card-interactive::after {
+  animation: none !important;
+  display: none !important;
+}
+html[data-motion="reduced"] .scroll-reveal,
+html[data-motion="reduced"] .peek-chevron,
+html[data-motion="reduced"] .cta-arrow,
+html[data-motion="reduced"] #hero-scroll-cue,
+html[data-motion="reduced"] [data-magnetic],
+html[data-motion="reduced"] .hero-portrait-layer,
+html[data-motion="reduced"] .cta-coral-glow::before,
+html[data-motion="reduced"] .site-header,
+html[data-motion="reduced"] dialog.project-dialog,
+html[data-motion="reduced"] dialog.project-dialog::backdrop {
+  transition: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+html[data-motion="reduced"] .timeline-progress-fill {
+  transform: scaleY(1) !important;
+}
+html[data-motion="reduced"] [data-hero-text],
+html[data-motion="reduced"] [data-hero-portrait],
+html[data-motion="reduced"] [data-parallax-media] {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+html[data-motion="reduced"] .nav-indicator,
+html[data-motion="reduced"] .filter-indicator-pill {
+  transition: none !important;
+}
+html[data-motion="reduced"] .card-interactive,
+html[data-motion="reduced"] .hover-lift {
+  transform: none !important;
+  will-change: auto !important;
+}
+html[data-motion="reduced"] #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
+  transition: none !important;
+  opacity: 1 !important;
+}
+html[data-motion="reduced"] .btn-interactive,
+html[data-motion="reduced"] .skill-chip {
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, border-color var(--duration-fast) ease, opacity var(--duration-fast) ease !important;
+}
+html[data-motion="reduced"] .btn-interactive:hover:not(:disabled),
+html[data-motion="reduced"] .btn-interactive:active:not(:disabled),
+html[data-motion="reduced"] .skill-chip:hover {
+  transform: none !important;
 }

@@ -14,7 +14,6 @@ import BottomNav from './BottomNav.astro';
 import ChatbotMount from './ChatbotMount.astro';
 import ProjectModal from '../islands/ProjectModal';
 import CommandPalette from '../islands/CommandPalette';
-import SmoothScroll from '../islands/SmoothScroll';
 import type { Lang } from '../data/profile';
 import { getPublicProjectCatalog } from '../data/projectCatalog';
 
@@ -42,11 +41,13 @@ const pageDesc = lang === 'id'
 
   <!-- Main Content Landmark -->
   <main id="main-content" class="w-full pt-16 bg-surface min-h-screen">
-    <!-- Background Dot Pattern (CSS radial gradient) -->
-    <div class="relative w-full overflow-hidden">
-      <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(var(--dot-color)_1px,transparent_1px)] [background-size:24px_24px] z-0" aria-hidden="true"></div>
-      <!-- Static Hero Depth Glow (E5) -->
-      <div class="hero-glow" aria-hidden="true"></div>
+    <!-- Layered Atmospheric Ambient Backdrop, Radial-Masked Dot Grid & Subtle Grain -->
+    <div class="relative w-full overflow-x-clip">
+      <div class="ambient-orb-emerald absolute inset-0 pointer-events-none z-0" aria-hidden="true"></div>
+      <div class="ambient-orb-coral absolute inset-0 pointer-events-none z-0" aria-hidden="true"></div>
+      <div class="ambient-orb-mid absolute inset-0 pointer-events-none z-0" aria-hidden="true"></div>
+      <div class="bg-dot-grid-masked absolute inset-0 pointer-events-none z-0" aria-hidden="true"></div>
+      <div class="bg-noise absolute inset-0 pointer-events-none z-0" aria-hidden="true"></div>
 
       <!-- Hero Section -->
       <Hero lang={lang} />
@@ -82,9 +83,6 @@ const pageDesc = lang === 'id'
 
   <!-- Lazy Command Palette Controller (0 B on-demand dialog until Ctrl+K or click) -->
   <CommandPalette client:idle lang={lang} />
-
-  <!-- Lazy Smooth Inertial Scroll Controller (Lenis on fine pointers after LCP) -->
-  <SmoothScroll client:idle />
 
   <!-- AI Chatbot Island -->
   <ChatbotMount />

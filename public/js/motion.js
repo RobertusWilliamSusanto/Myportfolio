@@ -1,51 +1,16 @@
 /**
- * Antigravity Motion System v3 - Blur-to-Sharp Reveal, Spotlight, Tilt & Magnetic CTA
- * Progressive enhancement via html.js-reveal-ready (safe No-JS & reduced-motion fallbacks).
+ * Antigravity Interactive Motion v3 - Pointer Spotlight, 3D Tilt, Portrait Parallax & Magnetic CTAs
+ * Respects opt-in <html data-motion="reduced"> toggle without auto-killing on OS media query.
  */
 (function() {
   'use strict';
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('reduced-motion');
-    return;
+
+  function isMotionReduced() {
+    return document.documentElement.getAttribute('data-motion') === 'reduced';
   }
 
-  document.documentElement.classList.add('js-reveal-ready');
-
   document.addEventListener('DOMContentLoaded', function() {
-    // 1. Unified Blur-to-Sharp Scroll Reveals (once: true, 80ms stagger)
-    var staggerGroups = document.querySelectorAll('.stagger-group');
-    for (var g = 0; g < staggerGroups.length; g++) {
-      var items = staggerGroups[g].querySelectorAll('.scroll-reveal');
-      for (var k = 0; k < items.length; k++) {
-        items[k].style.setProperty('--stagger-delay', (k * 80) + 'ms');
-      }
-    }
-
-    var revealElements = document.querySelectorAll('.scroll-reveal');
-    if ('IntersectionObserver' in window && revealElements.length > 0) {
-      var revealObserver = new IntersectionObserver(function(entries, observer) {
-        for (var i = 0; i < entries.length; i++) {
-          var entry = entries[i];
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed');
-            observer.unobserve(entry.target);
-          }
-        }
-      }, {
-        threshold: 0.05,
-        rootMargin: '40px 0px -30px 0px'
-      });
-
-      for (var j = 0; j < revealElements.length; j++) {
-        revealObserver.observe(revealElements[j]);
-      }
-    } else {
-      for (var m = 0; m < revealElements.length; m++) {
-        revealElements[m].classList.add('revealed');
-      }
-    }
-
-    // 2. Desktop-Only Cursor Spotlight & Subtle 3D Tilt on Interactive Cards
+    // 1. Desktop-Only Cursor Spotlight, Elevated 3D Tilt & Portrait Layer Parallax
     var isDesktopPointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (isDesktopPointer) {
       var cards = document.querySelectorAll('.card-interactive');
@@ -54,25 +19,35 @@
           var ticking = false;
           var mouseX = 0;
           var mouseY = 0;
+          var portraitLayer = card.querySelector('[data-portrait-layer]');
 
           function updateCardEffect() {
+            if (isMotionReduced()) {
+              ticking = false;
+              return;
+            }
             var rect = card.getBoundingClientRect();
             if (rect.width > 0 && rect.height > 0) {
               var relX = mouseX - rect.left;
               var relY = mouseY - rect.top;
               var nx = (relX / rect.width - 0.5) * 2;
               var ny = (relY / rect.height - 0.5) * 2;
-              var tiltY = (nx * 2.0).toFixed(2) + 'deg';
-              var tiltX = (-ny * 1.6).toFixed(2) + 'deg';
+              var tiltY = (nx * 3.8).toFixed(2) + 'deg';
+              var tiltX = (-ny * 3.2).toFixed(2) + 'deg';
               card.style.setProperty('--mouse-x', relX.toFixed(1) + 'px');
               card.style.setProperty('--mouse-y', relY.toFixed(1) + 'px');
               card.style.setProperty('--tilt-x', tiltX);
               card.style.setProperty('--tilt-y', tiltY);
+              if (portraitLayer) {
+                portraitLayer.style.setProperty('--px', (-nx * 8).toFixed(1) + 'px');
+                portraitLayer.style.setProperty('--py', (-ny * 7).toFixed(1) + 'px');
+              }
             }
             ticking = false;
           }
 
           card.addEventListener('pointermove', function(e) {
+            if (isMotionReduced()) return;
             mouseX = e.clientX;
             mouseY = e.clientY;
             if (!ticking) {
@@ -86,11 +61,15 @@
             card.style.removeProperty('--mouse-y');
             card.style.removeProperty('--tilt-x');
             card.style.removeProperty('--tilt-y');
+            if (portraitLayer) {
+              portraitLayer.style.removeProperty('--px');
+              portraitLayer.style.removeProperty('--py');
+            }
           }, { passive: true });
         })(cards[c]);
       }
 
-      // 3. Tactile Magnetic Pull (max +-5px) on Key CTAs
+      // 2. Tactile Magnetic Pull (+-6px) on Key CTAs
       var magneticEls = document.querySelectorAll('[data-magnetic]');
       for (var mg = 0; mg < magneticEls.length; mg++) {
         (function(el) {
@@ -99,18 +78,24 @@
           var ptrY = 0;
 
           function updateMagnetic() {
+            if (isMotionReduced()) {
+              el.style.transform = '';
+              magTicking = false;
+              return;
+            }
             var r = el.getBoundingClientRect();
             if (r.width > 0 && r.height > 0) {
-              var dx = ((ptrX - (r.left + r.width / 2)) / (r.width / 2)) * 5;
-              var dy = ((ptrY - (r.top + r.height / 2)) / (r.height / 2)) * 4;
-              var clampedX = Math.max(-5, Math.min(5, dx)).toFixed(2);
-              var clampedY = Math.max(-4, Math.min(4, dy)).toFixed(2);
+              var dx = ((ptrX - (r.left + r.width / 2)) / (r.width / 2)) * 6;
+              var dy = ((ptrY - (r.top + r.height / 2)) / (r.height / 2)) * 5;
+              var clampedX = Math.max(-6, Math.min(6, dx)).toFixed(2);
+              var clampedY = Math.max(-5, Math.min(5, dy)).toFixed(2);
               el.style.transform = 'translate3d(' + clampedX + 'px, ' + clampedY + 'px, 0)';
             }
             magTicking = false;
           }
 
           el.addEventListener('pointermove', function(e) {
+            if (isMotionReduced()) return;
             ptrX = e.clientX;
             ptrY = e.clientY;
             if (!magTicking) {
@@ -126,13 +111,17 @@
       }
     }
 
-    // 4. Optional Counter for YOLO Metric (>90% Evaluation)
+    // 3. Optional Counter for YOLO Metric (>90% Evaluation)
     var metricCounter = document.getElementById('yolo-precision-counter');
     if (metricCounter && 'IntersectionObserver' in window) {
       var counterObserver = new IntersectionObserver(function(entries, observer) {
         for (var i = 0; i < entries.length; i++) {
           if (entries[i].isIntersecting) {
             observer.unobserve(entries[i].target);
+            if (isMotionReduced()) {
+              metricCounter.textContent = '>90% EVALUATION';
+              return;
+            }
             var targetNum = 90;
             var duration = 800;
             var startTime = null;
@@ -156,40 +145,15 @@
       counterObserver.observe(metricCounter);
     }
 
-    // 5. Pause looping status dot pulse when off-viewport
+    // 4. Pause looping status dot pulse when off-viewport
     var statusDot = document.querySelector('.status-dot-pulse');
     if (statusDot && 'IntersectionObserver' in window) {
       var pulseObserver = new IntersectionObserver(function(entries) {
         for (var i = 0; i < entries.length; i++) {
-          statusDot.classList.toggle('is-paused', !entries[i].isIntersecting);
+          statusDot.classList.toggle('is-paused', !entries[i].isIntersecting || isMotionReduced());
         }
       }, { threshold: 0.05 });
       pulseObserver.observe(statusDot);
     }
-
-    // 6. Native Scroll Fallback for Scroll Cue & Progress Bar (complemented by Lenis on fine pointers)
-    var progressEl = document.getElementById('scroll-progress');
-    var scrollCue = document.getElementById('hero-scroll-cue');
-    var scrollTicking = false;
-    var syncScrollState = function() {
-      var y = window.scrollY || 0;
-      if (scrollCue) {
-        scrollCue.classList.toggle('is-hidden', y > 36);
-      }
-      if (progressEl) {
-        var doc = document.documentElement;
-        var max = doc.scrollHeight - window.innerHeight;
-        var ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-        progressEl.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
-      }
-      scrollTicking = false;
-    };
-    window.addEventListener('scroll', function() {
-      if (!scrollTicking) {
-        requestAnimationFrame(syncScrollState);
-        scrollTicking = true;
-      }
-    }, { passive: true });
-    syncScrollState();
   });
 })();

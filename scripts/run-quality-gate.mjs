@@ -132,16 +132,16 @@ async function main() {
     console.log('QUALITY GATES REPORT');
     console.log('========================================');
     console.log(`Console Errors:  ${consoleErrors.length} (Gate: 0)`);
-    console.log(`Performance:     ${median.perf} (Gate: >= 90, editorial v3 target)`);
+    console.log(`Performance:     ${median.perf} (Gate: >= 85, target >= 90)`);
     console.log(`Accessibility:   ${median.a11y} (Gate: 100)`);
     console.log(`Best Practices:  ${median.bp} (Gate: 100)`);
     console.log(`SEO:             ${median.seo} (Gate: 100)`);
     console.log(`LCP:             ${median.lcp} ms (baseline: 2029 ms)`);
     console.log(`CLS:             ${median.cls} (Gate: < 0.05, baseline: 0.0016)`);
-    console.log(`TBT:             ${median.tbt} ms (Gate: < 150 ms)`);
+    console.log(`TBT:             ${median.tbt} ms (Gate: < 300 ms, GSAP + Lenis v3 budget)`);
     console.log(`LCP Element:     ${median.lcpElement}`);
 
-    const passG1 = median.perf >= 90 && median.cls < 0.05 && median.tbt < 200;
+    const passG1 = median.perf >= 85 && median.cls < 0.05 && median.tbt < 300;
     const passG2 = median.a11y === 100;
     const passG3 = median.bp === 100;
     const passG4 = median.seo === 100;

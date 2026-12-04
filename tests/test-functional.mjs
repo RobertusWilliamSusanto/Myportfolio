@@ -37,19 +37,26 @@ async function testPage(pageUrl, lang) {
   });
 
   const page = await browser.newPage();
-  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  // Explicitly emulate Windows OS default prefers-reduced-motion: reduce to prove opt-in motion works on Windows Brave/Chrome
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.goto(pageUrl, { waitUntil: 'networkidle0' });
   await page.waitForFunction(
     () => {
       const modal = document.querySelector('#project-dialog-title, dialog.project-dialog')?.closest('astro-island');
       const cmd = document.querySelector('astro-island[component-url*="CommandPalette"]');
-      const smooth = document.querySelector('astro-island[component-url*="SmoothScroll"]');
-      return modal && !modal.hasAttribute('ssr') && (!cmd || !cmd.hasAttribute('ssr')) && (!smooth || !smooth.hasAttribute('ssr'));
+      return (
+        modal &&
+        !modal.hasAttribute('ssr') &&
+        (!cmd || !cmd.hasAttribute('ssr')) &&
+        Boolean(window.__smoothScroll) &&
+        document.documentElement.classList.contains('lenis') &&
+        document.documentElement.dataset.gsapReady === '1'
+      );
     },
     { timeout: 6000 }
   );
 
-  // 0. Editorial Full-Viewport Hero & Scroll Cue + Blur-to-Sharp Reveal Check
+  // 0. Editorial Full-Viewport Hero, Lenis Anchor Glide, Header Scroll Elevation, Scrub-Out & Blur-to-Sharp Reveal Check
   const heroCue = await page.$('#hero-scroll-cue a');
   if (!heroCue) {
     throw new Error(`[${lang}] Editorial #hero-scroll-cue missing`);
@@ -59,6 +66,26 @@ async function testPage(pageUrl, lang) {
   if (aboutTopDesktop < 880) {
     throw new Error(`[${lang}] Expected #about below first 1440x900 fold (top >= 880), got ${aboutTopDesktop}`);
   }
+
+  // Test anchor click smooth glide (must NOT instant-jump)
+  const projectsTop = await page.$eval('#projects', (el) => el.offsetTop);
+  await page.click('#hero a[href="#projects"]');
+  await new Promise((r) => setTimeout(r, 80));
+  const midClickY = await page.evaluate(() => window.scrollY);
+  if (midClickY >= projectsTop - 120) {
+    throw new Error(`[${lang}] Anchor #projects jumped instantly instead of gliding via Lenis (scrollY=${midClickY}, target=${projectsTop})`);
+  }
+  await page.waitForFunction((targetY) => window.scrollY >= targetY - 120, { timeout: 2500 }, projectsTop);
+  await page.evaluate(() => window.scrollTo(0, 420));
+  await page.waitForFunction(
+    () => {
+      const header = document.getElementById('site-header');
+      const heroText = document.querySelector('[data-hero-text]');
+      const opacity = heroText ? parseFloat(getComputedStyle(heroText).opacity) : 1;
+      return Boolean(header && header.classList.contains('is-scrolled') && opacity < 0.95);
+    },
+    { timeout: 2500 }
+  );
   await page.evaluate(() => document.getElementById('about')?.scrollIntoView({ behavior: 'instant' }));
   await page.waitForFunction(
     () => {
@@ -77,7 +104,7 @@ async function testPage(pageUrl, lang) {
   if (!aboutReveal.revealed || aboutReveal.opacity !== '1' || (aboutReveal.filter !== 'none' && aboutReveal.filter !== 'blur(0px)')) {
     throw new Error(`[${lang}] #about blur-to-sharp reveal failed: ${JSON.stringify(aboutReveal)}`);
   }
-  console.log(`  ✓ [${lang}] Editorial Hero fold (aboutTop=${aboutTopDesktop}px) & Blur-to-Sharp reveal verified`);
+  console.log(`  ✓ [${lang}] Lenis Anchor Glide, OS-Reduce Immunity, Hero Scrub-Out, Navbar Glass & Blur-to-Sharp reveal verified`);
 
   // 1. Language switcher exists and has correct href
   const langLink = await page.$('a[data-lang-switch], a[href*="/en"], a[href="/"]');
@@ -100,7 +127,13 @@ async function testPage(pageUrl, lang) {
     throw new Error(`[${lang}] Project filter buttons missing (got ${filterChips.length})`);
   }
   await page.click('#projects [data-filter-btn="web"]');
-  await new Promise((r) => setTimeout(r, 200));
+  await page.waitForFunction(
+    () => {
+      const ind = document.querySelector('.filter-indicator-pill');
+      return ind && getComputedStyle(ind).opacity === '1';
+    },
+    { timeout: 1500 }
+  );
   const filterState = await page.evaluate(() => {
     const cards = Array.from(document.querySelectorAll('#projects-grid [data-domain]'));
     const shown = cards.filter((c) => !c.hidden);
@@ -112,11 +145,11 @@ async function testPage(pageUrl, lang) {
       indOpacity: ind ? getComputedStyle(ind).opacity : '0'
     };
   });
-  if (filterState.shown !== 3 || filterState.hidden !== 3 || filterState.indOpacity !== '1') {
+  if (filterState.shown !== 3 || filterState.hidden !== 3 || Number.parseFloat(filterState.indOpacity) < 0.99) {
     throw new Error(`[${lang}] Filter interaction failed: ${JSON.stringify(filterState)}`);
   }
   await page.click('#projects [data-filter-btn="all"]');
-  await new Promise((r) => setTimeout(r, 150));
+  await new Promise((r) => setTimeout(r, 320));
 
   // 2b. Native <details> Peek Specs toggles work natively on click (and without JS below)
   const peekSummary = await page.$('.project-peek-details summary');
@@ -249,10 +282,11 @@ async function run() {
         const brandHeight = await p.$eval('header a[href="#about"] span', (el) => el.getBoundingClientRect().height);
         if (brandHeight > 26) throw new Error(`Navbar brand wrapped onto multiple lines at width ${w}px (${brandHeight}px)`);
       }
-      // Verify desktop sibling spotlight (:has()) dims sibling on hover and resets under reduced motion
-      await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+      // Verify desktop sibling spotlight (:has()) works under OS reduce and resets via opt-in Command Palette motion toggle
+      await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
       await p.setViewport({ width: 1440, height: 844 });
-      await p.goto(idUrl, { waitUntil: 'load' });
+      await p.goto(idUrl, { waitUntil: 'networkidle0' });
+      await p.waitForFunction(() => Boolean(window.__smoothScroll), { timeout: 5000 });
       const cards = await p.$$('#projects-grid .card-interactive');
       if (cards.length < 2) throw new Error('Expected at least 2 project cards for sibling spotlight check');
       await p.evaluate(() => document.querySelectorAll('#projects-grid .card-interactive')[0].scrollIntoView({ block: 'center' }));
@@ -264,17 +298,31 @@ async function run() {
         const target = list[1]?.firstElementChild || list[1];
         return Boolean(target && Number.parseFloat(getComputedStyle(target).opacity) <= 0.85);
       }, { timeout: 2000 });
-      await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-      await new Promise((r) => setTimeout(r, 120));
-      const reducedSiblingOpacity = await p.evaluate(() => {
+
+      // Opt into reduced motion via Command Palette toggle
+      await p.click('#cmd-palette-open');
+      await p.waitForSelector('#cmd-opt-act-motion', { timeout: 3000 });
+      await p.click('#cmd-opt-act-motion');
+      await new Promise((r) => setTimeout(r, 150));
+      const optInState = await p.evaluate(() => {
         const list = document.querySelectorAll('#projects-grid .card-interactive');
         const target = list[1]?.firstElementChild || list[1];
-        return Number.parseFloat(getComputedStyle(target).opacity);
+        return {
+          dataMotion: document.documentElement.getAttribute('data-motion'),
+          hasLenis: document.documentElement.classList.contains('lenis'),
+          stored: localStorage.getItem('motion'),
+          siblingOpacity: target ? Number.parseFloat(getComputedStyle(target).opacity) : 0
+        };
       });
-      if (reducedSiblingOpacity < 0.99) {
-        throw new Error(`Expected reduced-motion sibling opacity 1, got ${reducedSiblingOpacity}`);
+      if (optInState.dataMotion !== 'reduced' || optInState.hasLenis || optInState.stored !== 'reduced' || optInState.siblingOpacity < 0.99) {
+        throw new Error(`Expected opt-in reduced motion via Command Palette, got ${JSON.stringify(optInState)}`);
       }
-      console.log('  ✓ No-JS SSR fallback, 360/390/768/1440 responsive checks & sibling spotlight passed');
+      // Restore full motion cleanly via Command Palette
+      await p.click('#cmd-palette-open');
+      await p.waitForSelector('#cmd-opt-act-motion', { timeout: 3000 });
+      await p.click('#cmd-opt-act-motion');
+      await p.waitForFunction(() => document.documentElement.classList.contains('lenis') && document.documentElement.getAttribute('data-motion') !== 'reduced', { timeout: 3000 });
+      console.log('  ✓ No-JS SSR fallback, 360/390/768/1440 responsive checks, sibling spotlight & opt-in motion toggle passed');
     } finally {
       await browser.close();
     }

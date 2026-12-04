@@ -53,7 +53,7 @@ const personSchema = {
 const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to main content';
 ---
 <!DOCTYPE html>
-<html lang={lang} class="dark scroll-smooth">
+<html lang={lang} class="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -99,6 +99,9 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
         } else {
           document.documentElement.classList.add('dark');
         }
+        if (localStorage.getItem('motion') === 'reduced') {
+          document.documentElement.setAttribute('data-motion', 'reduced');
+        }
       } catch (e) {
         document.documentElement.classList.add('dark');
       }
@@ -109,7 +112,7 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
   <!-- JSON-LD Structured Data Schema for Person -->
   <script type="application/ld+json" is:inline set:html={JSON.stringify(personSchema)} />
 </head>
-<body class="bg-surface text-on-surface font-sans antialiased selection:bg-secondary-container selection:text-secondary-fixed">
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-secondary-container selection:text-secondary-fixed overflow-x-clip">
   <!-- Scroll Progress Bar (E5 Zero-JS CSS Animation Timeline) -->
   <div id="scroll-progress" aria-hidden="true"></div>
 
@@ -120,6 +123,11 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
   <div id="clipboard-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <slot />
+
+  <!-- Native Buttery Smooth Scroll & GSAP ScrollTrigger Choreography -->
+  <script>
+    import '../scripts/smoothMotion';
+  </script>
 
   <!-- Deferred Vanilla JS -->
   <script src="/js/main.js" defer></script>
