@@ -12,38 +12,42 @@
   document.documentElement.classList.add('js-reveal-ready');
 
   document.addEventListener('DOMContentLoaded', function() {
-    // 1. Unified Blur-to-Sharp Scroll Reveals (once: true, 80ms stagger)
-    var staggerGroups = document.querySelectorAll('.stagger-group');
-    for (var g = 0; g < staggerGroups.length; g++) {
-      var items = staggerGroups[g].querySelectorAll('.scroll-reveal');
-      for (var k = 0; k < items.length; k++) {
-        items[k].style.setProperty('--stagger-delay', (k * 80) + 'ms');
-      }
-    }
+    // 1. Progressive Fallback Blur-to-Sharp Reveals (runs only if GSAP ScrollTrigger has not taken over)
+    window.setTimeout(function() {
+      if (document.documentElement.classList.contains('gsap-ready')) return;
 
-    var revealElements = document.querySelectorAll('.scroll-reveal');
-    if ('IntersectionObserver' in window && revealElements.length > 0) {
-      var revealObserver = new IntersectionObserver(function(entries, observer) {
-        for (var i = 0; i < entries.length; i++) {
-          var entry = entries[i];
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed');
-            observer.unobserve(entry.target);
-          }
+      var staggerGroups = document.querySelectorAll('.stagger-group');
+      for (var g = 0; g < staggerGroups.length; g++) {
+        var items = staggerGroups[g].querySelectorAll('.scroll-reveal');
+        for (var k = 0; k < items.length; k++) {
+          items[k].style.setProperty('--stagger-delay', (k * 80) + 'ms');
         }
-      }, {
-        threshold: 0.05,
-        rootMargin: '40px 0px -30px 0px'
-      });
+      }
 
-      for (var j = 0; j < revealElements.length; j++) {
-        revealObserver.observe(revealElements[j]);
+      var revealElements = document.querySelectorAll('.scroll-reveal');
+      if ('IntersectionObserver' in window && revealElements.length > 0) {
+        var revealObserver = new IntersectionObserver(function(entries, observer) {
+          for (var i = 0; i < entries.length; i++) {
+            var entry = entries[i];
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+              observer.unobserve(entry.target);
+            }
+          }
+        }, {
+          threshold: 0.05,
+          rootMargin: '40px 0px -30px 0px'
+        });
+
+        for (var j = 0; j < revealElements.length; j++) {
+          revealObserver.observe(revealElements[j]);
+        }
+      } else {
+        for (var m = 0; m < revealElements.length; m++) {
+          revealElements[m].classList.add('revealed');
+        }
       }
-    } else {
-      for (var m = 0; m < revealElements.length; m++) {
-        revealElements[m].classList.add('revealed');
-      }
-    }
+    }, 1400);
 
     // 2. Desktop-Only Cursor Spotlight & Subtle 3D Tilt on Interactive Cards
     var isDesktopPointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -55,6 +59,8 @@
           var mouseX = 0;
           var mouseY = 0;
 
+          var portraitLayer = card.querySelector('[data-portrait-layer]');
+
           function updateCardEffect() {
             var rect = card.getBoundingClientRect();
             if (rect.width > 0 && rect.height > 0) {
@@ -62,12 +68,16 @@
               var relY = mouseY - rect.top;
               var nx = (relX / rect.width - 0.5) * 2;
               var ny = (relY / rect.height - 0.5) * 2;
-              var tiltY = (nx * 2.0).toFixed(2) + 'deg';
-              var tiltX = (-ny * 1.6).toFixed(2) + 'deg';
+              var tiltY = (nx * 3.2).toFixed(2) + 'deg';
+              var tiltX = (-ny * 2.8).toFixed(2) + 'deg';
               card.style.setProperty('--mouse-x', relX.toFixed(1) + 'px');
               card.style.setProperty('--mouse-y', relY.toFixed(1) + 'px');
               card.style.setProperty('--tilt-x', tiltX);
               card.style.setProperty('--tilt-y', tiltY);
+              if (portraitLayer) {
+                portraitLayer.style.setProperty('--px', (-nx * 7).toFixed(1) + 'px');
+                portraitLayer.style.setProperty('--py', (-ny * 6).toFixed(1) + 'px');
+              }
             }
             ticking = false;
           }
@@ -86,6 +96,10 @@
             card.style.removeProperty('--mouse-y');
             card.style.removeProperty('--tilt-x');
             card.style.removeProperty('--tilt-y');
+            if (portraitLayer) {
+              portraitLayer.style.removeProperty('--px');
+              portraitLayer.style.removeProperty('--py');
+            }
           }, { passive: true });
         })(cards[c]);
       }
@@ -167,12 +181,16 @@
       pulseObserver.observe(statusDot);
     }
 
-    // 6. Native Scroll Fallback for Scroll Cue & Progress Bar (complemented by Lenis on fine pointers)
+    // 6. Native Scroll Fallback for Navbar Glass, Scroll Cue & Progress Bar
+    var headerEl = document.getElementById('site-header');
     var progressEl = document.getElementById('scroll-progress');
     var scrollCue = document.getElementById('hero-scroll-cue');
     var scrollTicking = false;
     var syncScrollState = function() {
       var y = window.scrollY || 0;
+      if (headerEl) {
+        headerEl.classList.toggle('is-scrolled', y > 40);
+      }
       if (scrollCue) {
         scrollCue.classList.toggle('is-hidden', y > 36);
       }

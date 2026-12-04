@@ -155,8 +155,8 @@ html.lenis body {
   }
 }
 
-/* --- E4: Below-The-Fold Blur-to-Sharp Scroll Reveal (Progressive via html.js-reveal-ready) --- */
-html.js-reveal-ready:not(.reduced-motion) .scroll-reveal {
+/* --- E4: Below-The-Fold Blur-to-Sharp Scroll Reveal Fallback (only before GSAP takes over) --- */
+html.js-reveal-ready:not(.reduced-motion):not(.gsap-ready) .scroll-reveal {
   opacity: 0;
   filter: blur(10px);
   transform: translateY(22px);
@@ -167,7 +167,7 @@ html.js-reveal-ready:not(.reduced-motion) .scroll-reveal {
   transition-delay: var(--stagger-delay, 0ms);
 }
 
-html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed {
+html.js-reveal-ready:not(.reduced-motion):not(.gsap-ready) .scroll-reveal.revealed {
   opacity: 1;
   filter: blur(0px);
   transform: translateY(0);
@@ -240,11 +240,16 @@ html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:foc
   .hover-lift:hover,
   html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:hover,
   html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:hover {
-    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-5px) scale(1.008);
+    transform: perspective(920px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-5px) scale(1.01);
     border-color: var(--border-hover);
     transition: transform 180ms var(--ease-standard), border-color var(--duration-fast) ease;
     transition-delay: 0ms;
     will-change: transform;
+  }
+
+  .hero-portrait-layer {
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.025);
+    transition: transform 220ms var(--ease-standard);
   }
 
   .card-interactive:hover::after {
@@ -473,9 +478,22 @@ dialog.project-dialog[open]::backdrop {
   .cta-arrow,
   #hero-scroll-cue,
   [data-magnetic],
+  .hero-portrait-layer,
+  .cta-coral-glow::before,
+  .site-header,
   dialog.project-dialog,
   dialog.project-dialog::backdrop {
     transition: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .timeline-progress-fill {
+    transform: scaleY(1) !important;
+  }
+  [data-hero-text],
+  [data-hero-portrait],
+  [data-parallax-media] {
+    opacity: 1 !important;
     filter: none !important;
     transform: none !important;
   }
