@@ -21,7 +21,7 @@ const targetHref = lang === 'id' ? '/en' : '/';
 const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID — Ganti bahasa ke Bahasa Indonesia';
 const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Quick command menu';
 ---
-<header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/15">
+<header id="site-header" class="site-header fixed top-0 left-0 right-0 z-50">
   <div class="h-16 max-w-[1280px] mx-auto px-2 sm:px-4 md:px-10 flex items-center justify-between gap-1 sm:gap-6">
     
     <!-- Logo -->
@@ -97,7 +97,7 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
       <ThemeToggle />
 
       <!-- Connect CTA -->
-      <a data-magnetic class="btn-interactive hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-semibold hover:opacity-90 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">
+      <a data-magnetic class="btn-interactive cta-coral-glow hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-semibold hover:opacity-95 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">
         {connectCta}
       </a>
 
