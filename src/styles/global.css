@@ -20,26 +20,41 @@
 }
 
 :root {
-  --bg: #131313;
-  --surface: #131313;
-  --surface-container-lowest: #0e0e0e;
-  --surface-container-low: #1c1b1b;
-  --surface-container: #201f1f;
-  --surface-container-high: #2a2a2a;
-  --surface-container-highest: #353434;
-  --surface-bright: #3a3939;
-  --primary: #ffffff;
-  --on-primary: #121212;
-  --primary-container: #e1e2e4;
-  --on-surface: #e5e2e1;
-  --on-surface-variant: #c4c7c9;
-  --outline: #8e9193;
-  --outline-variant: #444749;
-  --secondary: #34d399;
-  --secondary-container: #064e3b;
-  --secondary-fixed: #a7f3d0;
-  --secondary-fixed-dim: #6ee7b7;
-  --dot-color: rgba(255, 255, 255, 0.045);
+  /* 60% Dominant: Midnight Emerald Base */
+  --bg: #071D16;
+  --surface: #071D16;
+  --surface-container-lowest: #05140F;
+  /* 30% Secondary: Mid-Emerald Panels, Borders & Mint Typography */
+  --surface-container-low: #0B2A20;
+  --surface-container: #0E3B2E;
+  --surface-container-high: #144433;
+  --surface-container-highest: #1C5843;
+  --surface-bright: #2B7757;
+  --primary: #ECFDF5;
+  --on-primary: #071D16;
+  --primary-container: #D6F7E8;
+  --on-surface: #D6F7E8;
+  --on-surface-variant: #A7D7C2;
+  --outline: #7AB89D;
+  --outline-variant: #3D8F6B;
+  --secondary: #6ED4AA;
+  --secondary-container: #123F30;
+  --secondary-fixed: #D6F7E8;
+  --secondary-fixed-dim: #89D8B7;
+  /* 10% Unexpected Accent: Sunset Coral */
+  --accent: #FF806A;
+  --on-accent: #2B0B0F;
+  --accent-container: #4A1820;
+  --accent-fixed: #FFB29D;
+  /* Precomputed Static Gradient / Interactive Tokens */
+  --dot-color: rgba(214, 247, 232, 0.065);
+  --glow-color: rgba(110, 212, 170, 0.09);
+  --glow-mid: rgba(110, 212, 170, 0.025);
+  --spotlight-color: rgba(110, 212, 170, 0.12);
+  --border-hover: rgba(110, 212, 170, 0.55);
+  --chip-hover-border: rgba(110, 212, 170, 0.45);
+  --chip-focus-border: rgba(110, 212, 170, 0.30);
+  --slider-glow: rgba(110, 212, 170, 0.75);
 
   /* Motion Design Tokens */
   --duration-instant: 100ms;
@@ -56,26 +71,41 @@
 }
 
 html.light {
-  --bg: #f8f9fa;
-  --surface: #f8f9fa;
-  --surface-container-lowest: #ffffff;
-  --surface-container-low: #f1f3f5;
-  --surface-container: #e9ecef;
-  --surface-container-high: #dee2e6;
-  --surface-container-highest: #ced4da;
-  --surface-bright: #ffffff;
-  --primary: #121212;
-  --on-primary: #ffffff;
-  --primary-container: #e2e8f0;
-  --on-surface: #1a1a1a;
-  --on-surface-variant: #495057;
-  --outline: #6c757d;
-  --outline-variant: #ced4da;
-  --secondary: #059669;
-  --secondary-container: #d1fae5;
-  --secondary-fixed: #065f46;
-  --secondary-fixed-dim: #047857;
-  --dot-color: rgba(18, 18, 18, 0.06);
+  /* 60% Dominant: Mint Alabaster Surface */
+  --bg: #F4FAF7;
+  --surface: #F4FAF7;
+  --surface-container-lowest: #FFFFFF;
+  /* 30% Secondary: Sage Panels, Forest Borders & Ink */
+  --surface-container-low: #E8F3EE;
+  --surface-container: #DCECE5;
+  --surface-container-high: #CEE4DA;
+  --surface-container-highest: #BEDACA;
+  --surface-bright: #FFFFFF;
+  --primary: #071D16;
+  --on-primary: #F4FAF7;
+  --primary-container: #D6F7E8;
+  --on-surface: #0B261D;
+  --on-surface-variant: #245240;
+  --outline: #3A6B57;
+  --outline-variant: #5B8F79;
+  --secondary: #174D38;
+  --secondary-container: #D6F7E8;
+  --secondary-fixed: #0E3B2E;
+  --secondary-fixed-dim: #1F6349;
+  /* 10% Unexpected Accent: Deep Sunset Coral */
+  --accent: #B32F2D;
+  --on-accent: #FFFFFF;
+  --accent-container: #FFE5DE;
+  --accent-fixed: #7A1D22;
+  /* Precomputed Static Gradient / Interactive Tokens */
+  --dot-color: rgba(7, 29, 22, 0.065);
+  --glow-color: rgba(23, 77, 56, 0.06);
+  --glow-mid: rgba(23, 77, 56, 0.015);
+  --spotlight-color: rgba(23, 77, 56, 0.10);
+  --border-hover: rgba(23, 77, 56, 0.50);
+  --chip-hover-border: rgba(23, 77, 56, 0.45);
+  --chip-focus-border: rgba(23, 77, 56, 0.30);
+  --slider-glow: rgba(23, 77, 56, 0.65);
 }
 
 @theme {
@@ -97,9 +127,17 @@ html.light {
   --color-secondary-container: var(--secondary-container);
   --color-secondary-fixed: var(--secondary-fixed);
   --color-secondary-fixed-dim: var(--secondary-fixed-dim);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-container: var(--accent-container);
+  --color-accent-fixed: var(--accent-fixed);
 
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Safe areas for mobile devices */

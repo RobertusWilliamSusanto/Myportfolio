@@ -34,7 +34,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 9999px;
-  background-color: var(--secondary);
+  background-color: var(--accent);
 }
 
 .status-dot-pulse::after {
@@ -42,7 +42,7 @@
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  background-color: var(--secondary);
+  background-color: var(--accent);
   animation: dot-pulse-ring 2s var(--ease-standard) infinite;
   pointer-events: none;
 }
@@ -151,13 +151,9 @@
   transform: translateX(-50%);
   width: min(100%, 750px);
   height: 480px;
-  background: radial-gradient(circle 380px at 50% 30%, rgba(52, 211, 153, 0.08) 0%, rgba(52, 211, 153, 0.02) 45%, transparent 70%);
+  background: radial-gradient(circle 380px at 50% 30%, var(--glow-color) 0%, var(--glow-mid) 45%, transparent 70%);
   pointer-events: none;
   z-index: 0;
-}
-
-html.light .hero-glow {
-  background: radial-gradient(circle 380px at 50% 30%, rgba(5, 150, 105, 0.06) 0%, rgba(5, 150, 105, 0.02) 45%, transparent 70%);
 }
 
 #scroll-progress {
@@ -167,7 +163,7 @@ html.light .hero-glow {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--secondary), var(--secondary-fixed-dim));
+  background: linear-gradient(90deg, var(--accent), var(--secondary));
   transform-origin: 0 50%;
   transform: scaleX(0);
   z-index: 999;
@@ -218,7 +214,7 @@ html.light .hero-glow {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(350px circle at var(--mouse-x, 50%) var(--mouse-y, 25%), rgba(52, 211, 153, 0.12), transparent 80%);
+  background: radial-gradient(350px circle at var(--mouse-x, 50%) var(--mouse-y, 25%), var(--spotlight-color), transparent 80%);
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--duration-base) ease;
@@ -230,15 +226,8 @@ html.light .hero-glow {
 html.js:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:focus-within,
 html.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:focus-within {
   transform: translateY(-4px);
-  border-color: rgba(52, 211, 153, 0.45);
+  border-color: var(--accent);
   will-change: transform;
-}
-
-html.light .card-interactive:focus-within,
-html.light .hover-lift:focus-within,
-html.light.js:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:focus-within,
-html.light.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:focus-within {
-  border-color: rgba(5, 150, 105, 0.45);
 }
 
 .card-interactive:focus-within::after {
@@ -251,15 +240,8 @@ html.light.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:focus-with
   html.js:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:hover,
   html.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:hover {
     transform: translateY(-5px) scale(1.008);
-    border-color: rgba(52, 211, 153, 0.45);
+    border-color: var(--border-hover);
     will-change: transform;
-  }
-
-  html.light .card-interactive:hover,
-  html.light .hover-lift:hover,
-  html.light.js:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:hover,
-  html.light.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:hover {
-    border-color: rgba(5, 150, 105, 0.45);
   }
 
   .card-interactive:hover::after {
@@ -331,7 +313,7 @@ html.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:active {
 .btn-interactive:focus-visible,
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--secondary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -396,16 +378,13 @@ button:disabled {
 @media (hover: hover) and (pointer: fine) {
   .skill-chip:hover {
     transform: translateY(-2px);
-    border-color: rgba(52, 211, 153, 0.4);
+    border-color: var(--chip-hover-border);
     color: var(--primary);
-  }
-  html.light .skill-chip:hover {
-    border-color: rgba(5, 150, 105, 0.4);
   }
 }
 
 .hover-lift:focus-within .skill-chip {
-  border-color: rgba(52, 211, 153, 0.25);
+  border-color: var(--chip-focus-border);
 }
 
 /* --- Native <dialog> Open/Close Transition --- */
@@ -481,13 +460,15 @@ dialog.project-dialog[open]::backdrop {
     display: none !important;
   }
   .scroll-reveal,
-  .nav-indicator,
-  .filter-indicator-pill,
   .peek-chevron,
   dialog.project-dialog,
   dialog.project-dialog::backdrop {
     transition: none !important;
     transform: none !important;
+  }
+  .nav-indicator,
+  .filter-indicator-pill {
+    transition: none !important;
   }
   .card-interactive,
   .hover-lift {
