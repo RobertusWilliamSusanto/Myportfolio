@@ -17,9 +17,9 @@ const BASE_CSS_AA90C9B_GZ = 10766;
 const BASE_CSS_ACF6C6B_GZ = 9645;
 
 const MAX_NEW_CRITICAL_JS_GZ = 5 * 1024;  // 5120 B (includes spotlight, tilt & magnetic CTA)
-const MAX_NEW_DEFERRED_JS_GZ = 32 * 1024; // 32768 B (includes lazy Lenis smooth scroll)
-const MAX_NEW_CSS_GZ = 6 * 1024;          // 6144 B
-const MAX_4X_CPU_TBT_MS = 320;            // hard cap under 4x CPU with Lenis + blur reveal
+const MAX_NEW_DEFERRED_JS_GZ = 76 * 1024; // 77824 B (includes lazy GSAP + ScrollTrigger + Lenis)
+const MAX_NEW_CSS_GZ = 8 * 1024;          // 8192 B
+const MAX_4X_CPU_TBT_MS = 320;            // hard cap under 4x CPU with GSAP + Lenis + blur reveal
 
 const MIME = {
   '.html': 'text/html; charset=UTF-8',

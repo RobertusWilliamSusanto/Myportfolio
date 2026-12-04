@@ -44,12 +44,19 @@ async function testPage(pageUrl, lang) {
       const modal = document.querySelector('#project-dialog-title, dialog.project-dialog')?.closest('astro-island');
       const cmd = document.querySelector('astro-island[component-url*="CommandPalette"]');
       const smooth = document.querySelector('astro-island[component-url*="SmoothScroll"]');
-      return modal && !modal.hasAttribute('ssr') && (!cmd || !cmd.hasAttribute('ssr')) && (!smooth || !smooth.hasAttribute('ssr'));
+      return (
+        modal &&
+        !modal.hasAttribute('ssr') &&
+        (!cmd || !cmd.hasAttribute('ssr')) &&
+        (!smooth || !smooth.hasAttribute('ssr')) &&
+        Boolean(window.__smoothScroll) &&
+        document.documentElement.dataset.gsapReady === '1'
+      );
     },
     { timeout: 6000 }
   );
 
-  // 0. Editorial Full-Viewport Hero & Scroll Cue + Blur-to-Sharp Reveal Check
+  // 0. Editorial Full-Viewport Hero, Header Scroll Elevation, Scrub-Out & Blur-to-Sharp Reveal Check
   const heroCue = await page.$('#hero-scroll-cue a');
   if (!heroCue) {
     throw new Error(`[${lang}] Editorial #hero-scroll-cue missing`);
@@ -59,6 +66,16 @@ async function testPage(pageUrl, lang) {
   if (aboutTopDesktop < 880) {
     throw new Error(`[${lang}] Expected #about below first 1440x900 fold (top >= 880), got ${aboutTopDesktop}`);
   }
+  await page.evaluate(() => window.scrollTo(0, 420));
+  await page.waitForFunction(
+    () => {
+      const header = document.getElementById('site-header');
+      const heroText = document.querySelector('[data-hero-text]');
+      const opacity = heroText ? parseFloat(getComputedStyle(heroText).opacity) : 1;
+      return Boolean(header && header.classList.contains('is-scrolled') && opacity < 0.95);
+    },
+    { timeout: 2500 }
+  );
   await page.evaluate(() => document.getElementById('about')?.scrollIntoView({ behavior: 'instant' }));
   await page.waitForFunction(
     () => {
@@ -77,7 +94,7 @@ async function testPage(pageUrl, lang) {
   if (!aboutReveal.revealed || aboutReveal.opacity !== '1' || (aboutReveal.filter !== 'none' && aboutReveal.filter !== 'blur(0px)')) {
     throw new Error(`[${lang}] #about blur-to-sharp reveal failed: ${JSON.stringify(aboutReveal)}`);
   }
-  console.log(`  ✓ [${lang}] Editorial Hero fold (aboutTop=${aboutTopDesktop}px) & Blur-to-Sharp reveal verified`);
+  console.log(`  ✓ [${lang}] Editorial Hero fold (aboutTop=${aboutTopDesktop}px), Scrub-Out, Navbar Glass & Blur-to-Sharp reveal verified`);
 
   // 1. Language switcher exists and has correct href
   const langLink = await page.$('a[data-lang-switch], a[href*="/en"], a[href="/"]');
