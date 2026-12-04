@@ -96,7 +96,9 @@ window.copyEmailAddress = function(btn) {
 document.addEventListener('DOMContentLoaded', function() {
   // 1. Theme toggle listeners (progressive View Transition API crossfade)
   var themeBtns = document.querySelectorAll('.theme-toggle-btn');
-  var isReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function isReducedMotion() {
+    return document.documentElement.getAttribute('data-motion') === 'reduced';
+  }
   function applyThemeToggle() {
     var isDark = document.documentElement.classList.contains('dark');
     if (isDark) {
@@ -111,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   themeBtns.forEach(function(btn) {
     btn.addEventListener('click', function() {
-      if (!isReducedMotion && document.startViewTransition) {
+      if (!isReducedMotion() && document.startViewTransition) {
         document.startViewTransition(applyThemeToggle);
       } else {
         applyThemeToggle();
@@ -130,7 +132,6 @@ document.addEventListener('DOMContentLoaded', function() {
       drawer.classList.remove('hidden');
       drawer.setAttribute('aria-hidden', 'false');
       if (window.__smoothScroll) window.__smoothScroll.stop();
-      document.body.style.overflow = 'hidden';
       if (drawerCloseBtn) drawerCloseBtn.focus();
     }
   }
@@ -139,7 +140,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (drawer) {
       drawer.classList.add('hidden');
       drawer.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
       if (window.__smoothScroll) window.__smoothScroll.start();
       if (drawerOpenBtn) drawerOpenBtn.focus();
     }

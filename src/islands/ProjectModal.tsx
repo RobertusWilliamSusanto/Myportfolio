@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
 import type { ProjectCatalogItem } from '../data/projectCatalog';
-import { lazyAnimate } from '../lib/lazyMotion';
+import { lazyAnimate, prefersReducedMotion } from '../lib/lazyMotion';
 
 type ModalTab = 'overview' | 'architecture' | 'stack';
 
@@ -36,10 +36,7 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
 
   const scheduleClearSelected = () => {
     if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = prefersReducedMotion();
     const supportsDiscrete =
       typeof CSS !== 'undefined' && CSS.supports && CSS.supports('transition-behavior', 'allow-discrete');
     clearTimerRef.current = window.setTimeout(() => {

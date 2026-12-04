@@ -4,9 +4,8 @@ let cachedModulePromise: Promise<{ animate: AnimateFn }> | null = null;
 
 export function prefersReducedMotion(): boolean {
   return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    typeof document !== 'undefined' &&
+    document.documentElement.getAttribute('data-motion') === 'reduced'
   );
 }
 

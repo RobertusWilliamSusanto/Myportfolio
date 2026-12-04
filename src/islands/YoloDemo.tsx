@@ -15,7 +15,7 @@ export default function YoloDemo({ lang = 'id' }: { lang?: 'id' | 'en' }) {
   const sliderAria = lang === 'id' ? 'Posisi slider perbandingan' : 'Comparison slider position';
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-motion') === 'reduced') {
       setSliderPos(0);
     }
   }, []);

@@ -64,7 +64,29 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     });
   });
 
+  const currentlyReduced = document.documentElement.getAttribute('data-motion') === 'reduced';
   const actionCmds: PaletteCommand[] = [
+    {
+      id: 'act-motion',
+      group: actGroup,
+      label: isId
+        ? (currentlyReduced ? 'Aktifkan Animasi & Smooth Scroll' : 'Kurangi Gerakan (Reduced Motion)')
+        : (currentlyReduced ? 'Enable Full Motion & Smooth Scroll' : 'Reduce Motion'),
+      hint: currentlyReduced ? 'motion: full' : 'motion: reduced',
+      run: () => {
+        const nextReduced = document.documentElement.getAttribute('data-motion') !== 'reduced';
+        try {
+          localStorage.setItem('motion', nextReduced ? 'reduced' : 'full');
+        } catch {}
+        if (window.__smoothScroll?.setReduced) {
+          window.__smoothScroll.setReduced(nextReduced);
+        } else if (nextReduced) {
+          document.documentElement.setAttribute('data-motion', 'reduced');
+        } else {
+          document.documentElement.removeAttribute('data-motion');
+        }
+      }
+    },
     {
       id: 'act-theme',
       group: actGroup,
