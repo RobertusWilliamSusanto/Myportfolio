@@ -389,6 +389,7 @@ button:disabled {
 
 /* --- Native <dialog> Open/Close Transition --- */
 dialog.project-dialog {
+  overscroll-behavior: contain;
   opacity: 0;
   transform: translateY(var(--motion-distance-sm)) scale(0.98);
   transition:

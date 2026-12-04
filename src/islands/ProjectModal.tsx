@@ -56,7 +56,6 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
   };
 
   const handleDialogClose = () => {
-    document.body.style.overflow = '';
     scheduleClearSelected();
     const trigger = lastTriggerRef.current;
     if (trigger && document.contains(trigger)) {
@@ -88,7 +87,6 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
       setActiveTab('overview');
       dialogRef.current.showModal();
-      document.body.style.overflow = 'hidden';
     }
   }, [selectedId]);
 

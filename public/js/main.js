@@ -154,6 +154,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var navCache = { desktop: {}, bottom: {} };
   var currentActiveId = null;
   var hasMeasured = false;
+  var measureScheduled = false;
 
   function measureNavGroup(container, links) {
     var map = {};
@@ -182,6 +183,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function measureAllNavs() {
     hasMeasured = true;
+    measureScheduled = false;
     navCache.desktop = measureNavGroup(desktopNav, desktopNavLinks);
     navCache.bottom = measureNavGroup(bottomTrack, bottomNavLinks);
     if (currentActiveId) {
@@ -192,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function setActive(id) {
     currentActiveId = id;
-    if (!hasMeasured) measureAllNavs();
+    if (!hasMeasured) scheduleMeasure();
     desktopNavLinks.forEach(function(a) {
       if (a.getAttribute('href') === '#' + id) {
         a.classList.add('text-primary', 'bg-surface-container');
@@ -217,25 +219,34 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
 
-    applyIndicator(desktopIndicator, navCache.desktop['#' + id]);
-    applyIndicator(bottomIndicator, navCache.bottom['#' + id]);
-  }
-
-  function scheduleMeasure() {
-    if (window.requestIdleCallback) {
-      window.requestIdleCallback(measureAllNavs, { timeout: 500 });
-    } else {
-      setTimeout(measureAllNavs, 50);
+    if (hasMeasured) {
+      applyIndicator(desktopIndicator, navCache.desktop['#' + id]);
+      applyIndicator(bottomIndicator, navCache.bottom['#' + id]);
     }
   }
 
-  if (document.readyState === 'complete') {
-    scheduleMeasure();
-  } else {
-    window.addEventListener('load', scheduleMeasure, { once: true });
+  function scheduleMeasure() {
+    if (measureScheduled) return;
+    measureScheduled = true;
+    var runMeasure = function() {
+      if (window.requestIdleCallback) {
+        window.requestIdleCallback(measureAllNavs, { timeout: 2000 });
+      } else {
+        setTimeout(measureAllNavs, 400);
+      }
+    };
+    if (document.readyState === 'complete') {
+      runMeasure();
+    } else {
+      window.addEventListener('load', runMeasure, { once: true });
+    }
   }
+
+  window.addEventListener('load', scheduleMeasure, { once: true });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(scheduleMeasure);
+    document.fonts.ready.then(function() {
+      if (hasMeasured) scheduleMeasure();
+    });
   }
   var resizeRaf = 0;
   window.addEventListener('resize', function() {
