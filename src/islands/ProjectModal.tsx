@@ -56,7 +56,7 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
   };
 
   const handleDialogClose = () => {
-    document.body.style.overflow = '';
+    window.__smoothScroll?.start();
     scheduleClearSelected();
     const trigger = lastTriggerRef.current;
     if (trigger && document.contains(trigger)) {
@@ -88,7 +88,7 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
       setActiveTab('overview');
       dialogRef.current.showModal();
-      document.body.style.overflow = 'hidden';
+      window.__smoothScroll?.stop();
     }
   }, [selectedId]);
 
@@ -148,7 +148,8 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
   return (
     <dialog
       ref={dialogRef}
-      class="project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/40 rounded-2xl p-0 max-w-2xl w-[92vw] text-on-surface shadow-2xl m-auto z-[200] focus:outline-none"
+      data-lenis-prevent
+      class="project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/20 rounded-2xl p-0 max-w-2xl w-[92vw] text-on-surface shadow-2xl m-auto z-[200] focus:outline-none"
       onClose={handleDialogClose}
       onCancel={handleDialogClose}
       onKeyDown={handleDialogKeyDown}

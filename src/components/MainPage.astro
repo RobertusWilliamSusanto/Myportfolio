@@ -14,6 +14,7 @@ import BottomNav from './BottomNav.astro';
 import ChatbotMount from './ChatbotMount.astro';
 import ProjectModal from '../islands/ProjectModal';
 import CommandPalette from '../islands/CommandPalette';
+import SmoothScroll from '../islands/SmoothScroll';
 import type { Lang } from '../data/profile';
 import { getPublicProjectCatalog } from '../data/projectCatalog';
 
@@ -81,6 +82,9 @@ const pageDesc = lang === 'id'
 
   <!-- Lazy Command Palette Controller (0 B on-demand dialog until Ctrl+K or click) -->
   <CommandPalette client:idle lang={lang} />
+
+  <!-- Lazy Smooth Inertial Scroll Controller (Lenis on fine pointers after LCP) -->
+  <SmoothScroll client:idle />
 
   <!-- AI Chatbot Island -->
   <ChatbotMount />

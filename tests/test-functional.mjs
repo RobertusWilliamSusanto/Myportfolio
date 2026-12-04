@@ -37,41 +37,47 @@ async function testPage(pageUrl, lang) {
   });
 
   const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
   await page.goto(pageUrl, { waitUntil: 'networkidle0' });
   await page.waitForFunction(
     () => {
-      const hero = document.querySelector('#hero-focus-console')?.closest('astro-island');
       const modal = document.querySelector('#project-dialog-title, dialog.project-dialog')?.closest('astro-island');
       const cmd = document.querySelector('astro-island[component-url*="CommandPalette"]');
-      return hero && !hero.hasAttribute('ssr') && modal && !modal.hasAttribute('ssr') && (!cmd || !cmd.hasAttribute('ssr'));
+      const smooth = document.querySelector('astro-island[component-url*="SmoothScroll"]');
+      return modal && !modal.hasAttribute('ssr') && (!cmd || !cmd.hasAttribute('ssr')) && (!smooth || !smooth.hasAttribute('ssr'));
     },
     { timeout: 6000 }
   );
 
-  // 0. HeroFocusConsole: tabs, keyboard roving tabindex (ArrowRight/Home/End), and panel switch
-  const heroTablist = await page.$('#hero-focus-console [role="tablist"]');
-  if (!heroTablist) {
-    throw new Error(`[${lang}] HeroFocusConsole tablist missing`);
+  // 0. Editorial Full-Viewport Hero & Scroll Cue + Blur-to-Sharp Reveal Check
+  const heroCue = await page.$('#hero-scroll-cue a');
+  if (!heroCue) {
+    throw new Error(`[${lang}] Editorial #hero-scroll-cue missing`);
   }
-  const heroTabs = await page.$$('#hero-focus-console [role="tab"]');
-  if (heroTabs.length < 3) {
-    throw new Error(`[${lang}] Expected 3 HeroFocusConsole tabs, got ${heroTabs.length}`);
+  await page.setViewport({ width: 1440, height: 900 });
+  const aboutTopDesktop = await page.$eval('#about', (el) => Math.round(el.getBoundingClientRect().top));
+  if (aboutTopDesktop < 880) {
+    throw new Error(`[${lang}] Expected #about below first 1440x900 fold (top >= 880), got ${aboutTopDesktop}`);
   }
-  await heroTabs[0].focus();
-  await page.keyboard.press('ArrowRight');
-  await new Promise((r) => setTimeout(r, 150));
-  const secondSelected = await page.evaluate(() => document.querySelectorAll('#hero-focus-console [role="tab"]')[1]?.getAttribute('aria-selected'));
-  if (secondSelected !== 'true') {
-    throw new Error(`[${lang}] ArrowRight did not activate 2nd HeroFocusConsole tab`);
+  await page.evaluate(() => document.getElementById('about')?.scrollIntoView({ behavior: 'instant' }));
+  await page.waitForFunction(
+    () => {
+      const el = document.getElementById('about');
+      if (!el || !el.classList.contains('revealed')) return false;
+      const st = getComputedStyle(el);
+      return st.opacity === '1' && (st.filter === 'none' || st.filter === 'blur(0px)');
+    },
+    { timeout: 2500 }
+  );
+  const aboutReveal = await page.$eval('#about', (el) => ({
+    revealed: el.classList.contains('revealed'),
+    opacity: getComputedStyle(el).opacity,
+    filter: getComputedStyle(el).filter
+  }));
+  if (!aboutReveal.revealed || aboutReveal.opacity !== '1' || (aboutReveal.filter !== 'none' && aboutReveal.filter !== 'blur(0px)')) {
+    throw new Error(`[${lang}] #about blur-to-sharp reveal failed: ${JSON.stringify(aboutReveal)}`);
   }
-  await page.keyboard.press('End');
-  await page.keyboard.press('Home');
-  await new Promise((r) => setTimeout(r, 150));
-  const firstSelected = await page.evaluate(() => document.querySelectorAll('#hero-focus-console [role="tab"]')[0]?.getAttribute('aria-selected'));
-  if (firstSelected !== 'true') {
-    throw new Error(`[${lang}] Home did not restore 1st HeroFocusConsole tab`);
-  }
-  console.log(`  ✓ [${lang}] HeroFocusConsole keyboard navigation verified`);
+  console.log(`  ✓ [${lang}] Editorial Hero fold (aboutTop=${aboutTopDesktop}px) & Blur-to-Sharp reveal verified`);
 
   // 1. Language switcher exists and has correct href
   const langLink = await page.$('a[data-lang-switch], a[href*="/en"], a[href="/"]');
@@ -221,8 +227,19 @@ async function run() {
       const p = await browser.newPage();
       await p.setJavaScriptEnabled(false);
       await p.goto(idUrl, { waitUntil: 'load' });
-      const ssrPanel = await p.$eval('#hero-tabpanel', (el) => el.textContent?.trim().length || 0);
-      if (ssrPanel < 20) throw new Error('HeroFocusConsole SSR fallback empty when JS disabled');
+      const noJsState = await p.evaluate(() => {
+        const about = document.getElementById('about');
+        const h1 = document.querySelector('#hero h1');
+        return {
+          hasRevealReady: document.documentElement.classList.contains('js-reveal-ready'),
+          h1Len: h1?.textContent?.trim().length || 0,
+          aboutOpacity: about ? getComputedStyle(about).opacity : '0',
+          aboutFilter: about ? getComputedStyle(about).filter : 'blur(10px)'
+        };
+      });
+      if (noJsState.hasRevealReady || noJsState.h1Len < 10 || noJsState.aboutOpacity !== '1' || noJsState.aboutFilter !== 'none') {
+        throw new Error(`No-JS fallback failed: ${JSON.stringify(noJsState)}`);
+      }
       await p.setJavaScriptEnabled(true);
       for (const w of [360, 390, 768, 1440]) {
         await p.setViewport({ width: w, height: 844 });

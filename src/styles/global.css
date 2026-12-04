@@ -147,3 +147,26 @@ html.light {
 .pt-safe {
   padding-top: env(safe-area-inset-top, 0px);
 }
+
+/* Expand project card triggers to >= 44x44px hit area without altering card layout flow */
+[data-project-trigger] {
+  position: relative;
+}
+[data-project-trigger]::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  bottom: -14px;
+  left: 0;
+  right: 0;
+  min-width: 44px;
+  min-height: 44px;
+}
+h3 [data-project-trigger]::before {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: 100%;
+  min-height: 44px;
+}

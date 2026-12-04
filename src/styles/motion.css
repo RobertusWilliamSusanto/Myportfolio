@@ -72,9 +72,9 @@
   border-right: 2px solid var(--secondary);
   clip-path: inset(0 100% 0 0);
   animation:
-    type-mono 1.4s steps(53, end) 0.5s forwards,
-    caret-blink 0.7s step-end 3 0.5s,
-    caret-hide 0.01s 2.6s forwards;
+    type-mono 0.55s steps(36, end) 0.1s forwards,
+    caret-blink 0.6s step-end 2 0.1s,
+    caret-hide 0.01s 0.75s forwards;
 }
 
 @keyframes type-mono {
@@ -114,33 +114,63 @@
   }
 }
 
-/* --- E4: Below-The-Fold Scroll Reveal (Mutually exclusive view() vs IO fallback) --- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html.js:not(.reduced-motion) .scroll-reveal:not(.revealed):not(.filter-enter) {
-      animation: scroll-reveal-view linear both;
-      animation-timeline: view(block nearest);
-      animation-range: entry 0px entry 140px;
-    }
-    @keyframes scroll-reveal-view {
-      from { opacity: 0; transform: translateY(var(--motion-distance-md)); }
-      to { opacity: 1; transform: none; }
-    }
+/* --- Lenis Smooth Scroll Core --- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* --- Minimalist Hero Scroll Cue & Magnetic CTA Arrow --- */
+#hero-scroll-cue {
+  transition: opacity 320ms var(--ease-standard), transform 320ms var(--ease-standard);
+}
+#hero-scroll-cue.is-hidden {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+[data-magnetic] {
+  transition:
+    transform 260ms var(--ease-standard),
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
+}
+
+.cta-arrow {
+  transition: transform 260ms var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover .cta-arrow,
+  a:focus-visible .cta-arrow {
+    transform: translateX(4px);
   }
 }
 
-@supports not (animation-timeline: view()) {
-  html.js:not(.reduced-motion) .scroll-reveal {
-    opacity: 0;
-    transform: translateY(var(--motion-distance-md));
-    transition: opacity var(--duration-slow) var(--ease-standard), transform var(--duration-slow) var(--ease-standard);
-    transition-delay: var(--stagger-delay, 0ms);
-  }
+/* --- E4: Below-The-Fold Blur-to-Sharp Scroll Reveal (Progressive via html.js-reveal-ready) --- */
+html.js-reveal-ready:not(.reduced-motion) .scroll-reveal {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(22px);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--stagger-delay, 0ms);
+}
 
-  html.js:not(.reduced-motion) .scroll-reveal.revealed {
-    opacity: 1;
-    transform: none;
-  }
+html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0);
 }
 
 /* --- E5: Scroll Progress, Timeline, Spotlight & Lift --- */
@@ -157,7 +187,7 @@
 }
 
 #scroll-progress {
-  display: none;
+  display: block;
   position: fixed;
   top: 0;
   left: 0;
@@ -169,38 +199,8 @@
   z-index: 999;
 }
 
-@supports (animation-timeline: scroll()) {
-  #scroll-progress {
-    display: block;
-    animation: grow-progress auto linear;
-    animation-timeline: scroll();
-  }
-  @keyframes grow-progress {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-  }
-}
-
-@supports not (animation-timeline: scroll()) {
-  html.js:not(.reduced-motion) #scroll-progress {
-    display: block;
-  }
-}
-
 .timeline-draw-line {
   transform-origin: top;
-}
-
-@supports (animation-timeline: view()) {
-  .timeline-draw-line {
-    animation: draw-timeline-line auto linear;
-    animation-timeline: view(block nearest);
-    animation-range: entry 10% cover 60%;
-  }
-  @keyframes draw-timeline-line {
-    from { transform: scaleY(0); }
-    to { transform: scaleY(1); }
-  }
 }
 
 .card-interactive,
@@ -214,7 +214,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(350px circle at var(--mouse-x, 50%) var(--mouse-y, 25%), var(--spotlight-color), transparent 80%);
+  background: radial-gradient(360px circle at var(--mouse-x, 50%) var(--mouse-y, 25%), var(--spotlight-color), transparent 78%);
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--duration-base) ease;
@@ -223,10 +223,11 @@
 
 .card-interactive:focus-within,
 .hover-lift:focus-within,
-html.js:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:focus-within,
-html.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:focus-within {
+html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:focus-within,
+html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:focus-within {
   transform: translateY(-4px);
   border-color: var(--accent);
+  transition: transform var(--duration-base) var(--ease-standard), border-color var(--duration-fast) ease;
   will-change: transform;
 }
 
@@ -237,10 +238,12 @@ html.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:focus-within {
 @media (hover: hover) and (pointer: fine) {
   .card-interactive:hover,
   .hover-lift:hover,
-  html.js:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:hover,
-  html.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:hover {
-    transform: translateY(-5px) scale(1.008);
+  html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:hover,
+  html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:hover {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-5px) scale(1.008);
     border-color: var(--border-hover);
+    transition: transform 180ms var(--ease-standard), border-color var(--duration-fast) ease;
+    transition-delay: 0ms;
     will-change: transform;
   }
 
@@ -258,15 +261,15 @@ html.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:focus-within {
   }
 
   html:not(.reduced-motion) #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
-    opacity: 0.68;
+    opacity: 0.72;
   }
 }
 
 .card-interactive:active,
 .hover-lift:active,
-html.js:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:active,
-html.js:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:active {
-  transform: translateY(-1px) scale(0.996);
+html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.card-interactive:active,
+html.js-reveal-ready:not(.reduced-motion) .scroll-reveal.revealed.hover-lift:active {
+  transform: translateY(-1px) scale(0.985);
   transition-duration: var(--duration-instant);
 }
 
@@ -389,10 +392,13 @@ button:disabled {
 
 /* --- Native <dialog> Open/Close Transition --- */
 dialog.project-dialog {
+  overscroll-behavior: contain;
   opacity: 0;
+  filter: blur(6px);
   transform: translateY(var(--motion-distance-sm)) scale(0.98);
   transition:
     opacity var(--duration-base) var(--ease-standard),
+    filter var(--duration-base) var(--ease-standard),
     transform var(--duration-base) var(--ease-standard),
     overlay var(--duration-base) allow-discrete,
     display var(--duration-base) allow-discrete;
@@ -400,12 +406,14 @@ dialog.project-dialog {
 
 dialog.project-dialog[open] {
   opacity: 1;
+  filter: blur(0px);
   transform: translateY(0) scale(1);
 }
 
 @starting-style {
   dialog.project-dialog[open] {
     opacity: 0;
+    filter: blur(6px);
     transform: translateY(var(--motion-distance-sm)) scale(0.98);
   }
 }
@@ -446,6 +454,7 @@ dialog.project-dialog[open]::backdrop {
   #projects-grid [data-domain].filter-enter {
     animation: none !important;
     opacity: 1 !important;
+    filter: none !important;
     transform: none !important;
   }
   .hero-mono-typing {
@@ -461,9 +470,13 @@ dialog.project-dialog[open]::backdrop {
   }
   .scroll-reveal,
   .peek-chevron,
+  .cta-arrow,
+  #hero-scroll-cue,
+  [data-magnetic],
   dialog.project-dialog,
   dialog.project-dialog::backdrop {
     transition: none !important;
+    filter: none !important;
     transform: none !important;
   }
   .nav-indicator,

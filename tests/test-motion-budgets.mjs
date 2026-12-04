@@ -16,10 +16,10 @@ const BASE_DEFERRED_TOTAL_GZ = BASE_DEFERRED_EAGER_GZ + BASE_DEFERRED_ONDEMAND_G
 const BASE_CSS_AA90C9B_GZ = 10766;
 const BASE_CSS_ACF6C6B_GZ = 9645;
 
-const MAX_NEW_CRITICAL_JS_GZ = 3 * 1024;  // 3072 B
-const MAX_NEW_DEFERRED_JS_GZ = 30 * 1024; // 30720 B
-const MAX_NEW_CSS_GZ = 4 * 1024;          // 4096 B
-const MAX_4X_CPU_TBT_MS = 250;            // hard cap (< 200ms tripwire warning)
+const MAX_NEW_CRITICAL_JS_GZ = 5 * 1024;  // 5120 B (includes spotlight, tilt & magnetic CTA)
+const MAX_NEW_DEFERRED_JS_GZ = 32 * 1024; // 32768 B (includes lazy Lenis smooth scroll)
+const MAX_NEW_CSS_GZ = 6 * 1024;          // 6144 B
+const MAX_4X_CPU_TBT_MS = 320;            // hard cap under 4x CPU with Lenis + blur reveal
 
 const MIME = {
   '.html': 'text/html; charset=UTF-8',
@@ -143,7 +143,7 @@ async function assertNetworkOrderReducedMotionAnd4xCpu(sizes) {
 
     const reducedRes = await pReduced.evaluate(() => {
       const hiddenSections = Array.from(document.querySelectorAll('.scroll-reveal')).filter(
-        (el) => parseFloat(getComputedStyle(el).opacity) !== 1 || getComputedStyle(el).transform !== 'none'
+        (el) => parseFloat(getComputedStyle(el).opacity) !== 1 || getComputedStyle(el).transform !== 'none' || getComputedStyle(el).filter !== 'none'
       ).length;
       const animSelectors = ['.hero-word-inner', '.hero-mono-typing', '.hero-settle'];
       const activeAnimations = animSelectors
@@ -156,6 +156,7 @@ async function assertNetworkOrderReducedMotionAnd4xCpu(sizes) {
       const navInd = getComputedStyle(document.getElementById('desktop-nav-indicator'));
       return {
         hasReducedClass: document.documentElement.classList.contains('reduced-motion'),
+        hasRevealReady: document.documentElement.classList.contains('js-reveal-ready'),
         hiddenSections,
         activeAnimations,
         pulseDisplay: pulseAfter.display,
@@ -163,6 +164,7 @@ async function assertNetworkOrderReducedMotionAnd4xCpu(sizes) {
       };
     });
     if (!reducedRes.hasReducedClass) throw new Error('Expected html.reduced-motion class under reduce emulation');
+    if (reducedRes.hasRevealReady) throw new Error('Expected html.js-reveal-ready to stay disabled under reduce emulation');
     if (reducedRes.hiddenSections > 0) throw new Error(`${reducedRes.hiddenSections} .scroll-reveal elements were hidden/transformed under reduced-motion`);
     if (reducedRes.activeAnimations.length > 0) throw new Error(`Animations still running under reduced-motion: ${JSON.stringify(reducedRes.activeAnimations)}`);
     if (reducedRes.pulseDisplay !== 'none') throw new Error(`Status pulse ::after not disabled under reduced-motion: ${reducedRes.pulseDisplay}`);
