@@ -4,273 +4,12 @@ import { lazyAnimate } from '../lib/lazyMotion';
 
 type ModalTab = 'overview' | 'architecture' | 'stack';
 
-interface LocalizedText {
-  id: string;
-  en: string;
-}
-
-interface ProjectDetail {
-  id: string;
-  title: LocalizedText;
-  badge: LocalizedText;
-  category: LocalizedText;
-  description: LocalizedText;
-  techStack: string[];
-  metrics: LocalizedText;
-  highlights: { id: string[]; en: string[] };
-  demoUrl?: string | null;
-  repoUrl?: string | null;
-}
-
-const PROJECT_DETAILS: Record<string, ProjectDetail> = {
-  'yolo': {
-    id: 'yolo',
-    title: {
-      id: 'Object Detection dengan YOLO',
-      en: 'Object Detection with YOLO'
-    },
-    badge: {
-      id: '>90% EVALUATION',
-      en: '>90% EVALUATION'
-    },
-    category: {
-      id: 'AI / COMPUTER VISION',
-      en: 'AI / COMPUTER VISION'
-    },
-    description: {
-      id: 'Mengembangkan model deteksi objek untuk mengidentifikasi penyakit pada tumbuhan dan manusia menggunakan framework YOLO dengan hasil evaluasi di atas 90%. Dilengkapi arsitektur CNN deep learning dan pipeline image processing komprehensif.',
-      en: 'Developed an object detection model to identify diseases in plants and humans using the YOLO framework with evaluation results exceeding 90%. Features deep learning CNN architecture and a comprehensive image processing pipeline.'
-    },
-    techStack: ['YOLO', 'Python', 'CNN', 'Computer Vision', 'PyTorch', 'OpenCV'],
-    metrics: {
-      id: '>90% evaluasi pada eksperimen, regresi bounding box multi-kelas',
-      en: '>90% evaluation in experiments, multi-class bounding box regression'
-    },
-    highlights: {
-      id: [
-        'Implementasi arsitektur deep learning CNN dengan transfer learning',
-        'Pipeline pra-pemrosesan data, pelabelan, dan augmentasi citra',
-        'Evaluasi model dengan presisi tinggi (>90%) pada beragam kondisi',
-        'Optimasi latensi inferensi untuk pemrosesan visual real-time'
-      ],
-      en: [
-        'CNN deep learning architecture implementation with transfer learning',
-        'Dataset preprocessing, labeling, and image augmentation pipeline',
-        'High-accuracy model evaluation (>90%) across diverse test scenarios',
-        'Inference latency optimization for real-time visual processing'
-      ]
-    },
-    demoUrl: null,
-    repoUrl: null
-  },
-  'sibarista': {
-    id: 'sibarista',
-    title: {
-      id: 'SIBARISTA Tourism Info System',
-      en: 'SIBARISTA Tourism Info System'
-    },
-    badge: {
-      id: 'RESTful API & RBAC',
-      en: 'RESTful API & RBAC'
-    },
-    category: {
-      id: 'BACKEND & CLOUD',
-      en: 'BACKEND & CLOUD'
-    },
-    description: {
-      id: 'Komponen backend sistem informasi desa wisata SIBARISTA menggunakan NestJS, TypeScript, Prisma ORM, dan PostgreSQL (Neon). Mengimplementasikan autentikasi JWT dan Role-Based Access Control (RBAC), Public API dengan pagination, serta integrasi UploadService dengan Cloudinary.',
-      en: 'Backend architecture for the SIBARISTA tourism village information system using NestJS, TypeScript, Prisma ORM, and PostgreSQL (Neon). Implements JWT authentication, Role-Based Access Control (RBAC), paginated Public API, and Cloudinary upload integration.'
-    },
-    techStack: ['NestJS', 'TypeScript', 'Prisma ORM', 'PostgreSQL', 'JWT', 'Cloudinary'],
-    metrics: {
-      id: 'Portal produksi aktif di Vercel dengan basis data serverless Neon',
-      en: 'Production portal active on Vercel with Neon serverless database'
-    },
-    highlights: {
-      id: [
-        'Role-Based Access Control (RBAC) dengan JSON Web Token (JWT)',
-        'Migrasi skema basis data dan relasi menggunakan Prisma ORM',
-        'UploadService media terintegrasi dengan Cloudinary SDK',
-        'Public REST API dengan paginasi dan validasi DTO'
-      ],
-      en: [
-        'Role-Based Access Control (RBAC) with secure JSON Web Tokens',
-        'Database schema migration and relational queries with Prisma ORM',
-        'Media asset upload pipeline integrated with Cloudinary SDK',
-        'Public REST API endpoints with pagination, filtering, and DTO validation'
-      ]
-    },
-    demoUrl: 'https://sibarista-disbudpar.vercel.app',
-    repoUrl: null
-  },
-  'kriptografi': {
-    id: 'kriptografi',
-    title: {
-      id: 'Kriptografi Klasik & Security Tools',
-      en: 'Classical Cryptography & Security Tools'
-    },
-    badge: {
-      id: 'REACT + TS',
-      en: 'REACT + TS'
-    },
-    category: {
-      id: 'SECURITY',
-      en: 'SECURITY'
-    },
-    description: {
-      id: 'Aplikasi web untuk enkripsi dan dekripsi teks dengan lima cipher klasik: Hill 2×2, Vigenère, Playfair, Affine, dan Caesar. Dilengkapi validasi matriks kunci Hill (determinan dan invers modular), riwayat sesi yang bisa dicari, serta ekspor/impor JSON.',
-      en: 'Web application for encrypting and decrypting text with five classical ciphers: Hill 2×2, Vigenère, Playfair, Affine, and Caesar. Features Hill key matrix validation (determinant and modular inverse), searchable session history, and JSON export/import.'
-    },
-    techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Cryptography', 'Classical Ciphers'],
-    metrics: {
-      id: 'Validasi determinan dan invers modular K⁻¹ mod 26, riwayat sesi pencarian & JSON I/O',
-      en: 'Modular inverse K⁻¹ mod 26 validation, searchable session history & JSON I/O'
-    },
-    highlights: {
-      id: [
-        'Enkripsi dan dekripsi 5 cipher: Hill 2×2, Vigenère, Playfair, Affine, Caesar',
-        'Validasi otomatis determinan dan perhitungan invers modular matriks kunci Hill',
-        'Riwayat sesi interaktif: filter, pencarian, salin, muat ulang, dan hapus',
-        'Fitur ekspor riwayat ke file JSON dan impor data lewat drag & drop'
-      ],
-      en: [
-        'Encryption and decryption for 5 ciphers: Hill 2×2, Vigenère, Playfair, Affine, Caesar',
-        'Automated determinant check and modular inverse K⁻¹ matrix calculation for Hill 2×2',
-        'Interactive session history: search, filter, copy, reload, and delete',
-        'Export history to JSON file and import via drag-and-drop'
-      ]
-    },
-    demoUrl: 'https://tugas-proyek-kriptografi-klasik.vercel.app',
-    repoUrl: 'https://github.com/RobertusWilliamSusanto/Tugas-Proyek-Kriptografi-Klasik'
-  },
-  'portfolio': {
-    id: 'portfolio',
-    title: {
-      id: 'Digital Portfolio & Web Applications',
-      en: 'Digital Portfolio & Web Applications'
-    },
-    badge: {
-      id: 'Astro 7 & Tailwind',
-      en: 'Astro 7 & Tailwind'
-    },
-    category: {
-      id: 'FRONTEND & WEB SUITE',
-      en: 'FRONTEND & WEB SUITE'
-    },
-    description: {
-      id: 'Digital portfolio dan aplikasi To-Do List otomatis yang dikembangkan dengan Python lalu dikonversi menjadi aplikasi web responsif modern menggunakan framework JavaScript, React/Next.js, dan Tailwind CSS.',
-      en: 'Personal digital portfolio and automated To-Do list app, developed in Python and converted into modern responsive web applications using JavaScript, React/Next.js, and Tailwind CSS.'
-    },
-    techStack: ['JavaScript', 'React/Next.js', 'Python', 'Tailwind CSS', 'Vercel'],
-    metrics: {
-      id: 'Aplikasi portofolio dan produktivitas responsif dengan state lokal persisten',
-      en: 'Responsive portfolio and productivity web apps with persistent state'
-    },
-    highlights: {
-      id: [
-        'Desain antarmuka modern responsif dengan Tailwind CSS',
-        'Konversi fungsionalitas logika otomatisasi Python ke arsitektur web modern',
-        'Manajemen status interaktif untuk daftar tugas dan pencatatan',
-        'Struktur kode modular berbasis komponen yang mudah dikembangkan'
-      ],
-      en: [
-        'Modern responsive UI design with Tailwind CSS utility classes',
-        'Conversion of Python automation logic into modern web applications',
-        'Interactive state management for tasks and user records',
-        'Modular component-based architecture for maintainability'
-      ]
-    },
-    demoUrl: 'https://myportfolio-zeta-peach-42.vercel.app',
-    repoUrl: 'https://github.com/RobertusWilliamSusanto/Myportfolio'
-  },
-  'expense-tracker': {
-    id: 'expense-tracker',
-    title: {
-      id: 'Expense Tracker & Automation Tools',
-      en: 'Expense Tracker & Automation Tools'
-    },
-    badge: {
-      id: 'TOOLING & AUTOMATION',
-      en: 'TOOLING & AUTOMATION'
-    },
-    category: {
-      id: 'TOOLING',
-      en: 'TOOLING'
-    },
-    description: {
-      id: 'Aplikasi pelacak pengeluaran otomatis dan perkakas produktivitas berbasis Python untuk pembukuan terstruktur dan penganggaran keuangan pribadi.',
-      en: 'Automated expense tracker and Python-based productivity tools for structured bookkeeping and personal financial budgeting.'
-    },
-    techStack: ['Python', 'Data Management', 'Automation', 'Vercel'],
-    metrics: {
-      id: 'Pembukuan terstruktur, kalkulasi saldo dan anggaran otomatis',
-      en: 'Structured ledger bookkeeping, automated balance and budget calculations'
-    },
-    highlights: {
-      id: [
-        'Algoritma kategorisasi otomatis untuk pencatatan pengeluaran',
-        'Parsing data dan ekspor ke format tabel data terstruktur',
-        'Ringkasan analitik visual untuk evaluasi anggaran berkala',
-        'Antarmuka bersih dan responsif untuk input transaksi cepat'
-      ],
-      en: [
-        'Automated categorization algorithm for tracking expenses',
-        'Data parsing and export to structured tabular formats',
-        'Visual summary analytics for periodic budget tracking',
-        'Clean responsive user interface for quick transaction inputs'
-      ]
-    },
-    demoUrl: 'https://expense-tracker-six-sigma-30.vercel.app',
-    repoUrl: null
-  },
-  'partsbin': {
-    id: 'partsbin',
-    title: {
-      id: 'PartsBin — Katalog Komponen & Kalkulator BOM',
-      en: 'PartsBin — Component Catalog & BOM Calculator'
-    },
-    badge: {
-      id: 'REACT + EXPRESS',
-      en: 'REACT + EXPRESS'
-    },
-    category: {
-      id: 'PWA & INVENTORY',
-      en: 'PWA & INVENTORY'
-    },
-    description: {
-      id: 'Progressive Web App manajemen inventaris komponen elektronika pribadi yang terintegrasi dengan kalkulator Bill of Materials (BOM) untuk menghitung kesiapan rakit, estimasi biaya, dan daftar belanja kekurangan komponen secara live.',
-      en: 'Progressive Web App for personal electronics component inventory management integrated with a live Bill of Materials (BOM) calculator to compute build readiness, cost estimates, and component shortage shopping lists.'
-    },
-    techStack: ['React', 'Vite', 'Express 5', 'Supabase', 'PostgreSQL', 'Workbox PWA'],
-    metrics: {
-      id: 'Kalkulasi kesiapan rakit BOM live, deteksi stok menipis, & dukungan Workbox PWA',
-      en: 'Live BOM build readiness calculation, low-stock alerts, & Workbox PWA support'
-    },
-    highlights: {
-      id: [
-        'Katalog komponen elektronika dengan pencarian nama/laci (Bin), filter 7 kategori, dan kontrol stok cepat',
-        'Kalkulator Bill of Materials (BOM) live untuk menghitung persentase kesiapan rakit, total biaya, dan defisit stok',
-        'Dukungan Progressive Web App (Workbox PWA) dengan penyimpanan draf formulir lokal serta tema gelap/terang',
-        'Ekspor dokumen PDF langsung, pelacakan status pengerjaan proyek, dan daftar belanja kekurangan komponen'
-      ],
-      en: [
-        'Electronics component catalog with name/bin drawer search, 7-category filtering, and quick stock controls',
-        'Live Bill of Materials (BOM) calculator computing build readiness percentage, total cost, and stock deficits',
-        'Progressive Web App (Workbox PWA) support with local form draft persistence and dark/light theme',
-        'Direct PDF document export, physical project progress tracking, and automated shopping deficit lists'
-      ]
-    },
-    demoUrl: 'https://partsbin-web.vercel.app',
-    repoUrl: null
-  }
-};
-
 interface Props {
   lang?: 'id' | 'en';
   catalog?: ProjectCatalogItem[];
 }
 
-export default function ProjectModal({ lang = 'id', catalog }: Props) {
+export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ModalTab>('overview');
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -358,7 +97,7 @@ export default function ProjectModal({ lang = 'id', catalog }: Props) {
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-project-trigger]');
       if (target) {
         const pid = target.getAttribute('data-project-trigger');
-        if (pid && PROJECT_DETAILS[pid]) {
+        if (pid && catalog.some((c) => c.triggerId === pid)) {
           e.preventDefault();
           lastTriggerRef.current = target;
           setSelectedId(pid);
@@ -371,22 +110,9 @@ export default function ProjectModal({ lang = 'id', catalog }: Props) {
       document.removeEventListener('click', handleTrigger);
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
     };
-  }, []);
+  }, [catalog]);
 
-  const baseProject = selectedId ? PROJECT_DETAILS[selectedId] : null;
-  const catalogItem = selectedId && catalog ? catalog.find((c) => c.triggerId === selectedId) : undefined;
-  const project = baseProject
-    ? {
-        ...baseProject,
-        resolvedTitle: catalogItem?.title || baseProject.title[lang] || baseProject.title.id,
-        resolvedBadge: catalogItem?.badge || baseProject.badge[lang] || baseProject.badge.id,
-        resolvedCategory: catalogItem?.category || baseProject.category[lang] || baseProject.category.id,
-        resolvedDesc: catalogItem?.description || baseProject.description[lang] || baseProject.description.id,
-        resolvedStack: catalogItem?.techStack?.length ? catalogItem.techStack : baseProject.techStack,
-        resolvedDemoUrl: catalogItem ? catalogItem.demoUrl : baseProject.demoUrl,
-        resolvedRepoUrl: catalogItem ? catalogItem.repoUrl : baseProject.repoUrl
-      }
-    : null;
+  const project = selectedId ? catalog.find((c) => c.triggerId === selectedId) || null : null;
 
   const closeAria = lang === 'id' ? 'Tutup dialog modal' : 'Close dialog';
   const highlightsLabel = lang === 'id' ? 'Sorotan Arsitektur Teknis' : 'Technical Architecture Highlights';
@@ -430,7 +156,7 @@ export default function ProjectModal({ lang = 'id', catalog }: Props) {
         if (e.target === dialogRef.current) closeModal();
       }}
       aria-modal="true"
-      aria-labelledby={project ? "project-dialog-title" : undefined}
+      aria-labelledby={project ? 'project-dialog-title' : undefined}
     >
       {project && (
         <div class="p-6 md:p-8 flex flex-col gap-6 max-h-[85vh] overflow-y-auto">
@@ -439,14 +165,14 @@ export default function ProjectModal({ lang = 'id', catalog }: Props) {
             <div class="flex flex-col gap-1.5">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold">
-                  {project.resolvedBadge}
+                  {project.badge}
                 </span>
                 <span class="font-mono text-[11px] text-outline uppercase tracking-wider">
-                  {project.resolvedCategory}
+                  {project.category}
                 </span>
               </div>
               <h2 id="project-dialog-title" class="text-xl md:text-2xl font-bold text-primary">
-                {project.resolvedTitle}
+                {project.title}
               </h2>
             </div>
             <button
@@ -507,11 +233,11 @@ export default function ProjectModal({ lang = 'id', catalog }: Props) {
             {activeTab === 'overview' && (
               <>
                 <p class="text-sm md:text-base text-on-surface-variant leading-relaxed">
-                  {project.resolvedDesc}
+                  {project.description}
                 </p>
                 <div class="p-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant/30 flex items-center gap-2.5 font-mono text-xs">
                   <span class="text-secondary shrink-0 font-bold">&gt;</span>
-                  <span class="text-on-surface font-medium">{project.metrics[lang] || project.metrics.id}</span>
+                  <span class="text-on-surface font-medium">{project.metrics}</span>
                 </div>
               </>
             )}
@@ -522,7 +248,7 @@ export default function ProjectModal({ lang = 'id', catalog }: Props) {
                   {highlightsLabel}
                 </h3>
                 <ul class="flex flex-col gap-2 text-xs md:text-sm text-on-surface-variant list-none p-0 m-0">
-                  {(project.highlights[lang] || project.highlights.id).map((h, i) => (
+                  {project.modalHighlights.map((h, i) => (
                     <li key={i} class="flex items-start gap-2">
                       <span class="text-secondary shrink-0 mt-0.5">•</span>
                       <span>{h}</span>
@@ -538,7 +264,7 @@ export default function ProjectModal({ lang = 'id', catalog }: Props) {
                   {techLabel}
                 </h3>
                 <div class="flex flex-wrap gap-1.5">
-                  {project.resolvedStack.map((tech, i) => (
+                  {project.techStack.map((tech, i) => (
                     <span key={i} class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-mono text-[11px]">
                       {tech}
                     </span>
@@ -551,9 +277,9 @@ export default function ProjectModal({ lang = 'id', catalog }: Props) {
           {/* Links & Actions */}
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant/20">
             <div class="flex items-center gap-3">
-              {project.resolvedDemoUrl && (
+              {project.demoUrl && (
                 <a
-                  href={project.resolvedDemoUrl}
+                  href={project.demoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors min-h-[40px]"
@@ -564,9 +290,9 @@ export default function ProjectModal({ lang = 'id', catalog }: Props) {
                   <span>{liveLabel}</span>
                 </a>
               )}
-              {project.resolvedRepoUrl && (
+              {project.repoUrl && (
                 <a
-                  href={project.resolvedRepoUrl}
+                  href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface-container-high text-on-surface text-xs font-medium hover:bg-surface-bright transition-colors min-h-[40px] border border-outline-variant/30"

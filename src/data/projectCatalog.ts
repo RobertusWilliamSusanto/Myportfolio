@@ -11,12 +11,20 @@ export interface ProjectCatalogItem {
   techStack: string[];
   metrics: string;
   highlights: string[];
+  modalHighlights: string[];
   demoUrl: string | null;
   todoUrl: string | null;
   repoUrl: string | null;
 }
 
-const SPECS_MAP: Record<string, { metrics: { id: string; en: string }; highlights: { id: string[]; en: string[] } }> = {
+const SPECS_MAP: Record<
+  string,
+  {
+    metrics: { id: string; en: string };
+    highlights: { id: string[]; en: string[] };
+    modalHighlights: { id: string[]; en: string[] };
+  }
+> = {
   yolo: {
     metrics: {
       id: '>90% evaluasi pada eksperimen, regresi bounding box multi-kelas',
@@ -25,6 +33,20 @@ const SPECS_MAP: Record<string, { metrics: { id: string; en: string }; highlight
     highlights: {
       id: ['Arsitektur deep learning CNN dengan transfer learning', 'Pipeline pra-pemrosesan data, pelabelan, & augmentasi citra'],
       en: ['CNN deep learning architecture with transfer learning', 'Dataset preprocessing, labeling, & image augmentation pipeline']
+    },
+    modalHighlights: {
+      id: [
+        'Implementasi arsitektur deep learning CNN dengan transfer learning',
+        'Pipeline pra-pemrosesan data, pelabelan, dan augmentasi citra',
+        'Evaluasi model dengan presisi tinggi (>90%) pada beragam kondisi',
+        'Optimasi latensi inferensi untuk pemrosesan visual real-time'
+      ],
+      en: [
+        'CNN deep learning architecture implementation with transfer learning',
+        'Dataset preprocessing, labeling, and image augmentation pipeline',
+        'High-accuracy model evaluation (>90%) across diverse test scenarios',
+        'Inference latency optimization for real-time visual processing'
+      ]
     }
   },
   sibarista: {
@@ -35,6 +57,20 @@ const SPECS_MAP: Record<string, { metrics: { id: string; en: string }; highlight
     highlights: {
       id: ['Role-Based Access Control (RBAC) dengan JWT', 'Migrasi skema & relasi Prisma ORM + Cloudinary SDK'],
       en: ['Role-Based Access Control (RBAC) with JWT', 'Prisma ORM relational schema + Cloudinary SDK uploads']
+    },
+    modalHighlights: {
+      id: [
+        'Role-Based Access Control (RBAC) dengan JSON Web Token (JWT)',
+        'Migrasi skema basis data dan relasi menggunakan Prisma ORM',
+        'UploadService media terintegrasi dengan Cloudinary SDK',
+        'Public REST API dengan paginasi dan validasi DTO'
+      ],
+      en: [
+        'Role-Based Access Control (RBAC) with secure JSON Web Tokens',
+        'Database schema migration and relational queries with Prisma ORM',
+        'Media asset upload pipeline integrated with Cloudinary SDK',
+        'Public REST API endpoints with pagination, filtering, and DTO validation'
+      ]
     }
   },
   kriptografi: {
@@ -45,6 +81,20 @@ const SPECS_MAP: Record<string, { metrics: { id: string; en: string }; highlight
     highlights: {
       id: ['5 cipher: Hill 2×2, Vigenère, Playfair, Affine, Caesar', 'Ekspor/impor JSON riwayat sesi via drag & drop'],
       en: ['5 ciphers: Hill 2×2, Vigenère, Playfair, Affine, Caesar', 'JSON session history export/import via drag-and-drop']
+    },
+    modalHighlights: {
+      id: [
+        'Enkripsi dan dekripsi 5 cipher: Hill 2×2, Vigenère, Playfair, Affine, Caesar',
+        'Validasi otomatis determinan dan perhitungan invers modular matriks kunci Hill',
+        'Riwayat sesi interaktif: filter, pencarian, salin, muat ulang, dan hapus',
+        'Fitur ekspor riwayat ke file JSON dan impor data lewat drag & drop'
+      ],
+      en: [
+        'Encryption and decryption for 5 ciphers: Hill 2×2, Vigenère, Playfair, Affine, Caesar',
+        'Automated determinant check and modular inverse K⁻¹ matrix calculation for Hill 2×2',
+        'Interactive session history: search, filter, copy, reload, and delete',
+        'Export history to JSON file and import via drag-and-drop'
+      ]
     }
   },
   portfolio: {
@@ -55,6 +105,20 @@ const SPECS_MAP: Record<string, { metrics: { id: string; en: string }; highlight
     highlights: {
       id: ['Antarmuka responsif Tailwind CSS + komponen modular', 'Konversi logika otomatisasi Python ke aplikasi web modern'],
       en: ['Responsive Tailwind CSS UI + modular components', 'Conversion of Python automation logic to modern web apps']
+    },
+    modalHighlights: {
+      id: [
+        'Desain antarmuka modern responsif dengan Tailwind CSS',
+        'Konversi fungsionalitas logika otomatisasi Python ke arsitektur web modern',
+        'Manajemen status interaktif untuk daftar tugas dan pencatatan',
+        'Struktur kode modular berbasis komponen yang mudah dikembangkan'
+      ],
+      en: [
+        'Modern responsive UI design with Tailwind CSS utility classes',
+        'Conversion of Python automation logic into modern web applications',
+        'Interactive state management for tasks and user records',
+        'Modular component-based architecture for maintainability'
+      ]
     }
   },
   'expense-tracker': {
@@ -65,6 +129,20 @@ const SPECS_MAP: Record<string, { metrics: { id: string; en: string }; highlight
     highlights: {
       id: ['Kategorisasi otomatis & ekspor ke format tabel terstruktur', 'Ringkasan analitik visual untuk evaluasi anggaran berkala'],
       en: ['Automated categorization & tabular format export', 'Visual summary analytics for periodic budget tracking']
+    },
+    modalHighlights: {
+      id: [
+        'Algoritma kategorisasi otomatis untuk pencatatan pengeluaran',
+        'Parsing data dan ekspor ke format tabel data terstruktur',
+        'Ringkasan analitik visual untuk evaluasi anggaran berkala',
+        'Antarmuka bersih dan responsif untuk input transaksi cepat'
+      ],
+      en: [
+        'Automated categorization algorithm for tracking expenses',
+        'Data parsing and export to structured tabular formats',
+        'Visual summary analytics for periodic budget tracking',
+        'Clean responsive user interface for quick transaction inputs'
+      ]
     }
   },
   partsbin: {
@@ -75,6 +153,20 @@ const SPECS_MAP: Record<string, { metrics: { id: string; en: string }; highlight
     highlights: {
       id: ['Pencarian nama/laci (Bin), filter 7 kategori, kontrol stok cepat', 'Kalkulator BOM live, daftar defisit belanja & ekspor PDF'],
       en: ['Name/bin drawer search, 7-category filtering, quick stock controls', 'Live BOM calculator, shortage shopping list & PDF export']
+    },
+    modalHighlights: {
+      id: [
+        'Katalog komponen elektronika dengan pencarian nama/laci (Bin), filter 7 kategori, dan kontrol stok cepat',
+        'Kalkulator Bill of Materials (BOM) live untuk menghitung persentase kesiapan rakit, total biaya, dan defisit stok',
+        'Dukungan Progressive Web App (Workbox PWA) dengan penyimpanan draf formulir lokal serta tema gelap/terang',
+        'Ekspor dokumen PDF langsung, pelacakan status pengerjaan proyek, dan daftar belanja kekurangan komponen'
+      ],
+      en: [
+        'Electronics component catalog with name/bin drawer search, 7-category filtering, and quick stock controls',
+        'Live Bill of Materials (BOM) calculator computing build readiness percentage, total cost, and stock deficits',
+        'Progressive Web App (Workbox PWA) support with local form draft persistence and dark/light theme',
+        'Direct PDF document export, physical project progress tracking, and automated shopping deficit lists'
+      ]
     }
   }
 };
@@ -118,6 +210,7 @@ export function getPublicProjectCatalog(lang: Lang): ProjectCatalogItem[] {
         techStack: p.tech_stack?.public ? p.tech_stack.value : [],
         metrics: specs ? specs.metrics[lang] : '',
         highlights: specs ? specs.highlights[lang] : [],
+        modalHighlights: specs ? specs.modalHighlights[lang] : [],
         demoUrl: demoEntry?.public && demoEntry.url ? demoEntry.url : null,
         todoUrl: todoEntry?.public && todoEntry.url ? todoEntry.url : null,
         repoUrl: repoEntry?.public && repoEntry.url ? repoEntry.url : null

@@ -17,6 +17,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "tsc --noEmit",
+    "test": "node tests/test-functional.mjs && node tests/test-content-parity.mjs",
     "test:motion": "node tests/test-motion-budgets.mjs"
   },
   "dependencies": {
