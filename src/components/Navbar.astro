@@ -22,7 +22,7 @@ const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID —
 const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Quick command menu';
 ---
 <header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/30">
-  <div class="h-16 max-w-[1280px] mx-auto px-2.5 sm:px-4 md:px-10 flex items-center justify-between gap-1.5 sm:gap-6">
+  <div class="h-16 max-w-[1280px] mx-auto px-2 sm:px-4 md:px-10 flex items-center justify-between gap-1 sm:gap-6">
     
     <!-- Logo -->
     <div class="flex items-center shrink-0 min-w-0">
@@ -43,14 +43,14 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
     </nav>
 
     <!-- Action Buttons -->
-    <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+    <div class="flex items-center gap-1 sm:gap-3 shrink-0">
       <!-- Quick Command Palette Trigger (Ctrl/Cmd+K; falls back to #projects without JS) -->
       <a
         id="cmd-palette-open"
         href="#projects"
         data-cmd-open
         aria-label={cmdAria}
-        class="btn-interactive inline-flex items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:px-2.5 min-h-[40px] rounded bg-surface-container border border-outline-variant/30 text-on-surface-variant hover:text-primary cursor-pointer"
+        class="btn-interactive inline-flex items-center justify-center gap-1.5 w-11 h-11 min-w-[44px] min-h-[44px] sm:w-auto sm:px-2.5 rounded bg-surface-container border border-outline-variant/30 text-on-surface-variant hover:text-primary cursor-pointer"
       >
         <svg class="w-4 h-4 fill-none stroke-current shrink-0" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
@@ -59,14 +59,14 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
         <span class="hidden sm:inline font-mono text-[11px]">Ctrl+K</span>
       </a>
       <!-- Language Switcher -->
-      <div class="flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container border border-outline-variant/30 font-mono text-xs">
+      <div class="flex items-center min-h-[44px] rounded bg-surface-container border border-outline-variant/30 font-mono text-xs">
         {lang === 'id' ? (
           <>
-            <span class="font-bold text-primary" aria-current="page">ID</span>
-            <span class="text-outline/40">|</span>
+            <span class="pl-2 pr-0.5 font-bold text-primary select-none" aria-current="page">ID</span>
+            <span class="text-outline/40 select-none pointer-events-none" aria-hidden="true">|</span>
             <a 
               href={targetHref} 
-              class="text-outline hover:text-primary transition-colors" 
+              class="block text-center min-w-[44px] py-3.5 -ml-1.5 pr-1.5 text-outline hover:text-primary transition-colors" 
               lang="en" 
               hreflang="en" 
               aria-label={switchAria}
@@ -79,7 +79,7 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
           <>
             <a 
               href={targetHref} 
-              class="text-outline hover:text-primary transition-colors" 
+              class="block text-center min-w-[44px] py-3.5 pl-1.5 -mr-1.5 text-outline hover:text-primary transition-colors" 
               lang="id" 
               hreflang="id" 
               aria-label={switchAria}
@@ -87,8 +87,8 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
             >
               ID
             </a>
-            <span class="text-outline/40">|</span>
-            <span class="font-bold text-primary" aria-current="page">EN</span>
+            <span class="text-outline/40 select-none pointer-events-none" aria-hidden="true">|</span>
+            <span class="pl-0.5 pr-2 font-bold text-primary select-none" aria-current="page">EN</span>
           </>
         )}
       </div>

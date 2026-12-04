@@ -23,14 +23,14 @@ const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID —
     <span class="font-mono text-xs text-primary font-semibold uppercase tracking-wider">Robertus William Susanto</span>
     <div class="flex items-center gap-3">
       <!-- Language Switcher in Mobile Drawer -->
-      <div class="flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container border border-outline-variant/30 font-mono text-xs">
+      <div class="flex items-center min-h-[44px] rounded bg-surface-container border border-outline-variant/30 font-mono text-xs">
         {lang === 'id' ? (
           <>
-            <span class="font-bold text-primary" aria-current="page">ID</span>
-            <span class="text-outline/40">|</span>
+            <span class="pl-2 pr-0.5 font-bold text-primary select-none" aria-current="page">ID</span>
+            <span class="text-outline/40 select-none pointer-events-none" aria-hidden="true">|</span>
             <a 
               href={targetHref} 
-              class="text-outline hover:text-primary transition-colors" 
+              class="block text-center min-w-[44px] py-3.5 -ml-1.5 pr-1.5 text-outline hover:text-primary transition-colors" 
               lang="en" 
               hreflang="en" 
               aria-label={switchAria}
@@ -43,7 +43,7 @@ const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID —
           <>
             <a 
               href={targetHref} 
-              class="text-outline hover:text-primary transition-colors" 
+              class="block text-center min-w-[44px] py-3.5 pl-1.5 -mr-1.5 text-outline hover:text-primary transition-colors" 
               lang="id" 
               hreflang="id" 
               aria-label={switchAria}
@@ -51,8 +51,8 @@ const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID —
             >
               ID
             </a>
-            <span class="text-outline/40">|</span>
-            <span class="font-bold text-primary" aria-current="page">EN</span>
+            <span class="text-outline/40 select-none pointer-events-none" aria-hidden="true">|</span>
+            <span class="pl-0.5 pr-2 font-bold text-primary select-none" aria-current="page">EN</span>
           </>
         )}
       </div>
