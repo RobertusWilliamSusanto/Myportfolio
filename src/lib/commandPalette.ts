@@ -66,9 +66,10 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
 
   const currentlyReduced = document.documentElement.getAttribute('data-motion') === 'reduced';
   const currentPerfPref = document.documentElement.getAttribute('data-perf-pref') || 'auto';
-  const setPerfAndReload = (mode: 'auto' | 'full' | 'lite') => {
+  const setPerfAndReload = (mode: 'auto' | 'full' | 'rich' | 'lite') => {
     try {
       localStorage.setItem('perf', mode);
+      sessionStorage.removeItem('perf_gov_level');
       if (mode !== 'lite') {
         localStorage.removeItem('motion');
       }
@@ -88,6 +89,13 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
       label: isId ? 'Motion: Auto (Deteksi Perangkat & OS)' : 'Motion: Auto (Device & OS Aware)',
       hint: currentPerfPref === 'auto' ? 'active' : 'perf: auto',
       run: () => setPerfAndReload('auto')
+    },
+    {
+      id: 'act-perf-rich',
+      group: actGroup,
+      label: isId ? 'Motion: Rich (Sinematik Mobile)' : 'Motion: Rich (Mobile Cinematic)',
+      hint: currentPerfPref === 'rich' ? 'active' : 'perf: rich',
+      run: () => setPerfAndReload('rich')
     },
     {
       id: 'act-perf-full',
@@ -267,6 +275,8 @@ function refreshDynamicActionLabels(lang: 'id' | 'en'): void {
       cmd.hint = currentlyReduced ? 'motion: full' : 'motion: reduced';
     } else if (cmd.id === 'act-perf-auto') {
       cmd.hint = currentPerfPref === 'auto' ? 'active' : 'perf: auto';
+    } else if (cmd.id === 'act-perf-rich') {
+      cmd.hint = currentPerfPref === 'rich' ? 'active' : 'perf: rich';
     } else if (cmd.id === 'act-perf-full') {
       cmd.hint = currentPerfPref === 'full' ? 'active' : 'perf: full';
     } else if (cmd.id === 'act-perf-lite') {
