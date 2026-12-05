@@ -34,6 +34,7 @@ let nativeScrollHandler: (() => void) | null = null;
 let nativeScrollRaf = 0;
 let anchorHandlerAttached = false;
 let loadRefreshAttached = false;
+let liteBooted = false;
 let scrollLockCount = 0;
 let cachedMaxScroll = 0;
 let lastScrolled: boolean | null = null;
@@ -135,7 +136,9 @@ function detachNativeScrollSync(): void {
 
 function attachNativeScrollSync(): void {
   detachNativeScrollSync();
-  ensureMaxScrollTracking();
+  if (!supportsCssScrollTimeline) {
+    ensureMaxScrollTracking();
+  }
   nativeScrollHandler = () => {
     if (nativeScrollRaf) return;
     nativeScrollRaf = requestAnimationFrame(() => {
@@ -185,39 +188,13 @@ function setupLiteChoreography(): void {
 
   const revealEls = Array.from(document.querySelectorAll<HTMLElement>('.scroll-reveal'));
   const timelineFill = document.querySelector<HTMLElement>('.timeline-progress-fill');
-  const viewportCutoff = window.innerHeight * 0.92;
-  const pendingEls: HTMLElement[] = [];
-
-  // Batch all layout reads before DOM writes to prevent read/write thrashing
-  const revealTops = revealEls.map((el) => el.getBoundingClientRect().top);
-  const timelineTop = timelineFill ? timelineFill.getBoundingClientRect().top : Infinity;
-  const groupIndices = revealEls.map((el) => {
-    const group = el.closest('.stagger-group');
-    if (group && el.tagName !== 'SECTION') {
-      const groupItems = Array.from(group.querySelectorAll<HTMLElement>('.scroll-reveal'));
-      return groupItems.indexOf(el);
-    }
-    return -1;
-  });
-
-  revealEls.forEach((el, i) => {
-    if (revealTops[i] < viewportCutoff) {
-      el.classList.remove('lite-pending');
-      el.classList.add('revealed');
-      return;
-    }
-    const idx = groupIndices[i];
-    if (idx > 0) {
-      el.style.setProperty('--lite-delay', `${Math.min(idx, 3) * 45}ms`);
-    }
-    el.classList.add('lite-pending');
-    pendingEls.push(el);
-  });
 
   if (!('IntersectionObserver' in window)) {
     teardownLiteObserver();
     return;
   }
+
+  const initializedEls = new WeakSet<HTMLElement>();
 
   const revealElement = (el: HTMLElement) => {
     el.style.willChange = 'transform, opacity';
@@ -234,9 +211,29 @@ function setupLiteChoreography(): void {
 
   liteRevealObserver = new IntersectionObserver(
     (entries, observer) => {
+      const viewportCutoff = window.innerHeight * 0.92;
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
         const target = entry.target as HTMLElement;
+        if (!initializedEls.has(target)) {
+          initializedEls.add(target);
+          if (entry.isIntersecting || entry.boundingClientRect.top < viewportCutoff) {
+            observer.unobserve(target);
+            target.classList.add('revealed');
+          } else if (!target.classList.contains('timeline-progress-fill')) {
+            const group = target.closest('.stagger-group');
+            if (group && target.tagName !== 'SECTION') {
+              const groupItems = Array.from(group.querySelectorAll<HTMLElement>('.scroll-reveal'));
+              const idx = groupItems.indexOf(target);
+              if (idx > 0) {
+                target.style.setProperty('--lite-delay', `${Math.min(idx, 3) * 45}ms`);
+              }
+            }
+            target.classList.add('lite-pending');
+          }
+          continue;
+        }
+
+        if (!entry.isIntersecting) continue;
         observer.unobserve(target);
         if (target.classList.contains('timeline-progress-fill')) {
           target.classList.add('revealed');
@@ -248,18 +245,13 @@ function setupLiteChoreography(): void {
     { threshold: 0.06, rootMargin: '0px 0px -6% 0px' }
   );
 
-  pendingEls.forEach((el) => liteRevealObserver?.observe(el));
-  if (timelineFill) {
-    if (timelineTop < viewportCutoff) {
-      timelineFill.classList.add('revealed');
-    } else {
-      liteRevealObserver.observe(timelineFill);
-    }
-  }
+  revealEls.forEach((el) => liteRevealObserver?.observe(el));
+  if (timelineFill) liteRevealObserver.observe(timelineFill);
 }
 
 function teardownMotion(): void {
   isTornDown = true;
+  liteBooted = false;
   if (activeTickerFn && activeGsap) {
     activeGsap.ticker.remove(activeTickerFn);
     activeTickerFn = null;
@@ -478,8 +470,11 @@ async function bootMotion(): Promise<void> {
   }
 
   if (getPerfTier() !== 'full') {
-    setupLiteChoreography();
-    attachNativeScrollSync();
+    if (!liteBooted) {
+      liteBooted = true;
+      setupLiteChoreography();
+      attachNativeScrollSync();
+    }
     return;
   }
 
@@ -683,11 +678,6 @@ function initEntry(): void {
     return;
   }
 
-  if (getPerfTier() !== 'full') {
-    setupLiteChoreography();
-    return;
-  }
-
   // Trigger immediately on first user scroll/pointer/key interaction
   const onFirstInteraction = () => {
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
@@ -699,13 +689,16 @@ function initEntry(): void {
     window.addEventListener(evt, onFirstInteraction, { passive: true, once: true });
   });
 
-  // Also boot automatically once page load settles without blocking LCP or hydration
+  // Also boot automatically once page load settles without blocking LCP, TTI, or hydration
   const schedulePostLoadBoot = () => {
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(() => void bootMotion(), { timeout: 1000 });
-    } else {
-      globalThis.setTimeout(() => void bootMotion(), 220);
-    }
+    const startIdle = () => {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(() => void bootMotion(), { timeout: 1200 });
+      } else {
+        globalThis.setTimeout(() => void bootMotion(), 300);
+      }
+    };
+    globalThis.setTimeout(startIdle, getPerfTier() === 'full' ? 0 : 450);
   };
 
   if (!loadRefreshAttached) {

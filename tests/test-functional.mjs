@@ -292,9 +292,17 @@ async function run() {
       await p.waitForFunction(
         () => {
           const el = document.getElementById('projects');
-          return el && el.classList.contains('revealed') && getComputedStyle(el).opacity === '1' && getComputedStyle(el).filter === 'none';
+          const modal = document.querySelector('dialog.project-dialog')?.closest('astro-island');
+          return (
+            el &&
+            el.classList.contains('revealed') &&
+            getComputedStyle(el).opacity === '1' &&
+            getComputedStyle(el).filter === 'none' &&
+            modal &&
+            !modal.hasAttribute('ssr')
+          );
         },
-        { timeout: 2500 }
+        { timeout: 3500 }
       );
       await p.click('#projects [data-project-trigger]');
       await p.waitForSelector('dialog.project-dialog[open]', { timeout: 3000 });
