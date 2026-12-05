@@ -16,7 +16,7 @@ const exp3 = experience[2];
 const exp4 = experience[3];
 ---
 <!-- EXPERIENCE & LEADERSHIP TIMELINE -->
-<section id="experience" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 py-20 border-t border-outline-variant/10" aria-label={sectionTitle}>
+<section id="experience" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-[var(--page-gutter)] py-14 lg:py-20 border-t border-outline-variant/10" aria-label={sectionTitle}>
   <div class="flex flex-col gap-10">
     <div>
       <span class="font-mono text-xs uppercase tracking-widest text-outline font-semibold">{sectionTag}</span>
@@ -31,12 +31,12 @@ const exp4 = experience[3];
       </div>
       
       <!-- Item 1: Dinas Kebudayaan dan Pariwisata Kota Semarang -->
-      <div class="scroll-reveal relative flex items-start gap-5 sm:gap-6 group">
+      <div class="scroll-reveal relative flex items-start gap-3.5 sm:gap-5 lg:gap-6 group">
         <div class="relative z-10 w-7 md:w-8 h-7 md:h-8 rounded-full bg-surface-container-high border border-outline-variant/25 flex items-center justify-center shrink-0 group-hover:border-secondary transition-colors" aria-hidden="true">
           <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
         </div>
-        <div class="card-interactive surface-elevated w-full flex flex-col lg:flex-row lg:items-start justify-between gap-4 p-6 rounded-xl bg-surface-container-low border border-outline-variant/15 hover-lift">
-          <div class="flex flex-col gap-2 max-w-2xl">
+        <div class="exp-card card-interactive surface-elevated w-full min-w-0 flex flex-col lg:flex-row lg:items-start justify-between gap-4 p-6 rounded-xl bg-surface-container-low border border-outline-variant/15 hover-lift">
+          <div class="flex flex-col gap-2 max-w-2xl min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-sm md:text-base font-semibold text-primary">{getLocalized(exp1.title, lang)}</h3>
               <span class="font-mono text-xs text-outline">@ {getLocalized(exp1.institution, lang)}</span>
@@ -61,12 +61,12 @@ const exp4 = experience[3];
       </div>
 
       <!-- Item 2: Dewan Perwakilan Angkatan -->
-      <div class="scroll-reveal relative flex items-start gap-5 sm:gap-6 group">
+      <div class="scroll-reveal relative flex items-start gap-3.5 sm:gap-5 lg:gap-6 group">
         <div class="relative z-10 w-7 md:w-8 h-7 md:h-8 rounded-full bg-surface-container-high border border-outline-variant/25 flex items-center justify-center shrink-0 group-hover:border-secondary transition-colors" aria-hidden="true">
           <span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
         </div>
-        <div class="card-interactive surface-elevated w-full flex flex-col lg:flex-row lg:items-start justify-between gap-4 p-6 rounded-xl bg-surface-container-low border border-outline-variant/15 hover-lift">
-          <div class="flex flex-col gap-2 max-w-2xl">
+        <div class="exp-card card-interactive surface-elevated w-full min-w-0 flex flex-col lg:flex-row lg:items-start justify-between gap-4 p-6 rounded-xl bg-surface-container-low border border-outline-variant/15 hover-lift">
+          <div class="flex flex-col gap-2 max-w-2xl min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-sm md:text-base font-semibold text-primary">{getLocalized(exp2.title, lang)}</h3>
               <span class="font-mono text-xs text-outline">@ {getLocalized(exp2.institution, lang)}</span>
@@ -88,12 +88,12 @@ const exp4 = experience[3];
       </div>
 
       <!-- Item 3: Pengurus PMK FT 2026 -->
-      <div class="scroll-reveal relative flex items-start gap-5 sm:gap-6 group">
+      <div class="scroll-reveal relative flex items-start gap-3.5 sm:gap-5 lg:gap-6 group">
         <div class="relative z-10 w-7 md:w-8 h-7 md:h-8 rounded-full bg-surface-container-high border border-outline-variant/25 flex items-center justify-center shrink-0 group-hover:border-secondary transition-colors" aria-hidden="true">
           <span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
         </div>
-        <div class="card-interactive surface-elevated w-full flex flex-col lg:flex-row lg:items-start justify-between gap-4 p-6 rounded-xl bg-surface-container-low border border-outline-variant/15 hover-lift">
-          <div class="flex flex-col gap-2 max-w-2xl">
+        <div class="exp-card card-interactive surface-elevated w-full min-w-0 flex flex-col lg:flex-row lg:items-start justify-between gap-4 p-6 rounded-xl bg-surface-container-low border border-outline-variant/15 hover-lift">
+          <div class="flex flex-col gap-2 max-w-2xl min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-sm md:text-base font-semibold text-primary">{getLocalized(exp3.title, lang)}</h3>
               <span class="font-mono text-xs text-outline">@ {getLocalized(exp3.institution, lang)}</span>
@@ -115,12 +115,12 @@ const exp4 = experience[3];
       </div>
 
       <!-- Item 4: Panitia Prakarsa FT 2025 -->
-      <div class="scroll-reveal relative flex items-start gap-5 sm:gap-6 group">
+      <div class="scroll-reveal relative flex items-start gap-3.5 sm:gap-5 lg:gap-6 group">
         <div class="relative z-10 w-7 md:w-8 h-7 md:h-8 rounded-full bg-surface-container-high border border-outline-variant/25 flex items-center justify-center shrink-0 group-hover:border-secondary transition-colors" aria-hidden="true">
           <span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
         </div>
-        <div class="card-interactive surface-elevated w-full flex flex-col lg:flex-row lg:items-start justify-between gap-4 p-6 rounded-xl bg-surface-container-low border border-outline-variant/15 hover-lift">
-          <div class="flex flex-col gap-2 max-w-2xl">
+        <div class="exp-card card-interactive surface-elevated w-full min-w-0 flex flex-col lg:flex-row lg:items-start justify-between gap-4 p-6 rounded-xl bg-surface-container-low border border-outline-variant/15 hover-lift">
+          <div class="flex flex-col gap-2 max-w-2xl min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-sm md:text-base font-semibold text-primary">{getLocalized(exp4.title, lang)}</h3>
               <span class="font-mono text-xs text-outline">@ {getLocalized(exp4.institution, lang)}</span>
