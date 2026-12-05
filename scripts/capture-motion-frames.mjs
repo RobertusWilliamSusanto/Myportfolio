@@ -245,23 +245,92 @@ async function runReferenceCapture(browser, targetUrl, outRoot) {
   const page = await createMobilePage(browser);
   try {
     await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
-    summary.scenes['hero-entrance'] = await captureFrames(page, path.join(outRoot, 'hero-entrance'), () => ({
-      scrollY: Math.round(window.scrollY)
+    await page.waitForSelector('h1', { timeout: 10000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 900));
+
+    // Dismiss Sibarista blocking SplashScreen (click or Enter key) so Hero & sections are visible
+    const dismissedSplash = await page.evaluate(() => {
+      const splash = document.querySelector('div[class*="z-[9999]"]');
+      if (splash instanceof HTMLElement) {
+        splash.click();
+        return true;
+      }
+      return false;
+    });
+    if (!dismissedSplash) {
+      await page.keyboard.press('Enter');
+    }
+
+    // 1. Capture Hero entrance right as Splash exits (100ms intervals for 1.5s)
+    const heroSamples = await captureFrames(page, path.join(outRoot, 'hero-entrance'), () => ({
+      scrollY: Math.round(window.scrollY),
+      overflow: getComputedStyle(document.body).overflow,
+      h1Opacity: document.querySelector('h1') ? Number.parseFloat(getComputedStyle(document.querySelector('h1')).opacity) : null
     }));
-    await new Promise((r) => setTimeout(r, 2200));
-    summary.scenes['hero-scroll-out'] = await captureFrames(
+    summary.scenes['hero-entrance'] = { dismissedSplash, samples: [heroSamples[0], heroSamples[5], heroSamples[10], heroSamples[14]] };
+
+    await new Promise((r) => setTimeout(r, 900));
+
+    // 2. Hero scroll-out parallax/blur
+    const scrollOutSamples = await captureFrames(
       page,
       path.join(outRoot, 'hero-scroll-out'),
-      () => ({ scrollY: Math.round(window.scrollY) }),
+      () => {
+        const h1 = document.querySelector('h1');
+        return {
+          scrollY: Math.round(window.scrollY),
+          h1RectTop: h1 ? Math.round(h1.getBoundingClientRect().top) : null
+        };
+      },
       null,
       async (i, n) => {
         const y = Math.round((i / (n - 1)) * 700);
         await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
       }
     );
+    summary.scenes['hero-scroll-out'] = { samples: [scrollOutSamples[0], scrollOutSamples[5], scrollOutSamples[10], scrollOutSamples[14]] };
+
+    // 3. Below-fold section reveals (#jelajah coverflow + #kalender-event)
+    const captureRefSection = async (sceneName, selector, spanPx) => {
+      const startY = await page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - window.innerHeight + 60));
+      }, selector);
+      if (startY === null) return;
+      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), startY);
+      await new Promise((r) => setTimeout(r, 60));
+      const samples = await captureFrames(
+        page,
+        path.join(outRoot, sceneName),
+        (sel) => {
+          const el = document.querySelector(sel);
+          const st = el ? getComputedStyle(el) : null;
+          return {
+            scrollY: Math.round(window.scrollY),
+            opacity: st ? Number.parseFloat(st.opacity) : null,
+            filter: st ? st.filter : null,
+            transform: st ? st.transform : null
+          };
+        },
+        selector,
+        async (i, n) => {
+          const y = startY + Math.round((i / (n - 1)) * spanPx);
+          await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+        }
+      );
+      summary.scenes[sceneName] = { startY, samples: [samples[0], samples[5], samples[10], samples[14]] };
+    };
+
+    await captureRefSection('section-jelajah', '#jelajah', 420);
+    await captureRefSection('section-kalender', '#kalender-event', 420);
+
     fs.mkdirSync(outRoot, { recursive: true });
-    fs.writeFileSync(path.join(outRoot, 'summary.json'), JSON.stringify({ target: targetUrl, capturedAt: new Date().toISOString(), sceneCount: Object.keys(summary.scenes).length }, null, 2));
-    console.log(`Captured reference filmstrips into ${outRoot}`);
+    fs.writeFileSync(
+      path.join(outRoot, 'summary.json'),
+      JSON.stringify({ target: targetUrl, capturedAt: new Date().toISOString(), sceneCount: Object.keys(summary.scenes).length, scenes: summary.scenes }, null, 2)
+    );
+    console.log(`Captured reference filmstrips into ${outRoot} (${Object.keys(summary.scenes).length} scenes)`);
   } catch (err) {
     fs.mkdirSync(outRoot, { recursive: true });
     fs.writeFileSync(path.join(outRoot, 'summary.json'), JSON.stringify({ target: targetUrl, error: String(err) }, null, 2));
