@@ -446,6 +446,15 @@ function setupRichChoreography(): void {
   }
 
   const initializedEls = new WeakSet<HTMLElement>();
+  const delayMap = new WeakMap<HTMLElement, string>();
+  document.querySelectorAll<HTMLElement>('.stagger-group').forEach((group) => {
+    const items = Array.from(group.querySelectorAll<HTMLElement>('.scroll-reveal'));
+    items.forEach((item, idx) => {
+      if (item.tagName !== 'SECTION' && idx > 0) {
+        delayMap.set(item, `${Math.min(idx, 4) * 55}ms`);
+      }
+    });
+  });
 
   const playRichReveal = (el: HTMLElement) => {
     if (el.classList.contains('revealed')) return;
@@ -490,13 +499,9 @@ function setupRichChoreography(): void {
               observer.unobserve(target);
               target.classList.add('revealed');
             } else {
-              const group = target.closest('.stagger-group');
-              if (group && target.tagName !== 'SECTION') {
-                const groupItems = Array.from(group.querySelectorAll<HTMLElement>('.scroll-reveal'));
-                const idx = groupItems.indexOf(target);
-                if (idx > 0) {
-                  target.style.setProperty('--rich-delay', `${Math.min(idx, 4) * 55}ms`);
-                }
+              const delay = delayMap.get(target);
+              if (delay) {
+                target.style.setProperty('--rich-delay', delay);
               }
               target.classList.add('rich-pending');
               if (governorLevel < 1 && isBlurEligible(target)) {

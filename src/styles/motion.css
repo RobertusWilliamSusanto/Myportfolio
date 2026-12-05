@@ -280,7 +280,6 @@ html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-anim-blu
 }
 
 html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-anim-clean {
-  will-change: transform, opacity;
   animation: rich-reveal-clean var(--motion-reveal-duration) var(--motion-ease-cinematic) var(--rich-delay, 0ms) both;
 }
 
