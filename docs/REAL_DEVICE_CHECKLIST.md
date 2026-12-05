@@ -1,27 +1,28 @@
-# Real-Device Android QA Checklist (`perf/followup-polish`)
+# Real-Device Android QA Checklist (`feat/rich-mobile-motion`)
 
 Target hardware: mid-range Android phone (Chromium/Chrome 115+, DPR 2.75–3, touch screen).
 
-## 1. Default Tier & Scroll Feel (`auto` -> `lite`)
-- [ ] Load `/` cleanly in Chrome Android: page opens directly with zero flicker and readable hero copy + portrait immediately.
-- [ ] Scroll fast top-to-bottom and bottom-to-top through `#projects`, `#experience`, and `#skills`: native momentum scrolling feels crisp with zero rubber-band stalls or sticky scroll locks.
-- [ ] Verify section headers and cards reveal smoothly as they enter viewport (`animation-timeline: view()`) and never stay stuck invisible (`opacity: 0`).
-- [ ] Confirm in DevTools console (optional USB remote inspect): `window.__smoothScroll.getDebugInfo()` reports `{ tier: "lite", hasLenis: false, scrollTriggers: 0, scrollLockCount: 0 }`.
+## 1. A/B Comparison (`?perf=rich` vs `?perf=lite` vs `?perf=full`)
+- [ ] **Default `/` (`auto` -> `rich` on capable Android phone):** Confirm smooth scroll-linked Hero exit (`24px..680px`), staggered `560 ms` card/heading reveals (compact heading blur-to-sharp), Experience vertical timeline draw across scrolling, Flagship YOLO image parallax, and translucent gradient glass cards without stutter or rubber-band stalls.
+- [ ] **Compare `/?perf=lite`:** Confirm ultra-minimal `animation-timeline: view()` fades (`0` blur, `0` Hero/Flagship parallax, solid bar colors). Verify URL override does NOT overwrite `localStorage.perf`.
+- [ ] **Compare `/?perf=full`:** Verify desktop-style Lenis smooth glide & GSAP ScrollTrigger behavior temporarily without breaking Android address-bar collapse or touch taps. Wait and test returning cleanly to `/` -> returns to `rich`.
+- [ ] **DevTools console (optional USB remote inspect):**
+  - Default `/` reports `{ tier: "rich", hasLenis: false, scrollTriggers: 0, scrollLockCount: 0, governorLevel: 0 }`.
 
 ## 2. DPR-3 Sharpness & Layout
-- [ ] Drag the `YoloDemo` comparison slider horizontally via touch swipe and keyboard arrows: smooth `clipPath` scrub with sharp crop details and no broken fallback `/project-ai.jpg` load.
-- [ ] Check hero portrait, bento cards, monospace timeline line, and bottom sticky nav (`BottomNav`) fit cleanly without horizontal overflow.
+- [ ] Drag the `YoloDemo` comparison slider horizontally via touch swipe and keyboard arrows: smooth `clipPath` scrub with sharp crop details and zero `/project-ai.jpg` load.
+- [ ] Check Hero portrait, bento cards, monospace timeline line, and bottom sticky nav (`BottomNav`) fit cleanly without horizontal overflow.
 
 ## 3. Interactions & Scroll-Lock Safety
-- [ ] Tap theme toggle button 3x rapidly: dark/light switch applies cleanly without visual flash or lingering lock.
-- [ ] Tap search icon (`CommandPalette`) -> filter `"yolo"` -> press Escape -> reopen -> choose `Motion: Lite` / `Auto`: focus returns to trigger, page scrolls normally after close, zero stuck `overflow: hidden`.
-- [ ] Tap two different project cards (`ProjectModal`) -> switch `Overview / Architecture / Stack` tabs -> close -> immediately tap the same project card again within < 300 ms: modal opens reliably on the first tap and unlocks scroll on close.
-- [ ] Open and close the mobile hamburger drawer (`MobileDrawer`) twice, plus tap an anchor link inside it: drawer closes, page scrolls cleanly to section, `scrollLockCount` returns to `0`.
+- [ ] Tap theme toggle button 3x rapidly: instant crisp dark/light switch in `rich` (`lite` speed parity) with zero lingering lock.
+- [ ] Tap search icon (`CommandPalette`) -> check all 4 Motion entries (`Motion: Auto / Rich / Full / Lite`), filter `"yolo"`, press Escape, and verify focus returns cleanly without stuck `overflow: hidden`.
+- [ ] Tap two different project cards (`ProjectModal`) -> switch `Overview / Architecture / Stack` tabs -> close -> immediately tap the same project card again within < 300 ms: modal reopens reliably on first tap (`scrollLockCount` returns to `0`).
+- [ ] Open and close the mobile hamburger drawer (`MobileDrawer`) twice, plus tap an anchor link inside it: drawer closes, page scrolls cleanly, `scrollLockCount` returns to `0`.
 
-## 4. QA Overrides, OS Reduced Motion & Edge Cases
-- [ ] Visit `/?perf=full`: desktop-style Lenis + GSAP choreography boots temporarily without saving `"full"` into `localStorage.perf`; reload `/` without query param and confirm tier returns to `"lite"`.
-- [ ] Enable Android **Remove animations** (`prefers-reduced-motion: reduce`) under default `auto` mode: infinite status-dot pulse and hero scroll-cue bounce stay paused; no entrance slide animations play.
-- [ ] Switch Command Palette -> **`Motion: Full`**: reload keeps full motion even with OS Remove animations still enabled; reset cleanly via **`Motion: Auto`**.
-- [ ] Navigate to `/en`, tap Android **Back** button (`bfcache` restore): previous `/` page restores visible with working taps/scroll and unlocked body.
-- [ ] Check on foldable / tablet crossing 1024 px width or external pointer attach: rotating or resizing between narrow touch and wide desktop viewports cleanly destroys Lenis on downgrade without hidden sections.
-- [ ] Toggle Chrome **Lite mode / Data Saver** (`Save-Data: on`) on a wide viewport: stays on `lite` tier without loading GSAP/Lenis chunks.
+## 4. OS Reduced Motion, Save-Data, Governor & Bfcache
+- [ ] Enable Android **Remove animations** (`prefers-reduced-motion: reduce`) under default `auto` mode: infinite status-dot pulse and hero scroll-cue bounce stay paused and tier switches to `lite`.
+- [ ] Switch Command Palette -> **`Motion: Rich`** or **`Motion: Full`**: reload honors explicit selection even with OS Remove animations enabled; reset via **`Motion: Auto`**.
+- [ ] Navigate to `/en`, tap Android **Back** button (`bfcache` restore): `/` restores cleanly visible with zero stuck opacity/scroll lock.
+- [ ] Check on foldable / tablet crossing 1024 px width or attaching pointer: resizing `>= 1024px` fine pointer -> `< 1024px` touch tears down Lenis/ScrollTriggers and transitions safely to `rich`.
+- [ ] Toggle Chrome **Lite mode / Data Saver** (`Save-Data: on`): stays on `lite` tier without loading heavy scroll runtimes.
+- [ ] Stress-scroll fast up & down under artificial thermal throttling / battery saver: if frames exceed 24 ms persistently while scrolling, Quality Governor downgrades stepwise (`1` -> `2` -> `3` `lite`) and persists `perf_gov_level` in `sessionStorage` without flapping.

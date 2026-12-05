@@ -4,13 +4,13 @@
 Static bilingual (`id`/`en`) engineering portfolio for Robertus William Susanto (Computer Engineering, Universitas Diponegoro) deployed on Vercel. Astro 7 SSG renders all sections at build time and hydrates selective Preact 11 islands alongside a Lenis+GSAP scroll runtime.
 
 - **Production URL:** https://myportfolio-zeta-peach-42.vercel.app (`/` = ID, `/en` = EN)
-- **Active Branch:** `perf/followup-polish` branched from `main` (`cc8a6c4`), which already includes `feat/editorial-polish-v3` (PR #17) and `perf/smooth-mobile` (PR #18).
+- **Active Branch:** `feat/rich-mobile-motion` (built on `perf/followup-polish` / `main` `cc8a6c4`).
 
 ## 2. Verified Tech Stack (`package.json`)
 - **Framework & Output:** `astro ^7.4.1` (`output: 'static'`, `build.inlineStylesheets: 'always'`, `i18n.prefixDefaultLocale: false`)
 - **UI Islands:** `preact ^11.0.1`, `@astrojs/preact ^6.1.0`
 - **Styling:** `tailwindcss ^4`, `@tailwindcss/vite ^4.3.3` (design tokens in `src/styles/global.css`)
-- **Motion & Scroll:** `gsap ^3.15.1` (ScrollTrigger) + `lenis ^1.3.30` (gated to `data-perf="full"`), CSS `animation-timeline: view()` / `scroll()` (`lite`), and native WAAPI (`src/lib/lazyMotion.ts`). Unused `motion` package uninstalled.
+- **Motion & Scroll:** `gsap ^3.15.1` (ScrollTrigger) + `lenis ^1.3.30` (gated to `data-perf="full"`), CSS `animation-timeline: view()` / `scroll()` + IO choreography (`rich` & `lite`), and native WAAPI (`src/lib/lazyMotion.ts`). Unused `motion` package uninstalled.
 - **Validation & Types:** `zod ^4.6.7`, `typescript ^5` (`astro/tsconfigs/strict`, `@/*` -> `src/*`)
 - **Verification Tooling:** `puppeteer-core ^25.14.0`, `lighthouse ^13.5.0`, `@types/node ^20`
 
@@ -31,7 +31,7 @@ Static bilingual (`id`/`en`) engineering portfolio for Robertus William Susanto 
 ## 4. Architecture Contracts & Invariants
 - **i18n Routing:** Default locale `id` serves at `/`; English serves at `/en`. `vercel.json` enforces `cleanUrls: true` and `trailingSlash: false`. Canonical URLs, `hreflang`, and `public/sitemap.xml` must align to `/en` without trailing slash.
 - **Data Flow:** `profile.json` validates through `ProfileSchema` (`schema.ts`) at build time. Public project catalog merges `profile.ts` with `SPECS_MAP`/`DOMAIN_MAP` in `projectCatalog.ts`. `MainPage.astro` emits `<script id="project-catalog-data" type="application/json">` once; `ProjectModal` reads it lazily instead of duplicating catalog JSON in island props.
-- **Tiered Motion & Scroll Ownership:** Anti-FOUC script sets `data-perf="full"|"lite"`, `data-perf-pref` (`localStorage.perf` `"auto"|"full"|"lite"` + non-persisted `?perf=full|lite`), and `data-reduce-auto`. `smoothMotion.ts` owns `window.__smoothScroll` (`stop`/`start`/`scrollTo`/`refresh`/`setReduced`/`getDebugInfo`), reference-counts `scrollLockCount`, dynamically reconciles tier changes via `matchMedia`/`orientationchange`/`pageshow`, and loads Lenis+GSAP strictly in `full` non-reduced mode.
+- **Tiered Motion & Scroll Ownership:** Anti-FOUC script sets `data-perf="full"|"rich"|"lite"`, `data-perf-pref` (`localStorage.perf` `"auto"|"full"|"rich"|"lite"` + non-persisted `?perf=full|rich|lite`), `data-reduce-auto`, and `sessionStorage.perf_gov_level` restore. `smoothMotion.ts` owns `window.__smoothScroll` (`stop`/`start`/`scrollTo`/`refresh`/`setReduced`/`getDebugInfo`/`applyGovernorLevel`), reference-counts `scrollLockCount`, dynamically reconciles tier transitions across `full <-> rich <-> lite`, runs the `rich` scroll-active Quality Governor (`0 idle rAF/s`), and loads Lenis+GSAP strictly in `full` non-reduced mode.
 - **Technical Prohibitions:**
   - Do not add `transition: all` or animate layout properties (`width`, `height`, `top`, `left`, `margin`, `padding`, `box-shadow`) in `src/styles/`.
   - Do not assign `Cache-Control: immutable` to unhashed files under `public/`.
