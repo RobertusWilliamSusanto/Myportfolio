@@ -114,6 +114,7 @@ async function setupMobilePage(browser, cpuRate, url) {
     isMobile: true,
     hasTouch: true
   });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
 
   const jsResponses = [];
   const fontResponses = [];

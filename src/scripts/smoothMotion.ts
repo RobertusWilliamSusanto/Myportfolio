@@ -2,13 +2,23 @@ type LenisInstance = import('lenis').default;
 type GsapCore = (typeof import('gsap'))['default'];
 type ScrollTriggerClass = (typeof import('gsap/ScrollTrigger'))['ScrollTrigger'];
 
+export type PerfTier = 'full' | 'rich' | 'lite';
+export type PerfPref = 'auto' | PerfTier;
+
 export interface SmoothScrollApi {
   stop: () => void;
   start: () => void;
   scrollTo: (target: string | HTMLElement | number) => void;
   refresh: () => void;
   setReduced: (reduced: boolean) => void;
-  getDebugInfo?: () => { tier: string; hasLenis: boolean; scrollTriggers: number; scrollLockCount: number };
+  getDebugInfo?: () => {
+    tier: string;
+    hasLenis: boolean;
+    scrollTriggers: number;
+    scrollLockCount: number;
+    governorLevel: number;
+  };
+  applyGovernorLevel?: (level: 0 | 1 | 2 | 3) => void;
 }
 
 declare global {
@@ -31,6 +41,7 @@ let activeScrollTrigger: ScrollTriggerClass | null = null;
 let activeTickerFn: ((time: number) => void) | null = null;
 let filterObserver: MutationObserver | null = null;
 let liteRevealObserver: IntersectionObserver | null = null;
+let richRevealObserver: IntersectionObserver | null = null;
 let docResizeObserver: ResizeObserver | null = null;
 let nativeScrollHandler: (() => void) | null = null;
 let nativeScrollRaf = 0;
@@ -38,6 +49,15 @@ let anchorHandlerAttached = false;
 let loadRefreshAttached = false;
 let tierListenersAttached = false;
 let liteBooted = false;
+let richBooted = false;
+let activeBlurCount = 0;
+let governorLevel = 0;
+let govScrollHandler: (() => void) | null = null;
+let govIdleTimer = 0;
+let govRafId = 0;
+let govLoafObserver: PerformanceObserver | null = null;
+let govActive = false;
+let richGsapScrollPromise: Promise<void> | null = null;
 let scrollLockCount = 0;
 let cachedMaxScroll = 0;
 let lastScrolled: boolean | null = null;
@@ -48,29 +68,48 @@ interface NetworkInfoLike {
   saveData?: boolean;
 }
 
-function computeEffectiveTier(): { tier: 'full' | 'lite'; pref: 'auto' | 'full' | 'lite'; reduceAuto: boolean } {
-  let urlPerf: string | null = null;
+function getEffectiveGovLevelFromSession(): number {
   try {
-    urlPerf = new URLSearchParams(window.location.search).get('perf');
+    const raw = Number.parseInt(sessionStorage.getItem('perf_gov_level') || '0', 10);
+    if (raw >= 1 && raw <= 3) return raw;
   } catch {}
-  if (urlPerf === 'full' || urlPerf === 'lite') {
-    return { tier: urlPerf, pref: 'auto', reduceAuto: false };
+  return 0;
+}
+
+function isUrlPerfOverride(): PerfTier | null {
+  try {
+    const urlPerf = new URLSearchParams(window.location.search).get('perf');
+    if (urlPerf === 'full' || urlPerf === 'rich' || urlPerf === 'lite') return urlPerf;
+  } catch {}
+  return null;
+}
+
+function computeEffectiveTier(): {
+  tier: PerfTier;
+  pref: PerfPref;
+  reduceAuto: boolean;
+  govLevel: number;
+} {
+  const urlPerf = isUrlPerfOverride();
+  if (urlPerf) {
+    return { tier: urlPerf, pref: 'auto', reduceAuto: false, govLevel: 0 };
   }
 
-  let pref: 'auto' | 'full' | 'lite' = 'auto';
+  let pref: PerfPref = 'auto';
   try {
     const stored = localStorage.getItem('perf');
-    if (stored === 'full' || stored === 'lite' || stored === 'auto') {
+    if (stored === 'full' || stored === 'rich' || stored === 'lite' || stored === 'auto') {
       pref = stored;
     }
   } catch {}
 
-  if (pref === 'full') return { tier: 'full', pref, reduceAuto: false };
-  if (pref === 'lite') return { tier: 'lite', pref, reduceAuto: false };
+  if (pref === 'full' || pref === 'rich' || pref === 'lite') {
+    return { tier: pref, pref, reduceAuto: false, govLevel: 0 };
+  }
 
   const osReduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (osReduce) {
-    return { tier: 'lite', pref: 'auto', reduceAuto: true };
+    return { tier: 'lite', pref: 'auto', reduceAuto: true, govLevel: 0 };
   }
 
   const pointerFine = Boolean(
@@ -79,11 +118,27 @@ function computeEffectiveTier(): { tier: 'full' | 'lite'; pref: 'auto' | 'full' 
   const wideViewport = window.innerWidth >= 1024;
   const conn = (navigator as Navigator & { connection?: NetworkInfoLike }).connection;
   const saveData = Boolean(conn && conn.saveData);
-  return { tier: pointerFine && wideViewport && !saveData ? 'full' : 'lite', pref: 'auto', reduceAuto: false };
+  const devMem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  const lowMem = typeof devMem === 'number' && devMem <= 2;
+
+  if (pointerFine && wideViewport && !saveData) {
+    return { tier: 'full', pref: 'auto', reduceAuto: false, govLevel: 0 };
+  }
+  if (saveData || lowMem) {
+    return { tier: 'lite', pref: 'auto', reduceAuto: false, govLevel: 0 };
+  }
+
+  const storedGov = getEffectiveGovLevelFromSession();
+  if (storedGov >= 3) {
+    return { tier: 'lite', pref: 'auto', reduceAuto: false, govLevel: 3 };
+  }
+  return { tier: 'rich', pref: 'auto', reduceAuto: false, govLevel: storedGov };
 }
 
-function getPerfTier(): 'full' | 'lite' {
-  return document.documentElement.getAttribute('data-perf') === 'full' ? 'full' : 'lite';
+function getPerfTier(): PerfTier {
+  const attr = document.documentElement.getAttribute('data-perf');
+  if (attr === 'full' || attr === 'rich') return attr;
+  return 'lite';
 }
 
 function isMotionReduced(): boolean {
@@ -296,9 +351,329 @@ function setupLiteChoreography(): void {
   }
 }
 
+function teardownRichObserver(): void {
+  richBooted = false;
+  activeBlurCount = 0;
+  if (richRevealObserver) {
+    richRevealObserver.disconnect();
+    richRevealObserver = null;
+  }
+  document.querySelectorAll<HTMLElement>('.scroll-reveal').forEach((el) => {
+    el.classList.remove('rich-pending', 'rich-pending-blur', 'rich-anim-blur', 'rich-anim-clean');
+    el.classList.add('revealed');
+    el.style.removeProperty('will-change');
+    el.style.removeProperty('--rich-delay');
+  });
+  const timelineFill = document.querySelector<HTMLElement>('.timeline-progress-fill');
+  if (timelineFill) {
+    timelineFill.classList.add('revealed');
+  }
+}
+
+function isBlurEligible(el: HTMLElement): boolean {
+  return (
+    el.tagName !== 'SECTION' &&
+    el.tagName !== 'ARTICLE' &&
+    !el.classList.contains('card-interactive') &&
+    !el.classList.contains('group') &&
+    !el.querySelector('picture')
+  );
+}
+
+function setupRichFallbackScrollTriggers(): void {
+  if (supportsCssViewTimeline || richGsapScrollPromise || isMotionReduced() || governorLevel >= 2) return;
+  richGsapScrollPromise = (async () => {
+    const gsapMod = await import('gsap');
+    await nextFrame();
+    const stMod = await import('gsap/ScrollTrigger');
+    if (isMotionReduced() || isTornDown || getPerfTier() !== 'rich' || governorLevel >= 2) return;
+    const gsap = gsapMod.default;
+    const ScrollTrigger = stMod.ScrollTrigger;
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    activeGsap = gsap;
+    activeScrollTrigger = ScrollTrigger;
+
+    const heroEl = document.getElementById('hero');
+    const heroText = heroEl?.querySelector<HTMLElement>('[data-hero-text]');
+    const heroPortrait = heroEl?.querySelector<HTMLElement>('[data-hero-portrait]');
+    if (heroEl && (heroText || heroPortrait)) {
+      const heroTl = gsap.timeline({
+        scrollTrigger: { trigger: heroEl, start: 'top top', end: 'bottom top', scrub: 0.35 }
+      });
+      if (heroText) heroTl.to(heroText, { y: -34, scale: 0.965, opacity: 0.28, ease: 'none' }, 0);
+      if (heroPortrait) heroTl.to(heroPortrait, { y: -60, scale: 0.96, opacity: 0.25, ease: 'none' }, 0);
+    }
+
+    const timelineFill = document.querySelector<HTMLElement>('.timeline-progress-fill');
+    const timelineTrack = document.querySelector<HTMLElement>('#experience .stagger-group');
+    if (timelineFill && timelineTrack) {
+      gsap.fromTo(
+        timelineFill,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: timelineTrack, start: 'top 76%', end: 'bottom 68%', scrub: 0.35 }
+        }
+      );
+    }
+
+    document.querySelectorAll<HTMLElement>('#projects [data-parallax-media]').forEach((media) => {
+      gsap.fromTo(
+        media,
+        { y: -14 },
+        { y: 14, ease: 'none', scrollTrigger: { trigger: media, start: 'top bottom', end: 'bottom top', scrub: 0.35 } }
+      );
+    });
+    ScrollTrigger.refresh();
+  })().catch(() => {
+    richGsapScrollPromise = null;
+  });
+}
+
+function setupRichChoreography(): void {
+  if (isMotionReduced()) {
+    teardownRichObserver();
+    return;
+  }
+
+  const revealEls = Array.from(document.querySelectorAll<HTMLElement>('.scroll-reveal'));
+  if (typeof IntersectionObserver !== 'function') {
+    teardownRichObserver();
+    return;
+  }
+
+  const initializedEls = new WeakSet<HTMLElement>();
+
+  const playRichReveal = (el: HTMLElement) => {
+    if (el.classList.contains('revealed')) return;
+    const useBlur =
+      el.classList.contains('rich-pending-blur') &&
+      governorLevel < 1 &&
+      activeBlurCount < 2;
+    if (useBlur) activeBlurCount += 1;
+    let finished = false;
+    let safetyTimer = 0;
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (safetyTimer) globalThis.clearTimeout(safetyTimer);
+      el.removeEventListener('animationend', onAnimEnd);
+      if (useBlur) activeBlurCount = Math.max(0, activeBlurCount - 1);
+      el.classList.remove('rich-pending', 'rich-pending-blur', 'rich-anim-blur', 'rich-anim-clean');
+      el.classList.add('revealed');
+      el.style.removeProperty('--rich-delay');
+      el.style.removeProperty('will-change');
+    };
+
+    const onAnimEnd = (evt: AnimationEvent) => {
+      if (evt.target === el) finish();
+    };
+
+    el.addEventListener('animationend', onAnimEnd);
+    el.classList.add(useBlur ? 'rich-anim-blur' : 'rich-anim-clean');
+    safetyTimer = window.setTimeout(finish, 900);
+  };
+
+  try {
+    richRevealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        const viewportCutoff = window.innerHeight * 0.92;
+        for (const entry of entries) {
+          const target = entry.target as HTMLElement;
+          if (!initializedEls.has(target)) {
+            initializedEls.add(target);
+            if (entry.isIntersecting || entry.boundingClientRect.top < viewportCutoff) {
+              observer.unobserve(target);
+              target.classList.add('revealed');
+            } else {
+              const group = target.closest('.stagger-group');
+              if (group && target.tagName !== 'SECTION') {
+                const groupItems = Array.from(group.querySelectorAll<HTMLElement>('.scroll-reveal'));
+                const idx = groupItems.indexOf(target);
+                if (idx > 0) {
+                  target.style.setProperty('--rich-delay', `${Math.min(idx, 4) * 55}ms`);
+                }
+              }
+              target.classList.add('rich-pending');
+              if (governorLevel < 1 && isBlurEligible(target)) {
+                target.classList.add('rich-pending-blur');
+              }
+            }
+            continue;
+          }
+
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(target);
+          playRichReveal(target);
+        }
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -5% 0px' }
+    );
+
+    revealEls.forEach((el) => richRevealObserver?.observe(el));
+    if (!supportsCssViewTimeline) {
+      setupRichFallbackScrollTriggers();
+    }
+  } catch {
+    teardownRichObserver();
+  }
+}
+
+function detachQualityGovernor(): void {
+  govActive = false;
+  if (govScrollHandler) {
+    window.removeEventListener('scroll', govScrollHandler);
+    govScrollHandler = null;
+  }
+  if (govIdleTimer) {
+    globalThis.clearTimeout(govIdleTimer);
+    govIdleTimer = 0;
+  }
+  if (govRafId) {
+    cancelAnimationFrame(govRafId);
+    govRafId = 0;
+  }
+  if (govLoafObserver) {
+    govLoafObserver.disconnect();
+    govLoafObserver = null;
+  }
+}
+
+function applyGovernorLevel(level: 0 | 1 | 2 | 3, persist = true): void {
+  governorLevel = level;
+  if (persist) {
+    try {
+      if (level === 0) sessionStorage.removeItem('perf_gov_level');
+      else sessionStorage.setItem('perf_gov_level', String(level));
+    } catch {}
+  }
+
+  if (level >= 1) {
+    document.documentElement.setAttribute('data-rich-noblur', '1');
+    document.querySelectorAll<HTMLElement>('.rich-pending-blur').forEach((el) => {
+      el.classList.remove('rich-pending-blur');
+    });
+  } else {
+    document.documentElement.removeAttribute('data-rich-noblur');
+  }
+
+  if (level >= 2) {
+    document.documentElement.setAttribute('data-rich-noparallax', '1');
+    if (activeScrollTrigger) {
+      activeScrollTrigger.getAll().forEach((t) => t.kill());
+    }
+  } else {
+    document.documentElement.removeAttribute('data-rich-noparallax');
+  }
+
+  if (level >= 3) {
+    document.documentElement.setAttribute('data-perf', 'lite');
+    detachQualityGovernor();
+    teardownRichObserver();
+    if (!supportsCssViewTimeline) {
+      setupLiteChoreography();
+    }
+  }
+}
+
+function attachQualityGovernor(): void {
+  if (govActive) return;
+  const state = computeEffectiveTier();
+  if (state.tier !== 'rich' || state.pref !== 'auto' || isUrlPerfOverride() || isMotionReduced()) return;
+
+  govActive = true;
+  let scrollingNow = false;
+  let lastTs = 0;
+  let scrollBurstStart = 0;
+  let activeScrollMs = 0;
+  let frameDeltas: number[] = [];
+  let scrollLoafCount = 0;
+
+  const evaluateWindow = () => {
+    if (!govActive || getPerfTier() !== 'rich') return;
+    if (frameDeltas.length < 20 && activeScrollMs < 2000) return;
+
+    const slowFrames = frameDeltas.filter((d) => d > 24).length;
+    const slowRatio = frameDeltas.length > 0 ? slowFrames / frameDeltas.length : 0;
+    const isJanky = (frameDeltas.length >= 20 && slowRatio > 0.2) || scrollLoafCount >= 3;
+
+    frameDeltas = [];
+    scrollLoafCount = 0;
+    activeScrollMs = 0;
+
+    if (isJanky && governorLevel < 3) {
+      applyGovernorLevel((governorLevel + 1) as 1 | 2 | 3, true);
+    }
+  };
+
+  if (typeof PerformanceObserver === 'function' && PerformanceObserver.supportedEntryTypes?.includes('long-animation-frame')) {
+    try {
+      govLoafObserver = new PerformanceObserver((list) => {
+        if (!scrollingNow) return;
+        for (const entry of list.getEntries()) {
+          if (entry.duration > 100) scrollLoafCount += 1;
+        }
+      });
+      govLoafObserver.observe({ type: 'long-animation-frame', buffered: false });
+    } catch {}
+  }
+
+  const sampleTick = (now: number) => {
+    if (!scrollingNow || !govActive) {
+      govRafId = 0;
+      return;
+    }
+    if (lastTs > 0) {
+      const dt = now - lastTs;
+      if (dt > 0 && dt < 200) {
+        frameDeltas.push(dt);
+        activeScrollMs += dt;
+      }
+    }
+    lastTs = now;
+    if (frameDeltas.length >= 45 || activeScrollMs >= 2000) {
+      evaluateWindow();
+    }
+    if (scrollingNow && govActive) {
+      govRafId = requestAnimationFrame(sampleTick);
+    } else {
+      govRafId = 0;
+    }
+  };
+
+  govScrollHandler = () => {
+    if (!govActive) return;
+    if (!scrollingNow) {
+      scrollingNow = true;
+      lastTs = 0;
+      scrollBurstStart = performance.now();
+      if (!govRafId) govRafId = requestAnimationFrame(sampleTick);
+    }
+    if (govIdleTimer) globalThis.clearTimeout(govIdleTimer);
+    govIdleTimer = window.setTimeout(() => {
+      scrollingNow = false;
+      lastTs = 0;
+      if (scrollBurstStart > 0 && performance.now() - scrollBurstStart > 0) {
+        evaluateWindow();
+      }
+      if (govRafId) {
+        cancelAnimationFrame(govRafId);
+        govRafId = 0;
+      }
+    }, 150);
+  };
+
+  window.addEventListener('scroll', govScrollHandler, { passive: true });
+}
+
 function teardownMotion(): void {
   isTornDown = true;
   liteBooted = false;
+  richBooted = false;
+  detachQualityGovernor();
   if (activeTickerFn && activeGsap) {
     activeGsap.ticker.remove(activeTickerFn);
     activeTickerFn = null;
@@ -326,6 +701,7 @@ function teardownMotion(): void {
   }
 
   teardownLiteObserver();
+  teardownRichObserver();
   document.documentElement.classList.remove('gsap-ready', 'lenis', 'lenis-smooth', 'lenis-stopped');
   delete document.documentElement.dataset.gsapReady;
 }
@@ -526,11 +902,26 @@ async function bootMotion(): Promise<void> {
     return;
   }
 
-  if (getPerfTier() !== 'full') {
+  const tier = getPerfTier();
+  if (tier === 'lite') {
     if (!liteBooted) {
       liteBooted = true;
       if (!supportsCssViewTimeline) {
         setupLiteChoreography();
+      }
+      attachNativeScrollSync();
+    }
+    return;
+  }
+
+  if (tier === 'rich') {
+    if (!richBooted) {
+      richBooted = true;
+      governorLevel = computeEffectiveTier().govLevel;
+      applyGovernorLevel(governorLevel as 0 | 1 | 2 | 3, false);
+      if (getPerfTier() === 'rich') {
+        setupRichChoreography();
+        attachQualityGovernor();
       }
       attachNativeScrollSync();
     }
@@ -607,7 +998,8 @@ async function bootMotion(): Promise<void> {
         ScrollTrigger.refresh();
       },
       setReduced,
-      getDebugInfo
+      getDebugInfo,
+      applyGovernorLevel: (lvl: 0 | 1 | 2 | 3) => applyGovernorLevel(lvl, true)
     };
 
     // Yield one frame so Lenis mount and ScrollTrigger setup never form a single blocking task
@@ -632,7 +1024,8 @@ function getDebugInfo() {
     tier: getPerfTier(),
     hasLenis: Boolean(activeLenis),
     scrollTriggers: activeScrollTrigger ? activeScrollTrigger.getAll().length : 0,
-    scrollLockCount
+    scrollLockCount,
+    governorLevel
   };
 }
 
@@ -669,13 +1062,15 @@ function buildNativeSmoothScrollApi(): SmoothScrollApi {
       activeScrollTrigger?.refresh();
     },
     setReduced,
-    getDebugInfo
+    getDebugInfo,
+    applyGovernorLevel: (lvl: 0 | 1 | 2 | 3) => applyGovernorLevel(lvl, true)
   };
 }
 
 function reconcileTierAndMotion(): void {
   const prevTier = getPerfTier();
-  const { tier, pref, reduceAuto } = computeEffectiveTier();
+  const { tier, pref, reduceAuto, govLevel } = computeEffectiveTier();
+  governorLevel = govLevel;
   document.documentElement.setAttribute('data-perf', tier);
   document.documentElement.setAttribute('data-perf-pref', pref);
   if (reduceAuto) {
@@ -693,7 +1088,7 @@ function reconcileTierAndMotion(): void {
   });
 
   if (tier === 'lite') {
-    if (prevTier === 'full' || activeLenis || (activeScrollTrigger && activeScrollTrigger.getAll().length > 0)) {
+    if (prevTier !== 'lite' || activeLenis || (activeScrollTrigger && activeScrollTrigger.getAll().length > 0)) {
       bootPromise = null;
       teardownMotion();
       attachNativeScrollSync();
@@ -705,11 +1100,31 @@ function reconcileTierAndMotion(): void {
     return;
   }
 
+  if (tier === 'rich') {
+    if (prevTier === 'full' || activeLenis || (activeScrollTrigger && activeScrollTrigger.getAll().length > 0)) {
+      bootPromise = null;
+      teardownMotion();
+      attachNativeScrollSync();
+      window.__smoothScroll = buildNativeSmoothScrollApi();
+      if (scrollLockCount > 0) {
+        document.documentElement.classList.add('modal-scroll-locked');
+      }
+    }
+    if (!isMotionReduced() && !richBooted) {
+      isTornDown = false;
+      void bootMotion();
+    }
+    return;
+  }
+
   if (tier === 'full' && !isMotionReduced() && !activeLenis) {
     bootPromise = null;
     liteBooted = false;
+    richBooted = false;
     isTornDown = false;
+    detachQualityGovernor();
     teardownLiteObserver();
+    teardownRichObserver();
     void bootMotion();
   }
 }
@@ -748,8 +1163,11 @@ function attachTierAndLifecycleListeners(): void {
       document.documentElement.classList.remove('modal-scroll-locked');
     }
     reconcileTierAndMotion();
-    if (getPerfTier() === 'lite' && !supportsCssViewTimeline) {
+    const activeTier = getPerfTier();
+    if (activeTier === 'lite' && !supportsCssViewTimeline) {
       teardownLiteObserver();
+    } else if (activeTier === 'rich') {
+      teardownRichObserver();
     } else if (activeScrollTrigger) {
       activeScrollTrigger.refresh();
     }
@@ -768,7 +1186,8 @@ function setReduced(reduced: boolean): void {
       scrollTo: (target) => scrollTarget(target, false),
       refresh: updateCachedMaxScroll,
       setReduced,
-      getDebugInfo
+      getDebugInfo,
+      applyGovernorLevel: (lvl: 0 | 1 | 2 | 3) => applyGovernorLevel(lvl, true)
     };
   } else {
     document.documentElement.removeAttribute('data-motion');
@@ -828,12 +1247,12 @@ function initEntry(): void {
 
   // Trigger immediately on first user scroll/pointer/key interaction
   const onFirstInteraction = () => {
-    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+    ['wheel', 'touchstart', 'pointerdown', 'keydown', 'scroll'].forEach((evt) => {
       window.removeEventListener(evt, onFirstInteraction);
     });
     void bootMotion();
   };
-  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+  ['wheel', 'touchstart', 'pointerdown', 'keydown', 'scroll'].forEach((evt) => {
     window.addEventListener(evt, onFirstInteraction, { passive: true, once: true });
   });
 

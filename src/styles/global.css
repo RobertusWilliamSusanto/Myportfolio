@@ -361,19 +361,20 @@ html[data-perf="rich"].light #mobile-drawer {
   background: linear-gradient(180deg, rgba(244, 250, 247, 0.95) 0%, rgba(232, 243, 238, 0.97) 100%);
 }
 
-html[data-perf="rich"] [class*="backdrop-blur"]:not(#site-header) {
+html[data-perf="rich"] [class*="backdrop-blur"] {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
 html[data-perf="rich"] #site-header.is-scrolled {
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  background-color: rgba(5, 19, 14, 0.80);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(5, 19, 14, 0.92) 0%, rgba(8, 30, 22, 0.86) 100%);
+  box-shadow: inset 0 1px 0 var(--specular-top), var(--elevation-nav);
 }
 
 html[data-perf="rich"].light #site-header.is-scrolled {
-  background-color: rgba(244, 250, 247, 0.84);
+  background: linear-gradient(180deg, rgba(244, 250, 247, 0.94) 0%, rgba(232, 243, 238, 0.88) 100%);
 }
 
 /* Studio Framing for Hero Portrait */
