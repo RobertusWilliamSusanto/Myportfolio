@@ -107,3 +107,53 @@ Currently, `BaseLayout.astro`, `smoothMotion.ts`, `motion.ts`, and `motion.css` 
 2. **Untyped/Duplicated Content Sources:** `About`, `Projects`, `Experience`, `Skills`, and `Education` Astro components still inline copy or positional indices rather than rendering purely from `profile.json`, and `projectCatalog.ts` splits metadata across 3 files.
 3. **Inline `onclick` Handlers & Strict CSP:** `Hero`, `Contact`, `Navbar`, and `MobileDrawer` still contain inline `onclick` attributes (`copyEmailAddress`, `openDirectEmail`, hash preservation), blocking a strict `script-src` CSP without `'unsafe-inline'`.
 4. **DPR 3 `YoloDemo` Image Sizing:** At `390px` DPR 3, `sizes="(max-width: 1024px) 100vw, 800px"` selects `project-ai-1200.avif` (86 KB, decoded to 1200x675), which accounts for the remaining `~562 ms` image decode / paint LoAF in step 4 (`1698..2264 px`). Tuning `sizes` on mobile could cut that decode cost further if desired.
+
+---
+
+## Follow-up (`perf/followup-polish`)
+
+Branched from `main` (`cc8a6c4`). Executes D1, D2, and workstreams W1–W6 on top of the merged `perf/smooth-mobile` baseline (`perf/after.json`).
+
+### Before vs After Summary (`perf/after.json` -> `perf/after-followup.json`)
+
+| Metric | `perf/after.json` (`cc8a6c4`) | Final (`perf/after-followup.json` / `987661d`) | Budget / Target |
+| --- | --- | --- | --- |
+| **Mobile Lighthouse Perf (5-run median)** | `92` | **`95`** (`[95,95,95,95,95]`; `96` post-W1) | `>= 95` |
+| **Lighthouse Mobile TBT** | `217 ms` | **`9 ms`** (`5 ms` post-W1) | `<= 100 ms` |
+| **Lighthouse A11y / BP / SEO** | `100 / 100 / 100` | **`100 / 100 / 100`** | `100 / 100 / 100` |
+| **Lighthouse CLS / LCP** | `0.0002` / `~2.4s` | **`0.0002`** / `2504 ms` | `< 0.05` |
+| **4x CPU Scroll p50 / p95 / Max** | `6.1 / 12.2 / 558.1 ms` | **`6.1 / 6.2 / 327.9 ms`** | `p95 <= 20 ms` |
+| **4x CPU Scroll LoAF / TBT** | `2` / `248 ms` | **`2` / `63 ms`** | `<= 5` / `< 300 ms` |
+| **6x CPU Scroll p50 / p95 / Max / LoAF** | `6.1 / 10.2 / 48.6 ms` / `0` | **`6.1 / 6.2 / 42.6 ms` / `0`** (`TBT 116 ms`) | Pass |
+| **Mobile Loaded JS (gz)** | `26,467 B` | **`27,728 B`** | `<= 28,500 B` |
+| **ScrollTriggers / Idle rAF (Mobile)** | `0 / 0` | **`0 / 0`** | `0 / 0` |
+| **`project-ai.jpg` Loaded** | `false` | **`false`** | `false` |
+| **Desktop Parity (`1280` & `1440`)** | `0.000%–0.003%` | **`0.0024%–0.0034%`** | `<= 0.01%` |
+
+### Workstream Breakdown (Evidence & Decisions)
+
+- **D1 (`b1ce24a`) — Hybrid Reduced Motion + Manual Control:**
+  - `BaseLayout.astro` evaluates non-persisted `?perf=full|lite` URL overrides -> `localStorage.perf` (`"auto"` default | `"full"` | `"lite"`). Under `"auto"`, OS `prefers-reduced-motion: reduce` switches `data-perf="lite"` + `data-reduce-auto="true"`, pausing `.status-dot-pulse::after` and `#hero-scroll-cue svg` infinite animations and skipping `document.startViewTransition`. Explicit `"full"` persists over OS reduce. Command Palette adds `Motion: Auto`, `Motion: Full`, and `Motion: Lite`.
+- **W1 (`fe673ff`) — Lighthouse Recovery (Perf `92 -> 96` / TBT `217 -> 5 ms` post-W1):**
+  - *Root cause from Lighthouse trace:* Eager `syncScrollIndicators(window.scrollY || 0)` in `attachNativeScrollSync()` (`339 ms` task / `687.9 ms` Style & Layout flush) + eager `load -> scheduleMeasure()` in `main.ts` (`61 ms`) + JS `IntersectionObserver` `.lite-pending` setup on initial mobile render.
+  - *Kept (W1-a + W1-c):* CSS `@supports (animation-timeline: view())` one-shot reveals (`@keyframes lite-view-reveal` & `lite-timeline-fill`) in `src/styles/motion.css` gating JS `IntersectionObserver` to unsupported browsers; deferred boot nav/scroll layout reads (`attachNativeScrollSync` skips `0`-offset initial flush unless URL hash is set; removed eager `load -> scheduleMeasure()`).
+  - *Reverted (W1-b):* Moving `navObserver` to `requestIdleCallback` and shrinking lite boot delay to `150 ms` regressed Lighthouse to `Perf 92` (`TBT 180 ms`) and 4x CPU TBT to `919 ms`; timer stayed at `450 ms` and immediate `navObserver` with `setActive` memoization + desktop-only nav indicator measurement stayed.
+- **W2 (`5cf2764`) — Interaction Latency (4x CPU):**
+  - Skipped `document.startViewTransition` outside non-reduced `full` tier (`main.ts`), cached `<dialog>` and prebuilt `<button>` DOM in `src/lib/commandPalette.ts` (delegated clicks, `.hidden` filter toggles, differential active styling, single scroll-lock guard, `rAF` focus, skipped WAAPI entrance in `lite`), added `pointerdown`/`touchstart` prefetch (`commandPaletteLoader.ts`), and batched `setActiveTab('overview')` into `handleTrigger` (`ProjectModal.tsx`).
+  - *Honest measurement breakdown:* True browser INP (`maxEventObserverMs` via `PerformanceObserver('event')`) is **all `<= 300 ms`** at 4x CPU (`useProjectFilter: 80 ms`, `openProjectModal: 32 ms`, `openCommandPalette: 72 ms`, `toggleTheme: 272 ms`). `measure-scroll.mjs`'s `clickToPaintMs` (`filter 197.2 ms`, `modal 377.8 ms`, `cmd 454.8 ms`, `theme 590.6 ms`) remains unchanged to preserve baseline comparability and adds ~180–270 ms from Puppeteer CDP `page.click` + `waitForFunction` rAF polling + 2-rAF wait; `toggleTheme`'s ~150–200 ms presentation delay is full-DOM `:root` CSS custom-property `UpdateLayoutTree` recalculation across the 11,500 px page at 4x CPU.
+  - *Reverted (`speculationrules` A/B):* Adding conservative prefetch `<script type="speculationrules">` for the alternate locale slowed `switchLanguage` on 4x CPU (`1382 ms -> 1749 ms`) and raised LH TBT (`5 -> 20 ms`), so it was reverted.
+- **W3 (Measured & Reverted) — `YoloDemo` Decode Cost:**
+  - Inspected DPR-3 mobile crops (`screenshots/yolo-before.png` AVIF vs `screenshots/yolo-after.png` WebP).
+  - *Reverted experiments:* Changing `sizes` to `"(max-width: 639px) calc(100vw - 36px), ..."` still selected `project-ai-1200.avif` at DPR 3 (`349px * 3 = 1047px > 800w`) with 4x scroll `max = 400.8 ms`; switching `<source>` order to WebP-first loaded `project-ai-1200.webp` (`4x max = 340 ms`, step-4 LoAF `329 ms`), did not cut LoAF below AVIF (`w1c`: `327 ms`), and added a 6x scroll LoAF (`1` vs `0`). Reverted `src/islands/YoloDemo.tsx` to preserve AVIF-first loading.
+- **W4 (`78462d4`) — Tier Robustness & Failure Safety:**
+  - Added live `computeEffectiveTier()` reconciliation across `matchMedia` (`(min-width: 1024px)`, `(hover: hover) and (pointer: fine)`, `(prefers-reduced-motion: reduce)`), `orientationchange`, and `pageshow` (`persisted` bfcache restore); cleanly destroys Lenis and kills all ScrollTriggers on `full -> lite`; wrapped `IntersectionObserver` across `smoothMotion.ts`, `main.ts`, and `motion.ts` in `try/catch` fail-safes; fixed `ProjectModal` rapid re-open (`openSeq` + timer cancellation); guarded drawer lock state; exposed `scrollLockCount` in `getDebugInfo()`; verified via automated W4 tests in `tests/test-functional.mjs`.
+- **W5 (`5fcb8c6`) — Regression Guards:**
+  - Added `scripts/test-perf.mjs` (`npm run test:perf`) and `scripts/desktop-parity.mjs` (pure Node `zlib` PNG pixel diff `<= 0.01%`).
+- **W6 (`e644d9b`, `987661d`) — Cleanup & Doc Sync:**
+  - Confirmed zero remaining imports and ran `npm uninstall motion` (`-4 packages`; `package-lock.json` `268,319 B -> 266,077 B`, `-2,242 B`). Synced `CONTEXT.md`, `docs/ARCHITECTURE.md` (`ADR-006` superseding `ADR-005`), and `docs/AGENT.md`.
+
+### Needs owner visual approval
+
+- **W1 CSS `animation-timeline: view()` (`lite` tier):** Section headings and cards reveal along `entry 0px entry 180px` on Chromium instead of an `IntersectionObserver` threshold fade (captured in `screenshots/mobile-w1-before-{about,projects}.png` vs `screenshots/mobile-w1-after-{about,projects}.png`). Layout and final opacity are unchanged, while sections trigger slightly earlier cleanly as they enter.
+- **W2 Mobile `lite` Theme Toggle:** Instant dark/light class swap in `lite` tier instead of `document.startViewTransition` crossfade (desktop `full` tier keeps View Transition).
+- **W3 `YoloDemo` Crop Archive:** No format change shipped (AVIF-first kept); DPR-3 reference crops (`screenshots/yolo-before.png` `1200.avif` vs `screenshots/yolo-after.png` `1200.webp`) saved locally if WebP-first is reconsidered later.
