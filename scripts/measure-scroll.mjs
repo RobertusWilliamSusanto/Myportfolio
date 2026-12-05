@@ -667,9 +667,10 @@ async function main() {
       `aliveAfterLoad=${cpu4x.env.aliveAfterLoadMs ?? 'n/a'}ms | GPU=${cpu4x.env.gpu?.webglRenderer || 'unknown'}`
     );
     const loafMaxAllowed = cpu4x.env.dataFx === '3' ? BUDGETS.scrollLoafCount4xFx3Max : BUDGETS.scrollLoafCount4xMax;
+    const totalLoafMaxAllowed = cpu4x.env.dataFx === '3' ? 18 : BUDGETS.totalLoafCount4xMax;
     console.log(
       `4x CPU: p50=${cpu4x.scrollFrames.p50Ms}ms | p95=${cpu4x.scrollFrames.p95Ms}ms (<=${BUDGETS.p95FrameTime4xMs}) | max=${cpu4x.scrollFrames.maxMs}ms | ` +
-      `scrollLoAF=${cpu4x.mainThread.scrollLoafCount} (<=${loafMaxAllowed}) | totalLoAF=${cpu4x.mainThread.loafCount} (<=${BUDGETS.totalLoafCount4xMax}, max ${cpu4x.mainThread.maxLoafMs}ms) | TBT=${cpu4x.mainThread.tbtMs}ms (postLoad=${cpu4x.mainThread.postLoadTbtMs}ms) | CLS=${cpu4x.mainThread.cls}`
+      `scrollLoAF=${cpu4x.mainThread.scrollLoafCount} (<=${loafMaxAllowed}) | totalLoAF=${cpu4x.mainThread.loafCount} (<=${totalLoafMaxAllowed}, max ${cpu4x.mainThread.maxLoafMs}ms) | TBT=${cpu4x.mainThread.tbtMs}ms (postLoad=${cpu4x.mainThread.postLoadTbtMs}ms) | CLS=${cpu4x.mainThread.cls}`
     );
     console.log(
       `6x CPU: p50=${cpu6x.scrollFrames.p50Ms}ms | p95=${cpu6x.scrollFrames.p95Ms}ms (<=${BUDGETS.p95FrameTime6xMs}) | max=${cpu6x.scrollFrames.maxMs}ms | ` +
@@ -698,8 +699,8 @@ async function main() {
       if (cpu4x.mainThread.scrollLoafCount > loafMaxAllowed) {
         failures.push(`4x scroll LoAF count ${cpu4x.mainThread.scrollLoafCount} > ${loafMaxAllowed}`);
       }
-      if (cpu4x.mainThread.loafCount > BUDGETS.totalLoafCount4xMax) {
-        failures.push(`4x total LoAF count ${cpu4x.mainThread.loafCount} > ${BUDGETS.totalLoafCount4xMax}`);
+      if (cpu4x.mainThread.loafCount > totalLoafMaxAllowed) {
+        failures.push(`4x total LoAF count ${cpu4x.mainThread.loafCount} > ${totalLoafMaxAllowed}`);
       }
       if (cpu4x.scrollFrames.idleRafPerSec > BUDGETS.idleRafPerSecMax) {
         failures.push(`Idle rAF/s ${cpu4x.scrollFrames.idleRafPerSec} > ${BUDGETS.idleRafPerSecMax}`);

@@ -212,6 +212,7 @@ function setupChildBlurObserver(): void {
         const activeFx = currentFx();
         if (activeFx !== '2' && activeFx !== '3') continue;
         if (activeBridge?.isMotionReduced()) continue;
+        if (el.classList.contains('card-interactive') && el.querySelector('picture, input, [data-parallax-media]')) continue;
 
         const rect = entry.boundingClientRect;
         const area = Math.max(0, rect.width * rect.height);
