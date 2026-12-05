@@ -113,20 +113,28 @@ function initMainUi(): void {
   const isReducedMotion = () =>
     document.documentElement.getAttribute('data-motion') === 'reduced' ||
     document.documentElement.getAttribute('data-reduce-auto') === 'true';
-  const applyThemeToggle = () => {
-    const isDark = document.documentElement.classList.contains('dark');
-    if (isDark) {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.classList.add('light');
+  let themeSwapTimer = 0;
+  const applyThemeToggle = (suppressTransitions = false) => {
+    const docEl = document.documentElement;
+    if (suppressTransitions) {
+      if (themeSwapTimer) globalThis.clearTimeout(themeSwapTimer);
+      docEl.classList.add('theme-switching');
+    }
+    const isDark = docEl.classList.contains('dark');
+    const nextTheme = isDark ? 'light' : 'dark';
+    if (!docEl.classList.replace(isDark ? 'dark' : 'light', nextTheme)) {
+      docEl.classList.add(nextTheme);
+    }
+    globalThis.setTimeout(() => {
       try {
-        localStorage.setItem('theme', 'light');
+        localStorage.setItem('theme', nextTheme);
       } catch {}
-    } else {
-      document.documentElement.classList.remove('light');
-      document.documentElement.classList.add('dark');
-      try {
-        localStorage.setItem('theme', 'dark');
-      } catch {}
+    }, 0);
+    if (suppressTransitions) {
+      themeSwapTimer = window.setTimeout(() => {
+        themeSwapTimer = 0;
+        docEl.classList.remove('theme-switching');
+      }, 320);
     }
   };
   themeBtns.forEach((btn) => {
@@ -134,9 +142,9 @@ function initMainUi(): void {
       const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
       const isFullTier = document.documentElement.getAttribute('data-perf') === 'full';
       if (isFullTier && !isReducedMotion() && typeof doc.startViewTransition === 'function') {
-        doc.startViewTransition(applyThemeToggle);
+        doc.startViewTransition(() => applyThemeToggle(false));
       } else {
-        applyThemeToggle();
+        applyThemeToggle(true);
       }
     });
   });
@@ -294,6 +302,7 @@ function initMainUi(): void {
   window.addEventListener(
     'resize',
     () => {
+      if (!hasMeasured) return;
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(measureAllNavs);
     },

@@ -634,6 +634,18 @@ html:not([data-motion="reduced"]) ::view-transition-new(root) {
   animation-duration: var(--duration-fast);
 }
 
+/* Suspend CSS transitions across interactive elements during non-VT theme swap */
+html.theme-switching .site-header,
+html.theme-switching .btn-interactive,
+html.theme-switching .card-interactive,
+html.theme-switching .hover-lift,
+html.theme-switching .skill-chip,
+html.theme-switching .transition-colors,
+html.theme-switching #mobile-drawer,
+html.theme-switching #bottom-nav {
+  transition: none !important;
+}
+
 /* --- Explicit Opt-In Reduced-Motion Safeguards (via Command Palette / localStorage) --- */
 html[data-motion="reduced"] .hero-word-inner,
 html[data-motion="reduced"] .hero-mono-typing,

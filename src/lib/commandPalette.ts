@@ -1,5 +1,3 @@
-import { lazyAnimate } from './lazyMotion';
-
 export interface PaletteCommand {
   id: string;
   group: string;
@@ -198,6 +196,7 @@ let cachedCloseBtn: HTMLButtonElement | null = null;
 let cachedEntries: CachedEntry[] = [];
 let visibleIndices: number[] = [];
 let activeVisiblePos = 0;
+let isFilterDirty = false;
 let currentTriggerEl: HTMLElement | null = null;
 let isPaletteOpen = false;
 let shouldRestoreFocusOnClose = true;
@@ -284,8 +283,9 @@ function refreshDynamicActionLabels(lang: 'id' | 'en'): void {
     } else {
       continue;
     }
-    leftEl.textContent = cmd.label;
-    rightEl.textContent = `${cmd.group} · ${cmd.hint}`;
+    const nextRight = `${cmd.group} · ${cmd.hint}`;
+    if (leftEl.textContent !== cmd.label) leftEl.textContent = cmd.label;
+    if (rightEl.textContent !== nextRight) rightEl.textContent = nextRight;
     entry.searchText = `${cmd.label} ${cmd.group} ${cmd.hint}`.toLowerCase();
   }
 }
@@ -336,7 +336,9 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
     });
 
     cachedInput.addEventListener('input', () => {
-      applyFilter(cachedInput?.value || '');
+      const val = cachedInput?.value || '';
+      isFilterDirty = val.trim().length > 0;
+      applyFilter(val);
     });
 
     cachedDialog.addEventListener('keydown', (e: KeyboardEvent) => {
@@ -424,6 +426,10 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
   }
 }
 
+export function warmCommandPalette(lang: 'id' | 'en'): void {
+  ensurePaletteDom(lang);
+}
+
 export function openCommandPalette(
   lang: 'id' | 'en',
   triggerEl: HTMLElement | null
@@ -432,26 +438,20 @@ export function openCommandPalette(
   ensurePaletteDom(lang);
   refreshDynamicActionLabels(lang);
 
-  if (cachedInput) cachedInput.value = '';
-  applyFilter('');
+  if (isFilterDirty) {
+    if (cachedInput) cachedInput.value = '';
+    applyFilter('');
+    isFilterDirty = false;
+  } else if (visibleIndices.length === 0 && cachedEntries.length > 0) {
+    applyFilter('');
+  }
 
   if (cachedDialog && !cachedDialog.open) {
     isPaletteOpen = true;
     cachedDialog.showModal();
-    window.__smoothScroll?.stop();
-    requestAnimationFrame(() => cachedInput?.focus({ preventScroll: true }));
-
-    const isFullTier = document.documentElement.getAttribute('data-perf') === 'full';
-    const isReduced =
-      document.documentElement.getAttribute('data-motion') === 'reduced' ||
-      document.documentElement.getAttribute('data-reduce-auto') === 'true';
-    const panel = cachedDialog.firstElementChild;
-    if (isFullTier && !isReduced && panel) {
-      void lazyAnimate(
-        panel,
-        { opacity: [0.3, 1], transform: ['translateY(8px) scale(0.985)', 'translateY(0) scale(1)'] },
-        { duration: 0.22 }
-      );
-    }
+    requestAnimationFrame(() => {
+      if (isPaletteOpen) window.__smoothScroll?.stop();
+      cachedInput?.focus({ preventScroll: true });
+    });
   }
 }

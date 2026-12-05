@@ -108,9 +108,23 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
       isOpenRef.current = true;
       dialogRef.current.showModal();
-      window.__smoothScroll?.stop();
+      requestAnimationFrame(() => {
+        if (isOpenRef.current) window.__smoothScroll?.stop();
+      });
     }
   }, [selectedId, openSeq]);
+
+  useEffect(() => {
+    const warm = () => {
+      readModalCatalog(catalog);
+    };
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const tid = globalThis.setTimeout(warm, 500);
+    return () => globalThis.clearTimeout(tid);
+  }, [catalog]);
 
   useEffect(() => {
     const allowedIds = new Set(

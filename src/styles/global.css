@@ -457,3 +457,13 @@ html[data-perf="rich"].light #site-header.is-scrolled {
     padding: 1.125rem;
   }
 }
+
+/* Mobile-only paint containment & fold-capped decorative backdrops (desktop full-tier untouched) */
+html[data-perf="rich"] .ambient-orb-emerald,
+html[data-perf="lite"] .ambient-orb-emerald { bottom: auto; height: 1200px; }
+html[data-perf="rich"] .ambient-orb-coral,
+html[data-perf="lite"] .ambient-orb-coral { bottom: auto; height: 1000px; }
+html[data-perf="rich"] .bg-dot-grid-masked,
+html[data-perf="lite"] .bg-dot-grid-masked { bottom: auto; height: 1400px; }
+html[data-perf="rich"] .card-interactive,
+html[data-perf="lite"] .card-interactive { contain: layout style; }
