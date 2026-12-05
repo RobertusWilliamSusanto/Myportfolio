@@ -329,8 +329,51 @@ html[data-perf="lite"] [class*="backdrop-blur"] {
   backdrop-filter: none;
 }
 
-html[data-perf="lite"] .bg-noise {
+html[data-perf="lite"] .bg-noise,
+html[data-perf="rich"] .bg-noise {
   display: none;
+}
+
+/* Rich-tier glass depth: translucent gradient surfaces + single-bar fixed header backdrop blur */
+html[data-perf="rich"] .surface-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(24, 88, 66, 0.34) 0%, rgba(9, 36, 28, 0.90) 100%);
+  border-color: rgba(110, 212, 170, 0.28);
+  box-shadow: inset 0 1px 0 var(--specular-strong), var(--elevation-card);
+}
+
+html[data-perf="rich"].light .surface-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(232, 243, 238, 0.88) 100%);
+  border-color: rgba(5, 19, 14, 0.14);
+}
+
+html[data-perf="rich"] #bottom-nav,
+html[data-perf="rich"] #mobile-drawer {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(8, 28, 21, 0.94) 0%, rgba(5, 19, 14, 0.97) 100%);
+  box-shadow: inset 0 1px 0 var(--specular-top);
+}
+
+html[data-perf="rich"].light #bottom-nav,
+html[data-perf="rich"].light #mobile-drawer {
+  background: linear-gradient(180deg, rgba(244, 250, 247, 0.95) 0%, rgba(232, 243, 238, 0.97) 100%);
+}
+
+html[data-perf="rich"] [class*="backdrop-blur"]:not(#site-header) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-perf="rich"] #site-header.is-scrolled {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  background-color: rgba(5, 19, 14, 0.80);
+}
+
+html[data-perf="rich"].light #site-header.is-scrolled {
+  background-color: rgba(244, 250, 247, 0.84);
 }
 
 /* Studio Framing for Hero Portrait */

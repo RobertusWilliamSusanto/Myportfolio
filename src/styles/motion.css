@@ -170,7 +170,7 @@ html.lenis body {
   }
 }
 
-/* --- Below-the-fold reveals: GSAP ScrollTrigger in full tier; lightweight CSS+IO in lite tier --- */
+/* --- Below-the-fold reveals: GSAP ScrollTrigger in full tier; CSS+IO in rich; lightweight CSS/IO in lite --- */
 /* Static HTML stays visible & sharp (opacity: 1; filter: none) without JS or with data-motion="reduced". */
 @keyframes lite-view-reveal {
   from { opacity: 0; transform: translate3d(0, 14px, 0); }
@@ -180,6 +180,45 @@ html.lenis body {
 @keyframes lite-timeline-fill {
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
+}
+
+@keyframes rich-reveal-blur {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-reveal-y), 0) scale(var(--motion-reveal-scale));
+    filter: blur(var(--motion-reveal-blur));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes rich-reveal-clean {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-reveal-y), 0) scale(var(--motion-reveal-scale));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rich-hero-text-out {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  to { transform: translate3d(0, -34px, 0) scale(0.965); opacity: 0.28; }
+}
+
+@keyframes rich-hero-portrait-out {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  to { transform: translate3d(0, -60px, 0) scale(0.96); opacity: 0.25; }
+}
+
+@keyframes rich-parallax-media {
+  from { transform: translate3d(0, -14px, 0); }
+  to { transform: translate3d(0, 14px, 0); }
 }
 
 @supports (animation-timeline: view()) {
@@ -194,6 +233,76 @@ html.lenis body {
     animation-timeline: view();
     animation-range: entry 0px entry 320px;
   }
+
+  html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #experience .stagger-group {
+    view-timeline: --exp-timeline block;
+  }
+
+  html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #experience .timeline-progress-fill {
+    animation: lite-timeline-fill linear both;
+    animation-timeline: --exp-timeline;
+    animation-range: entry 15% exit 80%;
+  }
+
+  html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #projects [data-parallax-media] {
+    animation: rich-parallax-media linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #hero [data-hero-text] {
+    animation: rich-hero-text-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 24px 680px;
+  }
+
+  html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #hero [data-hero-portrait] {
+    animation: rich-hero-portrait-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 24px 680px;
+  }
+}
+
+html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-pending {
+  opacity: 0;
+  transform: translate3d(0, var(--motion-reveal-y), 0) scale(var(--motion-reveal-scale));
+}
+
+html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-pending-blur {
+  filter: blur(var(--motion-reveal-blur));
+}
+
+html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-anim-blur {
+  will-change: transform, opacity, filter;
+  animation: rich-reveal-blur var(--motion-reveal-duration) var(--motion-ease-cinematic) var(--rich-delay, 0ms) both;
+}
+
+html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-anim-clean {
+  will-change: transform, opacity;
+  animation: rich-reveal-clean var(--motion-reveal-duration) var(--motion-ease-cinematic) var(--rich-delay, 0ms) both;
+}
+
+html[data-perf="rich"][data-rich-noblur="1"] .scroll-reveal.rich-pending-blur {
+  filter: none;
+}
+
+html[data-perf="rich"][data-rich-noblur="1"] .scroll-reveal.rich-anim-blur {
+  will-change: transform, opacity;
+  animation-name: rich-reveal-clean;
+  filter: none;
+}
+
+html[data-perf="rich"] .scroll-reveal.revealed {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  will-change: auto;
+}
+
+html[data-perf="rich"] .timeline-progress-fill.revealed {
+  transform: scaleY(1);
 }
 
 html[data-perf="lite"]:not([data-motion="reduced"]) .scroll-reveal.lite-pending {
