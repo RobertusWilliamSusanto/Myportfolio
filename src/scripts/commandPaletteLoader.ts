@@ -37,15 +37,9 @@ function initCommandPaletteLoader(): void {
 
   const prefetch = () => {
     void loadPalette().then((mod) => {
-      const warm = () => mod.warmCommandPalette?.(getLang());
-      if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(warm, { timeout: 1200 });
-      } else {
-        globalThis.setTimeout(warm, 120);
-      }
+      mod.warmCommandPalette?.(getLang());
     });
   };
-  window.addEventListener('scroll', prefetch, { once: true, passive: true });
   document.querySelectorAll<HTMLElement>('[data-cmd-open]').forEach((btn) => {
     btn.addEventListener('pointerenter', prefetch, { once: true, passive: true });
     btn.addEventListener('pointerdown', prefetch, { once: true, passive: true });

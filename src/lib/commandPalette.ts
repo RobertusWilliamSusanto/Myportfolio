@@ -64,21 +64,33 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
 
   const currentlyReduced = document.documentElement.getAttribute('data-motion') === 'reduced';
   const currentPerfPref = document.documentElement.getAttribute('data-perf-pref') || 'auto';
+  const currentFx = document.documentElement.getAttribute('data-fx') || '';
   const setPerfAndReload = (mode: 'auto' | 'full' | 'rich' | 'lite') => {
     try {
       localStorage.setItem('perf', mode);
+      sessionStorage.removeItem('perf_gov_fx');
       sessionStorage.removeItem('perf_gov_level');
       if (mode !== 'lite') {
         localStorage.removeItem('motion');
       }
     } catch {}
     const url = new URL(window.location.href);
-    if (url.searchParams.has('perf')) {
-      url.searchParams.delete('perf');
-      window.location.replace(url.toString());
-    } else {
-      window.location.reload();
-    }
+    url.searchParams.delete('perf');
+    url.searchParams.delete('fx');
+    window.location.replace(url.toString());
+  };
+  const setFxAndReload = (fxVal: '1' | '2' | '3') => {
+    try {
+      localStorage.setItem('perf', 'rich');
+      localStorage.setItem('fx', fxVal);
+      localStorage.removeItem('motion');
+      sessionStorage.removeItem('perf_gov_fx');
+      sessionStorage.removeItem('perf_gov_level');
+    } catch {}
+    const url = new URL(window.location.href);
+    url.searchParams.delete('perf');
+    url.searchParams.delete('fx');
+    window.location.replace(url.toString());
   };
   const actionCmds: PaletteCommand[] = [
     {
@@ -108,6 +120,27 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
       label: isId ? 'Motion: Lite (Scroll Native Ringan)' : 'Motion: Lite (Native Light Scroll)',
       hint: currentPerfPref === 'lite' ? 'active' : 'perf: lite',
       run: () => setPerfAndReload('lite')
+    },
+    {
+      id: 'act-fx-1',
+      group: actGroup,
+      label: isId ? 'FX Level 1: Dasar Seimbang' : 'FX Level 1: Balanced Rich',
+      hint: currentFx === '1' ? 'active' : 'fx: 1',
+      run: () => setFxAndReload('1')
+    },
+    {
+      id: 'act-fx-2',
+      group: actGroup,
+      label: isId ? 'FX Level 2: Gerak Hidup (Default)' : 'FX Level 2: Alive Motion (Default)',
+      hint: currentFx === '2' ? 'active' : 'fx: 2',
+      run: () => setFxAndReload('2')
+    },
+    {
+      id: 'act-fx-3',
+      group: actGroup,
+      label: isId ? 'FX Level 3: Efek Maksimal' : 'FX Level 3: Maximum Effects',
+      hint: currentFx === '3' ? 'active' : 'fx: 3',
+      run: () => setFxAndReload('3')
     },
     {
       id: 'act-motion',
@@ -265,6 +298,7 @@ function refreshDynamicActionLabels(lang: 'id' | 'en'): void {
   const isId = lang === 'id';
   const currentlyReduced = document.documentElement.getAttribute('data-motion') === 'reduced';
   const currentPerfPref = document.documentElement.getAttribute('data-perf-pref') || 'auto';
+  const currentFx = document.documentElement.getAttribute('data-fx') || '';
   for (const entry of cachedEntries) {
     const { cmd, leftEl, rightEl } = entry;
     if (cmd.id === 'act-motion') {
@@ -280,6 +314,12 @@ function refreshDynamicActionLabels(lang: 'id' | 'en'): void {
       cmd.hint = currentPerfPref === 'full' ? 'active' : 'perf: full';
     } else if (cmd.id === 'act-perf-lite') {
       cmd.hint = currentPerfPref === 'lite' ? 'active' : 'perf: lite';
+    } else if (cmd.id === 'act-fx-1') {
+      cmd.hint = currentFx === '1' ? 'active' : 'fx: 1';
+    } else if (cmd.id === 'act-fx-2') {
+      cmd.hint = currentFx === '2' ? 'active' : 'fx: 2';
+    } else if (cmd.id === 'act-fx-3') {
+      cmd.hint = currentFx === '3' ? 'active' : 'fx: 3';
     } else {
       continue;
     }
@@ -435,23 +475,23 @@ export function openCommandPalette(
   triggerEl: HTMLElement | null
 ): void {
   currentTriggerEl = triggerEl;
-  ensurePaletteDom(lang);
-  refreshDynamicActionLabels(lang);
+  requestAnimationFrame(() => {
+    ensurePaletteDom(lang);
+    refreshDynamicActionLabels(lang);
 
-  if (isFilterDirty) {
-    if (cachedInput) cachedInput.value = '';
-    applyFilter('');
-    isFilterDirty = false;
-  } else if (visibleIndices.length === 0 && cachedEntries.length > 0) {
-    applyFilter('');
-  }
+    if (isFilterDirty) {
+      if (cachedInput) cachedInput.value = '';
+      applyFilter('');
+      isFilterDirty = false;
+    } else if (visibleIndices.length === 0 && cachedEntries.length > 0) {
+      applyFilter('');
+    }
 
-  if (cachedDialog && !cachedDialog.open) {
-    isPaletteOpen = true;
-    cachedDialog.showModal();
-    requestAnimationFrame(() => {
-      if (isPaletteOpen) window.__smoothScroll?.stop();
+    if (cachedDialog && !cachedDialog.open) {
+      isPaletteOpen = true;
+      cachedDialog.showModal();
+      window.__smoothScroll?.stop();
       cachedInput?.focus({ preventScroll: true });
-    });
-  }
+    }
+  });
 }

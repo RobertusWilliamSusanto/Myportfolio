@@ -106,44 +106,73 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
         document.documentElement.classList.add('dark');
       }
       try {
+        var d = document.documentElement;
         var params = new URLSearchParams(window.location.search);
         var urlPerf = params.get('perf');
+        var urlFx = params.get('fx');
         var storedPerf = null;
+        var storedFx = null;
         try {
           storedPerf = localStorage.getItem('perf');
+          storedFx = localStorage.getItem('fx');
         } catch (err) {}
         var isUrlOverride = urlPerf === 'full' || urlPerf === 'rich' || urlPerf === 'lite';
+        var isUrlFx = urlFx === '1' || urlFx === '2' || urlFx === '3';
         var pref = isUrlOverride
           ? urlPerf
           : ((storedPerf === 'full' || storedPerf === 'rich' || storedPerf === 'lite') ? storedPerf : 'auto');
+        var storedFxPref = (storedFx === '1' || storedFx === '2' || storedFx === '3') ? storedFx : 'auto';
+        var fxPref = isUrlFx ? urlFx : storedFxPref;
         var osReduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        document.documentElement.setAttribute('data-perf-pref', isUrlOverride ? 'auto' : pref);
+        d.setAttribute('data-perf-pref', isUrlOverride ? (storedPerf === 'full' || storedPerf === 'rich' || storedPerf === 'lite' ? storedPerf : 'auto') : pref);
+        d.setAttribute('data-fx-pref', storedFxPref);
+        var tier = 'lite';
+        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        var saveData = Boolean(conn && conn.saveData);
         if (pref === 'full' || pref === 'rich' || pref === 'lite') {
-          document.documentElement.setAttribute('data-perf', pref);
+          tier = pref;
         } else if (osReduce) {
-          document.documentElement.setAttribute('data-perf', 'lite');
-          document.documentElement.setAttribute('data-reduce-auto', 'true');
+          tier = 'lite';
+          d.setAttribute('data-reduce-auto', 'true');
         } else {
-          var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-          var saveData = Boolean(conn && conn.saveData);
           var lowMem = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2;
           var fineHover = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
           var wide = window.innerWidth >= 1024;
-          var tier = (fineHover && wide && !saveData) ? 'full' : ((saveData || lowMem) ? 'lite' : 'rich');
-          if (tier === 'rich') {
+          tier = (fineHover && wide && !saveData) ? 'full' : ((saveData || lowMem) ? 'lite' : 'rich');
+        }
+        if (tier === 'rich') {
+          var cores = navigator.hardwareConcurrency || 0;
+          var mem = navigator.deviceMemory || 0;
+          var autoFx = ((cores >= 6 || mem >= 4) && !saveData) ? '2' : '1';
+          var fx = (fxPref === '1' || fxPref === '2' || fxPref === '3') ? fxPref : autoFx;
+          if (!isUrlOverride && !isUrlFx && pref === 'auto' && fxPref === 'auto') {
+            var govFx = null;
             var govLevel = 0;
             try {
+              govFx = sessionStorage.getItem('perf_gov_fx');
               govLevel = parseInt(sessionStorage.getItem('perf_gov_level') || '0', 10) || 0;
             } catch (eGov) {}
-            if (govLevel >= 3) {
+            if (govFx === 'lite' || govLevel >= 3) {
               tier = 'lite';
-            } else {
-              if (govLevel >= 1) document.documentElement.setAttribute('data-rich-noblur', '1');
-              if (govLevel >= 2) document.documentElement.setAttribute('data-rich-noparallax', '1');
+              d.setAttribute('data-rich-noblur', '1');
+              d.setAttribute('data-rich-noparallax', '1');
+            } else if (govFx === '1' || govLevel >= 2) {
+              fx = '1';
+              d.setAttribute('data-rich-noblur', '1');
+              if (govLevel >= 2) d.setAttribute('data-rich-noparallax', '1');
+            } else if (govFx === '2' && fx === '3') {
+              fx = '2';
             }
           }
-          document.documentElement.setAttribute('data-perf', tier);
+          if (tier === 'rich') {
+            d.setAttribute('data-fx', fx);
+          } else {
+            d.removeAttribute('data-fx');
+          }
+        } else {
+          d.removeAttribute('data-fx');
         }
+        d.setAttribute('data-perf', tier);
       } catch (e) {
         document.documentElement.setAttribute('data-perf', 'lite');
       }
