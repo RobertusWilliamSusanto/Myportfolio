@@ -13,7 +13,6 @@ import Footer from './Footer.astro';
 import BottomNav from './BottomNav.astro';
 import ChatbotMount from './ChatbotMount.astro';
 import ProjectModal from '../islands/ProjectModal';
-import CommandPalette from '../islands/CommandPalette';
 import type { Lang } from '../data/profile';
 import { getPublicProjectCatalog } from '../data/projectCatalog';
 
@@ -23,6 +22,19 @@ interface Props {
 
 const { lang = 'id' } = Astro.props;
 const projectCatalog = getPublicProjectCatalog(lang);
+const modalCatalog = projectCatalog.map((c) => ({
+  triggerId: c.triggerId,
+  title: c.title,
+  badge: c.badge,
+  category: c.category,
+  description: c.description,
+  techStack: c.techStack,
+  metrics: c.metrics,
+  modalHighlights: c.modalHighlights,
+  demoUrl: c.demoUrl,
+  repoUrl: c.repoUrl
+}));
+const modalTriggerIds = modalCatalog.map((c) => c.triggerId);
 
 const pageTitle = lang === 'id'
   ? 'Robertus William Susanto — Portofolio'
@@ -78,11 +90,9 @@ const pageDesc = lang === 'id'
   <!-- Mobile Sticky Bottom Navigation -->
   <BottomNav lang={lang} />
 
-  <!-- Project Detail Modal Island (Preact Client-Side Portal) -->
-  <ProjectModal client:idle lang={lang} catalog={projectCatalog} />
-
-  <!-- Lazy Command Palette Controller (0 B on-demand dialog until Ctrl+K or click) -->
-  <CommandPalette client:idle lang={lang} />
+  <!-- Shared Project Catalog JSON & Project Detail Modal Island -->
+  <script id="project-catalog-data" type="application/json" is:inline set:html={JSON.stringify(modalCatalog).replace(/</g, '\\u003c')} />
+  <ProjectModal client:idle lang={lang} triggerIds={modalTriggerIds} />
 
   <!-- AI Chatbot Island -->
   <ChatbotMount />

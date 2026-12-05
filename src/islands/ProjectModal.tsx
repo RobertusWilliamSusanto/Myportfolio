@@ -3,13 +3,32 @@ import type { ProjectCatalogItem } from '../data/projectCatalog';
 import { lazyAnimate, prefersReducedMotion } from '../lib/lazyMotion';
 
 type ModalTab = 'overview' | 'architecture' | 'stack';
+type ModalProjectItem = Omit<ProjectCatalogItem, 'id' | 'domains' | 'highlights' | 'todoUrl'>;
 
 interface Props {
   lang?: 'id' | 'en';
-  catalog?: ProjectCatalogItem[];
+  triggerIds?: string[];
+  catalog?: ModalProjectItem[];
 }
 
-export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
+let cachedJsonCatalog: ModalProjectItem[] | null = null;
+
+function readModalCatalog(propCatalog?: ModalProjectItem[]): ModalProjectItem[] {
+  if (propCatalog && propCatalog.length > 0) return propCatalog;
+  if (cachedJsonCatalog) return cachedJsonCatalog;
+  if (typeof document !== 'undefined') {
+    const el = document.getElementById('project-catalog-data');
+    if (el?.textContent) {
+      try {
+        cachedJsonCatalog = JSON.parse(el.textContent) as ModalProjectItem[];
+        return cachedJsonCatalog;
+      } catch {}
+    }
+  }
+  return [];
+}
+
+export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ModalTab>('overview');
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -17,6 +36,7 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const clearTimerRef = useRef<number | null>(null);
+  const isOpenRef = useRef<boolean>(false);
 
   const selectTab = (next: ModalTab, focusIdx?: number) => {
     setActiveTab(next);
@@ -53,6 +73,8 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
   };
 
   const handleDialogClose = () => {
+    if (!isOpenRef.current) return;
+    isOpenRef.current = false;
     window.__smoothScroll?.start();
     scheduleClearSelected();
     const trigger = lastTriggerRef.current;
@@ -84,17 +106,23 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
     if (selectedId && dialogRef.current && !dialogRef.current.open) {
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
       setActiveTab('overview');
+      isOpenRef.current = true;
       dialogRef.current.showModal();
       window.__smoothScroll?.stop();
     }
   }, [selectedId]);
 
   useEffect(() => {
+    const allowedIds = new Set(
+      triggerIds && triggerIds.length > 0
+        ? triggerIds
+        : (catalog || []).map((c) => c.triggerId)
+    );
     const handleTrigger = (e: MouseEvent) => {
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-project-trigger]');
       if (target) {
         const pid = target.getAttribute('data-project-trigger');
-        if (pid && catalog.some((c) => c.triggerId === pid)) {
+        if (pid && (allowedIds.size === 0 || allowedIds.has(pid))) {
           e.preventDefault();
           lastTriggerRef.current = target;
           setSelectedId(pid);
@@ -107,9 +135,10 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
       document.removeEventListener('click', handleTrigger);
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
     };
-  }, [catalog]);
+  }, [triggerIds, catalog]);
 
-  const project = selectedId ? catalog.find((c) => c.triggerId === selectedId) || null : null;
+  const resolvedCatalog = selectedId ? readModalCatalog(catalog) : [];
+  const project = selectedId ? resolvedCatalog.find((c) => c.triggerId === selectedId) || null : null;
 
   const closeAria = lang === 'id' ? 'Tutup dialog modal' : 'Close dialog';
   const highlightsLabel = lang === 'id' ? 'Sorotan Arsitektur Teknis' : 'Technical Architecture Highlights';
@@ -148,7 +177,6 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
       data-lenis-prevent
       class="project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/20 rounded-2xl p-0 max-w-2xl w-[calc(100vw-2*var(--page-gutter))] lg:w-[92vw] text-on-surface shadow-2xl m-auto z-[200] focus:outline-none"
       onClose={handleDialogClose}
-      onCancel={handleDialogClose}
       onKeyDown={handleDialogKeyDown}
       onClick={(e) => {
         if (e.target === dialogRef.current) closeModal();
