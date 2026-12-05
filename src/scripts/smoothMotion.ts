@@ -92,6 +92,7 @@ async function loadEngines() {
       const gsap = gsapMod.default;
       const ScrollTrigger = stMod.ScrollTrigger;
       gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true });
       return { Lenis: lenisMod.default, gsap, ScrollTrigger };
     })();
   }
@@ -339,49 +340,87 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
     });
   }
 
-  // Blur-to-sharp GSAP ScrollTrigger choreography on sections and cards
+  // Blur-to-sharp GSAP ScrollTrigger choreography on sections and cards (batched reads + batch triggers)
   const revealEls = Array.from(document.querySelectorAll<HTMLElement>('.scroll-reveal'));
   const viewportCutoff = window.innerHeight * 0.92;
+  const revealTops = revealEls.map((el) => el.getBoundingClientRect().top);
 
-  revealEls.forEach((el) => {
-    const group = el.closest('.stagger-group');
-    let staggerDelay = 0;
-    if (group && el.tagName !== 'SECTION') {
-      const groupItems = Array.from(group.querySelectorAll<HTMLElement>('.scroll-reveal'));
-      const idx = groupItems.indexOf(el);
-      staggerDelay = idx > 0 ? Math.min(idx, 5) * 0.085 : 0;
+  const aboveFoldEls: HTMLElement[] = [];
+  const batchGroupEls: HTMLElement[] = [];
+  const standaloneSections: HTMLElement[] = [];
+
+  revealEls.forEach((el, i) => {
+    if (revealTops[i] < viewportCutoff) {
+      aboveFoldEls.push(el);
+    } else if (el.closest('.stagger-group') && el.tagName !== 'SECTION') {
+      batchGroupEls.push(el);
+    } else {
+      standaloneSections.push(el);
     }
-
-    const rect = el.getBoundingClientRect();
-    if (rect.top < viewportCutoff) {
-      gsap.set(el, { opacity: 1, y: 0, scale: 1, clearProps: 'transform,filter' });
-      el.classList.add('revealed');
-      return;
-    }
-
-    gsap.fromTo(
-      el,
-      { opacity: 0, y: 40, scale: 0.98, filter: 'blur(10px)' },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        filter: 'blur(0px)',
-        duration: 0.85,
-        delay: staggerDelay,
-        ease: 'power3.out',
-        clearProps: 'transform,filter',
-        onComplete: () => {
-          el.classList.add('revealed');
-        },
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 90%',
-          once: true
-        }
-      }
-    );
   });
+
+  if (aboveFoldEls.length > 0) {
+    gsap.set(aboveFoldEls, { opacity: 1, y: 0, scale: 1, clearProps: 'transform,opacity,filter,willChange' });
+    aboveFoldEls.forEach((el) => el.classList.add('revealed'));
+  }
+
+  if (standaloneSections.length > 0) {
+    gsap.set(standaloneSections, { opacity: 0, y: 40, scale: 0.98, filter: 'blur(10px)' });
+    standaloneSections.forEach((el) => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 90%',
+        once: true,
+        onEnter: (self) => {
+          self.kill();
+          if (el.classList.contains('revealed')) return;
+          gsap.to(el, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            filter: 'blur(0px)',
+            willChange: 'transform, opacity',
+            duration: 0.85,
+            ease: 'power3.out',
+            overwrite: 'auto',
+            clearProps: 'transform,opacity,filter,willChange',
+            onComplete: () => {
+              el.classList.add('revealed');
+            }
+          });
+        }
+      });
+    });
+  }
+
+  if (batchGroupEls.length > 0) {
+    gsap.set(batchGroupEls, { opacity: 0, y: 40, scale: 0.98, filter: 'blur(10px)' });
+    ScrollTrigger.batch(batchGroupEls, {
+      interval: 0.05,
+      start: 'top 90%',
+      once: true,
+      onEnter: (batch, triggers) => {
+        triggers.forEach((t) => t.kill());
+        const targets = (batch as HTMLElement[]).filter((item) => !item.classList.contains('revealed'));
+        if (targets.length === 0) return;
+        gsap.to(targets, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          filter: 'blur(0px)',
+          willChange: 'transform, opacity',
+          duration: 0.85,
+          stagger: { each: 0.085, from: 'start' },
+          ease: 'power3.out',
+          overwrite: 'auto',
+          clearProps: 'transform,opacity,filter,willChange',
+          onComplete: () => {
+            targets.forEach((item) => item.classList.add('revealed'));
+          }
+        });
+      }
+    });
+  }
 
   // Experience timeline vertical progress fill scrubbed along scroll
   const timelineFill = document.querySelector<HTMLElement>('.timeline-progress-fill');
@@ -410,7 +449,8 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
     filterObserver = new MutationObserver(() => {
       const visibleCards = Array.from(projectsGrid.querySelectorAll<HTMLElement>('[data-domain]:not([hidden])'));
       visibleCards.forEach((card) => {
-        gsap.set(card, { opacity: 1, y: 0, scale: 1, clearProps: 'transform,filter' });
+        gsap.killTweensOf(card);
+        gsap.set(card, { opacity: 1, y: 0, scale: 1, clearProps: 'transform,opacity,filter,willChange' });
         card.classList.add('revealed');
       });
       window.clearTimeout(refreshTimer);
