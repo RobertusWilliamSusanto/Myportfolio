@@ -84,7 +84,7 @@ export default function YoloDemo({ lang = 'id' }: { lang?: 'id' | 'en' }) {
             class="w-full h-full object-cover object-center filter saturate-50 contrast-95 opacity-75"
           />
         </picture>
-        <div class="absolute top-3 left-4 px-2 py-0.5 rounded bg-surface-container-highest/80 backdrop-blur-md text-[10px] font-mono text-on-surface-variant font-medium pointer-events-none">
+        <div class="absolute top-2.5 left-2.5 lg:top-3 lg:left-4 px-1.5 lg:px-2 py-0.5 rounded bg-surface-container-highest/80 backdrop-blur-md text-[9px] sm:text-[10px] font-mono text-on-surface-variant font-medium pointer-events-none">
           INPUT TENSOR [640x640]
         </div>
       </div>
@@ -111,7 +111,7 @@ export default function YoloDemo({ lang = 'id' }: { lang?: 'id' | 'en' }) {
         {/* Gradient shadow overlay */}
         <div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-transparent to-transparent pointer-events-none"></div>
 
-        <div class="absolute top-3 right-4 px-2 py-0.5 rounded bg-secondary-container/90 backdrop-blur-md text-[10px] font-mono text-secondary-fixed font-semibold pointer-events-none border border-secondary/30">
+        <div class="absolute top-2.5 right-2.5 lg:top-3 lg:right-4 px-1.5 lg:px-2 py-0.5 rounded bg-secondary-container/90 backdrop-blur-md text-[9px] sm:text-[10px] font-mono text-secondary-fixed font-semibold pointer-events-none border border-secondary/30">
           YOLO DETECTIONS (&gt;90%)
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function YoloDemo({ lang = 'id' }: { lang?: 'id' | 'en' }) {
       </div>
 
       {/* 4. Bottom Metric Badge */}
-      <div class="absolute bottom-4 right-6 flex items-center justify-end z-10 pointer-events-none">
+      <div class="absolute bottom-3 right-3 lg:bottom-4 lg:right-6 flex items-center justify-end z-10 pointer-events-none">
         <span class="px-2.5 py-1 rounded bg-secondary-container/90 text-secondary-fixed font-mono text-[11px] font-semibold border border-secondary/30 shadow">
           &gt;90% Precision
         </span>

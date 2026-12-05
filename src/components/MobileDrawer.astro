@@ -18,10 +18,10 @@ const openToWorkText = lang === 'id' ? 'TERSEDIA UNTUK PELUANG' : 'OPEN TO WORK'
 const targetHref = lang === 'id' ? '/en' : '/';
 const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID — Ganti bahasa ke Bahasa Indonesia';
 ---
-<div id="mobile-drawer" class="hidden fixed inset-0 z-50 bg-surface/95 backdrop-blur-2xl p-6 flex flex-col justify-between pt-safe pb-safe" aria-hidden="true">
-  <div class="flex justify-between items-center h-14 border-b border-outline-variant/20 pb-2">
-    <span class="font-mono text-xs text-primary font-semibold uppercase tracking-wider">Robertus William Susanto</span>
-    <div class="flex items-center gap-3">
+<div id="mobile-drawer" class="hidden fixed inset-0 z-[70] min-h-[100dvh] overflow-y-auto bg-surface/95 backdrop-blur-2xl px-[var(--page-gutter)] py-5 flex flex-col justify-between pt-safe pb-safe" aria-hidden="true">
+  <div class="flex justify-between items-center gap-2 h-14 border-b border-outline-variant/20 pb-2">
+    <span class="font-mono text-[11px] sm:text-xs text-primary font-semibold uppercase tracking-wider truncate min-w-0">Robertus William Susanto</span>
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
       <!-- Language Switcher in Mobile Drawer -->
       <div class="flex items-center min-h-[44px] rounded-lg bg-surface-container border border-outline-variant/15 font-mono text-xs">
         {lang === 'id' ? (
@@ -63,19 +63,19 @@ const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID —
       </button>
     </div>
   </div>
-  <nav class="flex flex-col gap-6 py-8" aria-label="Mobile Drawer Navigation">
-    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors" href="#about">{overviewLabel}</a>
-    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors" href="#projects">{projectsLabel}</a>
-    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors" href="#experience">{expLabel}</a>
-    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors" href="#skills">{skillsLabel}</a>
-    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors" href="#education">{eduLabel}</a>
-    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors" href="#contact">{contactLabel}</a>
+  <nav class="flex flex-col gap-2 sm:gap-4 py-6" aria-label="Mobile Drawer Navigation">
+    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors min-h-[44px] flex items-center" href="#about">{overviewLabel}</a>
+    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors min-h-[44px] flex items-center" href="#projects">{projectsLabel}</a>
+    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors min-h-[44px] flex items-center" href="#experience">{expLabel}</a>
+    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors min-h-[44px] flex items-center" href="#skills">{skillsLabel}</a>
+    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors min-h-[44px] flex items-center" href="#education">{eduLabel}</a>
+    <a class="text-on-surface hover:text-primary text-2xl font-semibold transition-colors min-h-[44px] flex items-center" href="#contact">{contactLabel}</a>
   </nav>
-  <div class="flex flex-col gap-3 pt-4 border-t border-outline-variant/30">
+  <div class="flex flex-col gap-3 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] border-t border-outline-variant/30">
     <div class="flex items-center justify-between text-on-surface-variant font-mono text-xs">
       <span>SEMARANG, ID</span>
       <span class="text-secondary font-medium">{openToWorkText}</span>
     </div>
-    <a class="text-on-surface-variant hover:text-primary font-mono text-xs py-2 break-all" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">robertuswilliamsusanto@gmail.com</a>
+    <a class="text-on-surface-variant hover:text-primary font-mono text-xs py-2 min-h-[44px] flex items-center break-all" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">robertuswilliamsusanto@gmail.com</a>
   </div>
 </div>

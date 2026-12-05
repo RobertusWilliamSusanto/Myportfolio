@@ -146,7 +146,7 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
     <dialog
       ref={dialogRef}
       data-lenis-prevent
-      class="project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/20 rounded-2xl p-0 max-w-2xl w-[92vw] text-on-surface shadow-2xl m-auto z-[200] focus:outline-none"
+      class="project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/20 rounded-2xl p-0 max-w-2xl w-[calc(100vw-2*var(--page-gutter))] lg:w-[92vw] text-on-surface shadow-2xl m-auto z-[200] focus:outline-none"
       onClose={handleDialogClose}
       onCancel={handleDialogClose}
       onKeyDown={handleDialogKeyDown}
@@ -157,15 +157,15 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
       aria-labelledby={project ? 'project-dialog-title' : undefined}
     >
       {project && (
-        <div class="p-6 md:p-8 flex flex-col gap-6 max-h-[85vh] overflow-y-auto">
+        <div class="p-4 sm:p-6 lg:p-8 flex flex-col gap-5 lg:gap-6 max-h-[85dvh] lg:max-h-[85vh] overflow-y-auto">
           {/* Header */}
           <div class="flex items-start justify-between gap-4 border-b border-outline-variant/20 pb-4">
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold">
+            <div class="flex flex-col gap-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
+                <span class="px-2.5 py-0.5 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold whitespace-nowrap">
                   {project.badge}
                 </span>
-                <span class="font-mono text-[11px] text-outline uppercase tracking-wider">
+                <span class="font-mono text-[11px] text-outline uppercase tracking-wider whitespace-nowrap">
                   {project.category}
                 </span>
               </div>
@@ -176,7 +176,7 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
             <button
               type="button"
               onClick={closeModal}
-              class="w-10 h-10 min-w-[40px] rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:bg-surface-bright flex items-center justify-center transition-colors cursor-pointer"
+              class="w-11 h-11 min-w-[44px] min-h-[44px] lg:w-10 lg:h-10 lg:min-w-[40px] lg:min-h-[40px] rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:bg-surface-bright flex items-center justify-center transition-colors cursor-pointer shrink-0"
               aria-label={closeAria}
             >
               <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -208,7 +208,7 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => selectTab(tab.key)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  class={`px-3.5 py-1.5 rounded-md font-mono text-xs transition-colors min-h-[38px] cursor-pointer ${
+                  class={`px-2.5 sm:px-3.5 py-1.5 rounded-md font-mono text-xs transition-colors min-h-[40px] lg:min-h-[38px] cursor-pointer ${
                     isSelected
                       ? 'bg-secondary-container text-secondary-fixed font-semibold border border-secondary/35'
                       : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-high border border-transparent'
@@ -274,13 +274,13 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
 
           {/* Links & Actions */}
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant/20">
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 lg:gap-3">
               {project.demoUrl && (
                 <a
                   href={project.demoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors min-h-[40px]"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors min-h-[44px] lg:min-h-[40px]"
                 >
                   <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
@@ -293,7 +293,7 @@ export default function ProjectModal({ lang = 'id', catalog = [] }: Props) {
                   href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface-container-high text-on-surface text-xs font-medium hover:bg-surface-bright transition-colors min-h-[40px] border border-outline-variant/30"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface-container-high text-on-surface text-xs font-medium hover:bg-surface-bright transition-colors min-h-[44px] lg:min-h-[40px] border border-outline-variant/30"
                 >
                   <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/>

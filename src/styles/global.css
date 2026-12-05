@@ -20,6 +20,7 @@
 }
 
 :root {
+  --page-gutter: clamp(16px, 5vw, 24px);
   /* 60% Dominant: Deeper Midnight Emerald Canvas for Stronger Figure-Ground Contrast */
   --bg: #05130E;
   --surface: #05130E;
@@ -336,5 +337,37 @@ html.light .bg-noise {
   .cta-coral-glow:hover::before,
   .cta-coral-glow:focus-visible::before {
     opacity: 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: 2.5rem;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .footer-bottom-safe {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px) + 2rem);
+  }
+
+  #cmd-palette-dialog {
+    width: calc(100vw - 2 * var(--page-gutter));
+    max-height: 82dvh;
+  }
+
+  #cmd-palette-dialog #cmd-palette-list {
+    max-height: 56dvh;
+  }
+
+  #cmd-palette-dialog #cmd-palette-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 639.98px) {
+  #experience .exp-card {
+    padding: 1.125rem;
   }
 }
