@@ -18,6 +18,8 @@ declare global {
 }
 
 const BUTTERY_EASING = (t: number): number => Math.min(1, 1.001 - Math.pow(2, -10 * t));
+const supportsCssScrollTimeline =
+  typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline: scroll()');
 
 let enginePromise: Promise<{ Lenis: typeof import('lenis').default; gsap: GsapCore; ScrollTrigger: ScrollTriggerClass }> | null = null;
 let bootPromise: Promise<void> | null = null;
@@ -110,11 +112,13 @@ function syncScrollIndicators(scrollY: number): void {
     lastCueHidden = isCueHidden;
     document.getElementById('hero-scroll-cue')?.classList.toggle('is-hidden', isCueHidden);
   }
-  const progressEl = document.getElementById('scroll-progress');
-  if (progressEl) {
-    if (cachedMaxScroll <= 0) updateCachedMaxScroll();
-    const ratio = cachedMaxScroll > 0 ? Math.min(1, Math.max(0, scrollY / cachedMaxScroll)) : 0;
-    progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  if (!supportsCssScrollTimeline) {
+    const progressEl = document.getElementById('scroll-progress');
+    if (progressEl) {
+      if (cachedMaxScroll <= 0) updateCachedMaxScroll();
+      const ratio = cachedMaxScroll > 0 ? Math.min(1, Math.max(0, scrollY / cachedMaxScroll)) : 0;
+      progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
   }
 }
 

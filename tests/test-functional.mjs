@@ -152,6 +152,8 @@ async function testPage(pageUrl, lang) {
   await new Promise((r) => setTimeout(r, 320));
 
   // 2b. Native <details> Peek Specs toggles work natively on click (and without JS below)
+  await page.evaluate(() => document.querySelector('.project-peek-details summary')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await new Promise((r) => setTimeout(r, 80));
   const peekSummary = await page.$('.project-peek-details summary');
   if (!peekSummary) throw new Error(`[${lang}] ProjectPeek summary not found`);
   await peekSummary.click();
