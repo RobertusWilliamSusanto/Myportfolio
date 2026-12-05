@@ -24,6 +24,7 @@ next-env.d.ts
 lighthouse-*.json
 *.report.html
 *.report.json
+*.trace.json
 phase0-baseline.json
 npm-audit*.json
 /project-tree.txt
