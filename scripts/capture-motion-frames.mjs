@@ -129,13 +129,14 @@ async function runPortfolioCapture(browser, baseUrl, outRoot) {
         const settle = document.querySelector('.hero-settle');
         return {
           tier: document.documentElement.getAttribute('data-perf'),
+          fx: document.documentElement.getAttribute('data-fx'),
           wordOpacity: word ? Number.parseFloat(getComputedStyle(word).opacity) : null,
           wordTransform: word ? getComputedStyle(word).transform : null,
           settleOpacity: settle ? Number.parseFloat(getComputedStyle(settle).opacity) : null
         };
       }
     );
-    summary.scenes['hero-entrance'] = { tier: samples[0]?.tier, samples: [samples[0], samples[4], samples[8], samples[14]] };
+    summary.scenes['hero-entrance'] = { tier: samples[0]?.tier, fx: samples[0]?.fx, samples: [samples[0], samples[4], samples[8], samples[14]] };
     await page.close();
   }
 
@@ -146,6 +147,7 @@ async function runPortfolioCapture(browser, baseUrl, outRoot) {
 
   const env = await page.evaluate(() => ({
     tier: document.documentElement.getAttribute('data-perf'),
+    fx: document.documentElement.getAttribute('data-fx'),
     gsapReady: document.documentElement.dataset.gsapReady === '1',
     hasLenis: document.documentElement.classList.contains('lenis')
   }));
