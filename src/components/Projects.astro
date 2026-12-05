@@ -42,8 +42,8 @@ const archFlows = {
     
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
-        <span class="font-mono text-xs uppercase tracking-widest text-outline font-semibold">SELECTED PROJECTS</span>
-        <h2 class="text-2xl sm:text-3xl font-semibold text-primary mt-1">{sectionTitle}</h2>
+        <span class="fx-kicker-line font-mono text-xs uppercase tracking-widest text-outline font-semibold">SELECTED PROJECTS</span>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-primary mt-1"><span class="fx-heading-mask"><span class="fx-heading-inner">{sectionTitle}</span></span></h2>
       </div>
       <span class="font-mono text-xs text-outline">{sectionSubtitle}</span>
     </div>
@@ -60,7 +60,7 @@ const archFlows = {
           <div class="flex flex-col gap-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2 lg:gap-3">
               <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-                <span id="yolo-precision-counter" class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold tracking-wide whitespace-nowrap">&gt;90% EVALUATION</span>
+                <span id="yolo-precision-counter" class="fx-blur-target px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold tracking-wide whitespace-nowrap">&gt;90% EVALUATION</span>
                 <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-high text-primary font-mono text-[11px] whitespace-nowrap">AI / COMPUTER VISION</span>
               </div>
               <button type="button" data-project-trigger="yolo" class="font-mono text-[11px] text-accent uppercase tracking-wider hover:underline transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'FLAGSHIP — Lihat spesifikasi proyek Object Detection' : 'FLAGSHIP — View Object Detection project specifications'}>
@@ -92,7 +92,7 @@ const archFlows = {
         </div>
 
         <!-- Visual Preview with responsive picture element & interactive YOLO comparison island -->
-        <div class="lg:col-span-5 flex flex-col border-t lg:border-t-0 lg:border-l border-outline-variant/10 overflow-hidden">
+        <div class="fx-media-reveal fx-lqip lg:col-span-5 flex flex-col border-t lg:border-t-0 lg:border-l border-outline-variant/10 overflow-hidden">
           <div data-parallax-media class="w-full h-full">
             <YoloDemo client:visible lang={lang} />
           </div>
@@ -103,7 +103,7 @@ const archFlows = {
       <article data-domain="backend" class="scroll-reveal card-interactive surface-elevated group min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
         <div class="p-5 sm:p-6 lg:p-6 flex flex-col gap-3.5 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold">RESTful API &amp; RBAC</span>
+            <span class="fx-blur-target px-2.5 py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold">RESTful API &amp; RBAC</span>
             <button type="button" data-project-trigger="sibarista" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1" aria-label={lang === 'id' ? 'KOTA SEMARANG — Lihat rincian teknis SIBARISTA' : 'KOTA SEMARANG — View SIBARISTA technical details'}>
               <span>KOTA SEMARANG</span>
               <span class="text-secondary" aria-hidden="true">↗</span>
@@ -147,7 +147,7 @@ const archFlows = {
       <article data-domain="security" class="scroll-reveal card-interactive surface-elevated group min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
         <div class="p-5 sm:p-6 lg:p-6 flex flex-col gap-4 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-mono text-[11px]">SECURITY</span>
+            <span class="fx-blur-target px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-mono text-[11px]">SECURITY</span>
             <button type="button" data-project-trigger="kriptografi" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1" aria-label={lang === 'id' ? 'REACT + TS — Buka rincian proyek Kriptografi' : 'REACT + TS — View Cryptography project specifications'}>
               <span>REACT + TS</span>
               <span class="text-secondary" aria-hidden="true">↗</span>
@@ -200,7 +200,7 @@ const archFlows = {
         <div class="p-5 sm:p-6 lg:p-8 flex flex-col gap-4 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-              <span class="px-2.5 py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold">{getLocalized(card4.badge, lang)}</span>
+              <span class="fx-blur-target px-2.5 py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold">{getLocalized(card4.badge, lang)}</span>
               <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">FRONTEND</span>
             </div>
             <button type="button" data-project-trigger="portfolio" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1" aria-label={lang === 'id' ? 'WEB SUITE — Lihat rincian spesifikasi portofolio' : 'WEB SUITE — View Portfolio project specifications'}>

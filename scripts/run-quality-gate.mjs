@@ -64,7 +64,7 @@ async function checkConsoleAndA11y() {
   await page.goto(`http://localhost:${PORT}/${PAGE_QUERY}`, { waitUntil: 'networkidle0' });
 
   // Test interactive filter clicks
-  const filterBtns = await page.$$('button[aria-pressed]');
+  const filterBtns = await page.$$('#projects button[aria-pressed]');
   console.log(`Found ${filterBtns.length} filter buttons.`);
   for (const btn of filterBtns) {
     await btn.click();

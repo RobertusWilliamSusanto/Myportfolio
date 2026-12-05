@@ -186,7 +186,8 @@ function setupChildBlurObserver(): void {
       ? '.fx-blur-target, .card-interactive'
       : '.fx-blur-target';
   const targets = Array.from(document.querySelectorAll<HTMLElement>(selector));
-  if (targets.length === 0) return;
+  const mediaEls = Array.from(document.querySelectorAll<HTMLElement>('.fx-media-reveal'));
+  if (targets.length === 0 && mediaEls.length === 0) return;
 
   blurObserver = new IntersectionObserver(
     (entries, observer) => {
@@ -202,6 +203,11 @@ function setupChildBlurObserver(): void {
           continue;
         }
         observer.unobserve(el);
+
+        if (el.classList.contains('fx-media-reveal')) {
+          el.classList.add('fx-media-in');
+          continue;
+        }
 
         const activeFx = currentFx();
         if (activeFx !== '2' && activeFx !== '3') continue;
@@ -238,6 +244,7 @@ function setupChildBlurObserver(): void {
   );
 
   targets.forEach((el) => blurObserver?.observe(el));
+  mediaEls.forEach((el) => blurObserver?.observe(el));
 }
 
 function setupAmbientPauser(): void {

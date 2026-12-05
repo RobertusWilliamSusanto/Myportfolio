@@ -99,6 +99,8 @@
   --motion-distance-md: 16px;
   /* Shared Rich + Full Tier Motion Spec Tokens (docs/MOTION_SPEC.md) */
   --motion-ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-spring-card: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-reveal-duration: 560ms;
   --motion-reveal-y: 22px;
   --motion-reveal-scale: 0.985;
@@ -106,6 +108,13 @@
   --motion-stagger: 55ms;
   --motion-hero-duration: 480ms;
   --motion-scrub: 0.35;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --motion-ease-spring: linear(0, 0.1103, 0.3418, 0.5885, 0.794, 0.9381, 1.0228, 1.0609, 1.068, 1.0581, 1.0416, 1.0251, 1.0118, 1.0028, 0.9977, 0.9956, 0.9954, 0.9962, 1);
+    --motion-ease-spring-card: linear(0, 0.1126, 0.3247, 0.5321, 0.6978, 0.8164, 0.8949, 0.9438, 0.9724, 0.9881, 0.9961, 0.9998, 1.0012, 1.0014, 1.0013, 1.001, 1.0007, 1.0004, 1);
+  }
 }
 
 html.light {

@@ -18,6 +18,11 @@
   animation: hero-word-slide var(--motion-hero-duration) var(--motion-ease-cinematic) both;
 }
 
+html[data-perf="rich"][data-fx="2"] .hero-word-inner,
+html[data-perf="rich"][data-fx="3"] .hero-word-inner {
+  animation-timing-function: var(--motion-ease-spring);
+}
+
 .hero-word:nth-child(1) .hero-word-inner { animation-delay: 0ms; }
 .hero-word:nth-child(2) .hero-word-inner { animation-delay: 55ms; }
 .hero-word:nth-child(3) .hero-word-inner { animation-delay: 110ms; }
@@ -52,6 +57,16 @@
 .status-dot-pulse.is-paused::after,
 #hero-scroll-cue.is-hidden svg,
 #hero-scroll-cue.is-paused svg,
+#hero.is-offscreen .hero-portrait-aura,
+#hero.is-offscreen .hero-particle,
+.skill-marquee.is-offscreen .skill-marquee-track,
+.skill-marquee:hover .skill-marquee-track,
+.skill-marquee:active .skill-marquee-track,
+html[data-tab-hidden="1"] .hero-portrait-aura,
+html[data-tab-hidden="1"] .hero-particle,
+html[data-tab-hidden="1"] .skill-marquee-track,
+html[data-tab-hidden="1"] .status-dot-pulse::after,
+html[data-tab-hidden="1"] #hero-scroll-cue svg,
 html[data-motion="reduced"] #hero-scroll-cue svg,
 html[data-reduce-auto="true"] .status-dot-pulse::after,
 html[data-reduce-auto="true"] #hero-scroll-cue svg {
@@ -170,7 +185,7 @@ html.lenis body {
   }
 }
 
-/* --- Below-the-fold reveals: GSAP ScrollTrigger in full tier; CSS+IO in rich; lightweight CSS/IO in lite --- */
+/* --- Below-the-fold reveals: GSAP ScrollTrigger in full tier; CSS animation-timeline in rich; lightweight CSS/IO in lite --- */
 /* Static HTML stays visible & sharp (opacity: 1; filter: none) without JS or with data-motion="reduced". */
 @keyframes lite-view-reveal {
   from { opacity: 0; transform: translate3d(0, 14px, 0); }
@@ -182,28 +197,65 @@ html.lenis body {
   to { transform: scaleY(1); }
 }
 
-@keyframes rich-reveal-blur {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, var(--motion-reveal-y), 0) scale(var(--motion-reveal-scale));
-    filter: blur(4px);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0px);
-  }
+@keyframes rich-reveal-clean {
+  0% { opacity: 0; transform: translate3d(0, var(--motion-reveal-y), 0) scale(var(--motion-reveal-scale)); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-@keyframes rich-reveal-clean {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, var(--motion-reveal-y), 0) scale(var(--motion-reveal-scale));
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+@keyframes fx-card-in-left {
+  0% { opacity: 0; transform: translate3d(-14px, var(--motion-reveal-y), 0) scale(0.98); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes fx-card-in-right {
+  0% { opacity: 0; transform: translate3d(14px, var(--motion-reveal-y), 0) scale(0.98); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes fx-mask-up {
+  0% { opacity: 0.25; transform: translateY(105%); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fx-kicker-draw {
+  0% { transform: scaleX(0); opacity: 0.3; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes fx-media-clip {
+  0% { clip-path: inset(10% 0 0 0 round 12px); transform: scale(1.06); }
+  100% { clip-path: inset(0 0 0 0 round 0px); transform: scale(1); }
+}
+
+@keyframes fx-orb-shift-a {
+  from { transform: translate3d(0, -24px, 0); }
+  to { transform: translate3d(0, 24px, 0); }
+}
+
+@keyframes fx-orb-shift-b {
+  from { transform: translate3d(0, 26px, 0); }
+  to { transform: translate3d(0, -26px, 0); }
+}
+
+@keyframes fx-child-blur {
+  0% { filter: blur(5px); transform: scale(0.96); }
+  100% { filter: blur(0px); transform: scale(1); }
+}
+
+@keyframes hero-aura-kenburns {
+  0% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.85; }
+  100% { transform: scale(1.07) translate3d(0, -8px, 0); opacity: 1; }
+}
+
+@keyframes hero-particle-drift {
+  0% { transform: translate3d(0, 8px, 0) scale(0.8); opacity: 0.12; }
+  50% { transform: translate3d(6px, -14px, 0) scale(1.05); opacity: 0.55; }
+  100% { transform: translate3d(-4px, -28px, 0) scale(0.85); opacity: 0.1; }
+}
+
+@keyframes fx-marquee-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 
 @keyframes rich-hero-text-out {
@@ -221,6 +273,108 @@ html.lenis body {
   to { transform: translate3d(0, 14px, 0); }
 }
 
+/* FX >= 2 Hero Ambient Aura, 8 CSS Particles, Heading Masks, Kicker Line, LQIP & Marquee */
+.hero-particles {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--secondary);
+  opacity: 0;
+}
+
+.hero-particle:nth-child(odd) {
+  background-color: var(--accent);
+}
+.hero-particle:nth-child(1) { top: 14%; left: 12%; animation-delay: 0s; animation-duration: 7s; }
+.hero-particle:nth-child(2) { top: 22%; left: 78%; animation-delay: 1.1s; animation-duration: 8.5s; }
+.hero-particle:nth-child(3) { top: 38%; left: 26%; animation-delay: 2.3s; animation-duration: 6.5s; }
+.hero-particle:nth-child(4) { top: 44%; left: 86%; animation-delay: 0.7s; animation-duration: 9s; }
+.hero-particle:nth-child(5) { top: 62%; left: 16%; animation-delay: 3.1s; animation-duration: 7.5s; }
+.hero-particle:nth-child(6) { top: 68%; left: 64%; animation-delay: 1.8s; animation-duration: 8s; }
+.hero-particle:nth-child(7) { top: 28%; left: 52%; animation-delay: 2.8s; animation-duration: 7.2s; }
+.hero-particle:nth-child(8) { top: 76%; left: 42%; animation-delay: 0.4s; animation-duration: 8.8s; }
+
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particles,
+html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particles {
+  display: block;
+}
+
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particle,
+html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particle {
+  animation-name: hero-particle-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-portrait-aura,
+html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-portrait-aura {
+  animation: hero-aura-kenburns 14s ease-in-out infinite alternate;
+}
+
+html[data-perf="rich"][data-fx="2"] .fx-heading-mask,
+html[data-perf="rich"][data-fx="3"] .fx-heading-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+html[data-perf="rich"][data-fx="2"] .fx-heading-inner,
+html[data-perf="rich"][data-fx="3"] .fx-heading-inner {
+  display: inline-block;
+}
+
+html[data-perf="rich"][data-fx="2"] .fx-kicker-line,
+html[data-perf="rich"][data-fx="3"] .fx-kicker-line {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 3px;
+}
+
+html[data-perf="rich"][data-fx="2"] .fx-kicker-line::after,
+html[data-perf="rich"][data-fx="3"] .fx-kicker-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), var(--secondary) 65%, transparent);
+  transform-origin: left center;
+}
+
+html[data-perf="rich"][data-fx="2"] .fx-lqip,
+html[data-perf="rich"][data-fx="3"] .fx-lqip {
+  background: linear-gradient(135deg, rgba(14, 59, 46, 0.55) 0%, rgba(5, 19, 14, 0.9) 100%);
+}
+
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee,
+html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee {
+  display: block;
+}
+
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee-track,
+html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee-track {
+  animation: fx-marquee-scroll 24s linear infinite;
+}
+
+html[data-perf="rich"] .fx-blur-pop:not([data-rich-noblur="1"]) {
+  animation: fx-child-blur 480ms var(--motion-ease-spring) both;
+}
+
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) .fx-media-reveal.fx-media-in,
+html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) .fx-media-reveal.fx-media-in {
+  animation: fx-media-clip 520ms var(--motion-ease-spring-card) both;
+}
+
 @supports (animation-timeline: view()) {
   html[data-perf="lite"]:not([data-motion="reduced"]) .scroll-reveal {
     animation: lite-view-reveal linear both;
@@ -232,6 +386,53 @@ html.lenis body {
     animation: lite-timeline-fill linear both;
     animation-timeline: view();
     animation-range: entry 0px entry 320px;
+  }
+
+  /* Pure-CSS scroll-driven entrances in rich (W4 zero JS-added opacity: 0) */
+  html[data-perf="rich"][data-fx="1"]:not([data-motion="reduced"]) .scroll-reveal {
+    animation: rich-reveal-clean var(--motion-ease-cinematic) both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 180px;
+  }
+
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .scroll-reveal:not(section),
+  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .scroll-reveal:not(section) {
+    animation: rich-reveal-clean var(--motion-ease-spring-card) both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 185px;
+  }
+
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) section#contact.scroll-reveal,
+  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) section#contact.scroll-reveal {
+    animation: rich-reveal-clean var(--motion-ease-spring-card) both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 185px;
+  }
+
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(odd),
+  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(odd) {
+    animation-name: fx-card-in-left;
+    animation-range: entry 0px entry 185px;
+  }
+
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(even),
+  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(even) {
+    animation-name: fx-card-in-right;
+    animation-range: entry 12px entry 210px;
+  }
+
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-heading-inner,
+  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .fx-heading-inner {
+    animation: fx-mask-up var(--motion-ease-spring) both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 150px;
+  }
+
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-kicker-line::after,
+  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .fx-kicker-line::after {
+    animation: fx-kicker-draw var(--motion-ease-spring) both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 160px;
   }
 
   html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #experience .stagger-group {
@@ -263,41 +464,6 @@ html.lenis body {
     animation-timeline: scroll(root block);
     animation-range: 24px 680px;
   }
-}
-
-html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-pending {
-  opacity: 0;
-  transform: translate3d(0, var(--motion-reveal-y), 0) scale(var(--motion-reveal-scale));
-}
-
-html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-pending-blur {
-  filter: blur(4px);
-}
-
-html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-anim-blur {
-  will-change: transform, opacity, filter;
-  animation: rich-reveal-blur var(--motion-reveal-duration) var(--motion-ease-cinematic) var(--rich-delay, 0ms) both;
-}
-
-html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-anim-clean {
-  animation: rich-reveal-clean var(--motion-reveal-duration) var(--motion-ease-cinematic) var(--rich-delay, 0ms) both;
-}
-
-html[data-perf="rich"][data-rich-noblur="1"] .scroll-reveal.rich-pending-blur {
-  filter: none;
-}
-
-html[data-perf="rich"][data-rich-noblur="1"] .scroll-reveal.rich-anim-blur {
-  will-change: transform, opacity;
-  animation-name: rich-reveal-clean;
-  filter: none;
-}
-
-html[data-perf="rich"] .scroll-reveal.revealed {
-  opacity: 1;
-  transform: none;
-  filter: none;
-  will-change: auto;
 }
 
 html[data-perf="rich"] .timeline-progress-fill.revealed {
@@ -437,6 +603,17 @@ html[data-perf="full"] .card-interactive:focus-within::after {
 .card-interactive:active,
 .hover-lift:active {
   transform: translateY(-1px) scale(0.985);
+  transition-duration: var(--duration-instant);
+}
+
+html[data-perf="rich"][data-fx="2"] .card-interactive:active,
+html[data-perf="rich"][data-fx="3"] .card-interactive:active,
+html[data-perf="rich"][data-fx="2"] .btn-interactive:active:not(:disabled),
+html[data-perf="rich"][data-fx="3"] .btn-interactive:active:not(:disabled),
+html[data-perf="rich"][data-fx="2"] .skill-chip:active,
+html[data-perf="rich"][data-fx="3"] .skill-chip:active {
+  transform: scale(0.97);
+  filter: brightness(1.08);
   transition-duration: var(--duration-instant);
 }
 
@@ -665,7 +842,9 @@ html[data-motion="reduced"] .hero-mono-typing {
 }
 html[data-motion="reduced"] .status-dot-pulse::after,
 html[data-motion="reduced"] #scroll-progress,
-html[data-motion="reduced"] .card-interactive::after {
+html[data-motion="reduced"] .card-interactive::after,
+html[data-motion="reduced"] .hero-particles,
+html[data-motion="reduced"] .skill-marquee {
   animation: none !important;
   display: none !important;
 }
@@ -688,10 +867,19 @@ html[data-motion="reduced"] .timeline-progress-fill {
 }
 html[data-motion="reduced"] [data-hero-text],
 html[data-motion="reduced"] [data-hero-portrait],
-html[data-motion="reduced"] [data-parallax-media] {
+html[data-motion="reduced"] [data-parallax-media],
+html[data-motion="reduced"] .hero-portrait-aura,
+html[data-motion="reduced"] .fx-heading-inner,
+html[data-motion="reduced"] .fx-kicker-line::after,
+html[data-motion="reduced"] .fx-media-reveal,
+html[data-motion="reduced"] .ambient-orb-emerald,
+html[data-motion="reduced"] .ambient-orb-coral,
+html[data-motion="reduced"] .fx-blur-pop {
+  animation: none !important;
   opacity: 1 !important;
   filter: none !important;
   transform: none !important;
+  clip-path: none !important;
 }
 html[data-motion="reduced"] .nav-indicator,
 html[data-motion="reduced"] .filter-indicator-pill {

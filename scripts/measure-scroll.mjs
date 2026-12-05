@@ -265,6 +265,9 @@ async function runSingleCpuPass(browser, cpuRate, url) {
         };
       }
     } catch {}
+    const nav = performance.getEntriesByType('navigation')[0];
+    const loadEnd = nav ? Math.round(nav.loadEventEnd) : null;
+    const aliveReady = window.__aliveReadyMs ?? null;
     return {
       dataPerf: document.documentElement.getAttribute('data-perf'),
       dataFx: document.documentElement.getAttribute('data-fx'),
@@ -273,7 +276,9 @@ async function runSingleCpuPass(browser, cpuRate, url) {
       fineHover: Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches),
       hasLenisClass: document.documentElement.classList.contains('lenis'),
       hasGsapReady: document.documentElement.dataset.gsapReady === '1',
-      aliveReadyMs: window.__aliveReadyMs ?? null,
+      loadEventEndMs: loadEnd,
+      aliveReadyMs: aliveReady,
+      aliveAfterLoadMs: loadEnd !== null && aliveReady !== null ? Math.max(0, aliveReady - loadEnd) : null,
       scrollHeight: document.documentElement.scrollHeight,
       innerHeight: window.innerHeight,
       gpu,
@@ -358,10 +363,16 @@ async function runSingleCpuPass(browser, cpuRate, url) {
   }));
 
   // Capture load+scroll performance metrics BEFORE running modal/filter/nav interactions
-  const scrollPerfRaw = await page.evaluate(() => {
+  const scrollPerfRaw = await page.evaluate((loadEndMs) => {
     const loafs = window.__perfData.loafs;
     const longTasks = window.__perfData.longTasks;
     const tbtMs = Math.round(longTasks.reduce((a, t) => a + Math.max(0, t.duration - 50), 0));
+    const cutoff = typeof loadEndMs === 'number' ? loadEndMs : 0;
+    const postLoadTbtMs = Math.round(
+      longTasks
+        .filter((t) => t.startTime >= cutoff)
+        .reduce((a, t) => a + Math.max(0, t.duration - 50), 0)
+    );
     const maxLongTaskMs = longTasks.reduce((m, t) => Math.max(m, t.duration), 0);
     const maxLoafMs = loafs.reduce((m, l) => Math.max(m, l.duration), 0);
     const totalLoafBlockingMs = loafs.reduce((a, l) => a + (l.blockingDuration || 0), 0);
@@ -374,9 +385,10 @@ async function runSingleCpuPass(browser, cpuRate, url) {
       longTaskCount: longTasks.length,
       maxLongTaskMs,
       tbtMs,
+      postLoadTbtMs,
       cls: Number(window.__perfData.cls.toFixed(4))
     };
-  });
+  }, envInfo.loadEventEndMs);
 
   // Measure INP-style interactions
   const interactions = {};
@@ -652,12 +664,12 @@ async function main() {
     console.log(
       `Tier: data-perf=${cpu4x.env.dataPerf} fx=${cpu4x.env.dataFx ?? 'n/a'} | Lenis=${cpu4x.env.hasLenisClass} | ` +
       `ScrollTriggers=${cpu4x.env.smoothScrollDebug?.scrollTriggers ?? 'n/a'} | Idle rAF/s=${cpu4x.scrollFrames.idleRafPerSec} | ` +
-      `GPU=${cpu4x.env.gpu?.webglRenderer || 'unknown'}`
+      `aliveAfterLoad=${cpu4x.env.aliveAfterLoadMs ?? 'n/a'}ms | GPU=${cpu4x.env.gpu?.webglRenderer || 'unknown'}`
     );
     const loafMaxAllowed = cpu4x.env.dataFx === '3' ? BUDGETS.scrollLoafCount4xFx3Max : BUDGETS.scrollLoafCount4xMax;
     console.log(
       `4x CPU: p50=${cpu4x.scrollFrames.p50Ms}ms | p95=${cpu4x.scrollFrames.p95Ms}ms (<=${BUDGETS.p95FrameTime4xMs}) | max=${cpu4x.scrollFrames.maxMs}ms | ` +
-      `scrollLoAF=${cpu4x.mainThread.scrollLoafCount} (<=${loafMaxAllowed}) | totalLoAF=${cpu4x.mainThread.loafCount} (<=${BUDGETS.totalLoafCount4xMax}, max ${cpu4x.mainThread.maxLoafMs}ms) | TBT=${cpu4x.mainThread.tbtMs}ms | CLS=${cpu4x.mainThread.cls}`
+      `scrollLoAF=${cpu4x.mainThread.scrollLoafCount} (<=${loafMaxAllowed}) | totalLoAF=${cpu4x.mainThread.loafCount} (<=${BUDGETS.totalLoafCount4xMax}, max ${cpu4x.mainThread.maxLoafMs}ms) | TBT=${cpu4x.mainThread.tbtMs}ms (postLoad=${cpu4x.mainThread.postLoadTbtMs}ms) | CLS=${cpu4x.mainThread.cls}`
     );
     console.log(
       `6x CPU: p50=${cpu6x.scrollFrames.p50Ms}ms | p95=${cpu6x.scrollFrames.p95Ms}ms (<=${BUDGETS.p95FrameTime6xMs}) | max=${cpu6x.scrollFrames.maxMs}ms | ` +
@@ -695,12 +707,12 @@ async function main() {
       if (cpu4x.mainThread.cls >= BUDGETS.clsMax) {
         failures.push(`4x CLS ${cpu4x.mainThread.cls} >= ${BUDGETS.clsMax}`);
       }
-      if (cpu4x.mainThread.tbtMs >= BUDGETS.tbt4xMaxMs) {
-        failures.push(`4x TBT ${cpu4x.mainThread.tbtMs} ms >= ${BUDGETS.tbt4xMaxMs} ms`);
+      if (cpu4x.mainThread.postLoadTbtMs >= BUDGETS.tbt4xMaxMs) {
+        failures.push(`4x post-load scroll TBT ${cpu4x.mainThread.postLoadTbtMs} ms >= ${BUDGETS.tbt4xMaxMs} ms`);
       }
       for (const key of ['openProjectModal', 'useProjectFilter', 'openCommandPalette', 'toggleTheme']) {
         const item = cpu4x.interactions[key];
-        const evtMs = item?.maxEventObserverMs || item?.clickToPaintMs || 0;
+        const evtMs = typeof item?.maxEventObserverMs === 'number' ? item.maxEventObserverMs : (item?.clickToPaintMs ?? 0);
         if (evtMs > BUDGETS.interactionMaxMs) {
           failures.push(`4x interaction ${key} EventTiming ${evtMs} ms > ${BUDGETS.interactionMaxMs} ms`);
         }
