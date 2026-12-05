@@ -376,7 +376,8 @@ function isBlurEligible(el: HTMLElement): boolean {
     el.tagName !== 'ARTICLE' &&
     !el.classList.contains('card-interactive') &&
     !el.classList.contains('group') &&
-    !el.querySelector('picture')
+    !el.querySelector('picture') &&
+    !el.querySelector('p + p')
   );
 }
 
@@ -451,7 +452,7 @@ function setupRichChoreography(): void {
     const useBlur =
       el.classList.contains('rich-pending-blur') &&
       governorLevel < 1 &&
-      activeBlurCount < 2;
+      activeBlurCount < 1;
     if (useBlur) activeBlurCount += 1;
     let finished = false;
     let safetyTimer = 0;

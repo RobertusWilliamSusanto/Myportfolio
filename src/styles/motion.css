@@ -186,7 +186,7 @@ html.lenis body {
   0% {
     opacity: 0;
     transform: translate3d(0, var(--motion-reveal-y), 0) scale(var(--motion-reveal-scale));
-    filter: blur(var(--motion-reveal-blur));
+    filter: blur(4px);
   }
   100% {
     opacity: 1;
@@ -271,7 +271,7 @@ html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-pending 
 }
 
 html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-pending-blur {
-  filter: blur(var(--motion-reveal-blur));
+  filter: blur(4px);
 }
 
 html[data-perf="rich"]:not([data-motion="reduced"]) .scroll-reveal.rich-anim-blur {

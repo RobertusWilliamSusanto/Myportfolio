@@ -280,7 +280,8 @@ async function run() {
         throw new Error(`No-JS fallback failed: ${JSON.stringify(noJsState)}`);
       }
       await p.setJavaScriptEnabled(true);
-      // Verify mobile lite tier assignment, zero Lenis/GSAP, and reveal + modal lock behavior
+      // Verify mobile rich tier default assignment, zero Lenis/GSAP, and reveal + modal lock behavior
+      await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
       await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
       await p.goto(idUrl, { waitUntil: 'networkidle0' });
       const mobileInit = await p.evaluate(() => ({
@@ -288,8 +289,8 @@ async function run() {
         hasLenis: document.documentElement.classList.contains('lenis'),
         hasGsap: document.documentElement.dataset.gsapReady === '1'
       }));
-      if (mobileInit.dataPerf !== 'lite' || mobileInit.hasLenis || mobileInit.hasGsap) {
-        throw new Error(`Expected mobile lite tier without Lenis/GSAP, got ${JSON.stringify(mobileInit)}`);
+      if (mobileInit.dataPerf !== 'rich' || mobileInit.hasLenis || mobileInit.hasGsap) {
+        throw new Error(`Expected mobile rich tier without Lenis/GSAP, got ${JSON.stringify(mobileInit)}`);
       }
       await p.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
       await p.waitForFunction(
@@ -310,7 +311,7 @@ async function run() {
       await p.click('#projects [data-project-trigger]');
       await p.waitForSelector('dialog.project-dialog[open]', { timeout: 3000 });
       const lockedOnOpen = await p.evaluate(() => document.documentElement.classList.contains('modal-scroll-locked'));
-      if (!lockedOnOpen) throw new Error('Expected modal-scroll-locked in lite tier while dialog is open');
+      if (!lockedOnOpen) throw new Error('Expected modal-scroll-locked in rich tier while dialog is open');
       await p.keyboard.press('Escape');
       await p.waitForFunction(() => !document.documentElement.classList.contains('modal-scroll-locked'), { timeout: 2000 });
       await p.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
@@ -353,13 +354,30 @@ async function run() {
       await p.waitForSelector('#cmd-opt-act-perf-auto', { timeout: 3000 });
       const hasPerfCmds = await p.evaluate(() => Boolean(
         document.getElementById('cmd-opt-act-perf-auto') &&
+        document.getElementById('cmd-opt-act-perf-rich') &&
         document.getElementById('cmd-opt-act-perf-full') &&
         document.getElementById('cmd-opt-act-perf-lite')
       ));
-      if (!hasPerfCmds) throw new Error('Expected Motion: Auto / Full / Lite entries in Command Palette');
+      if (!hasPerfCmds) throw new Error('Expected Motion: Auto / Rich / Full / Lite entries in Command Palette');
       await p.keyboard.press('Escape');
 
-      // Verify ?perf=full override works without persisting to localStorage
+      // Verify ?perf=full / rich / lite overrides work without persisting to localStorage
+      await p.goto(idUrl + '?perf=rich', { waitUntil: 'networkidle0' });
+      const urlRichStored = await p.evaluate(() => ({
+        perfAttr: document.documentElement.getAttribute('data-perf'),
+        stored: localStorage.getItem('perf')
+      }));
+      if (urlRichStored.perfAttr !== 'rich' || urlRichStored.stored !== null) {
+        throw new Error(`Expected ?perf=rich override without persisting localStorage, got ${JSON.stringify(urlRichStored)}`);
+      }
+      await p.goto(idUrl + '?perf=lite', { waitUntil: 'networkidle0' });
+      const urlLiteStored = await p.evaluate(() => ({
+        perfAttr: document.documentElement.getAttribute('data-perf'),
+        stored: localStorage.getItem('perf')
+      }));
+      if (urlLiteStored.perfAttr !== 'lite' || urlLiteStored.stored !== null) {
+        throw new Error(`Expected ?perf=lite override without persisting localStorage, got ${JSON.stringify(urlLiteStored)}`);
+      }
       await p.goto(idUrl + '?perf=full', { waitUntil: 'networkidle0' });
       await p.waitForFunction(() => document.documentElement.classList.contains('lenis'), { timeout: 4000 });
       const urlOverrideStored = await p.evaluate(() => ({
@@ -436,11 +454,11 @@ async function run() {
         };
       });
       p.off('pageerror', onIoErr);
-      if (ioFailState.tier !== 'lite' || ioFailState.hiddenCount !== 0 || ioPageErrors.length !== 0) {
+      if (ioFailState.tier !== 'rich' || ioFailState.hiddenCount !== 0 || ioPageErrors.length !== 0) {
         throw new Error(`W4 IO fallback failed: state=${JSON.stringify(ioFailState)} errors=${JSON.stringify(ioPageErrors)}`);
       }
 
-      // W4.2 + W4.3: Dynamic resize 1440 (full) -> 390 (lite) tears down Lenis/ScrollTriggers cleanly + pageshow bfcache restore
+      // W4.2 + W4.3: Dynamic resize 1440 (full) -> 390 (rich) tears down Lenis/ScrollTriggers cleanly + pageshow bfcache restore
       const cleanPage = await browser.newPage();
       await cleanPage.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
       await cleanPage.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
@@ -448,7 +466,7 @@ async function run() {
       await cleanPage.waitForFunction(() => Boolean(window.__smoothScroll?.getDebugInfo?.().hasLenis), { timeout: 5000 });
       await cleanPage.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
       await cleanPage.waitForFunction(
-        () => document.documentElement.getAttribute('data-perf') === 'lite' && !window.__smoothScroll?.getDebugInfo?.().hasLenis,
+        () => document.documentElement.getAttribute('data-perf') === 'rich' && !window.__smoothScroll?.getDebugInfo?.().hasLenis,
         { timeout: 3000 }
       );
       await cleanPage.evaluate(() => {
@@ -462,13 +480,30 @@ async function run() {
         ).length
       }));
       if (
-        afterResizeBf.debug?.tier !== 'lite' ||
+        afterResizeBf.debug?.tier !== 'rich' ||
         afterResizeBf.debug?.hasLenis ||
         afterResizeBf.debug?.scrollTriggers !== 0 ||
         afterResizeBf.hiddenCount !== 0
       ) {
         throw new Error(`W4 resize/bfcache failed: ${JSON.stringify(afterResizeBf)}`);
       }
+
+      // Verify governor downgrade persistence (1 -> 2 -> 3) in sessionStorage without flapping
+      await cleanPage.evaluate(() => {
+        window.__smoothScroll?.applyGovernorLevel?.(1);
+        window.__smoothScroll?.applyGovernorLevel?.(2);
+        window.__smoothScroll?.applyGovernorLevel?.(3);
+      });
+      await cleanPage.reload({ waitUntil: 'networkidle0' });
+      const govReload = await cleanPage.evaluate(() => ({
+        tier: document.documentElement.getAttribute('data-perf'),
+        storedGov: sessionStorage.getItem('perf_gov_level')
+      }));
+      if (govReload.tier !== 'lite' || govReload.storedGov !== '3') {
+        throw new Error(`Expected governor downgrade persistence across reload, got ${JSON.stringify(govReload)}`);
+      }
+      await cleanPage.evaluate(() => sessionStorage.removeItem('perf_gov_level'));
+      await cleanPage.reload({ waitUntil: 'networkidle0' });
 
       // W4.4: 3x open/close cycles of ProjectModal, CommandPalette, and mobile drawer -> scrollLockCount === 0 & focus restored
       for (let cycle = 0; cycle < 3; cycle++) {
