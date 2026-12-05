@@ -264,7 +264,7 @@ export function openCommandPalette(
     input.focus();
     const panel = dialog.firstElementChild;
     if (panel) {
-      void lazyAnimate(panel, { opacity: [0.3, 1], filter: ['blur(6px)', 'blur(0px)'], transform: ['translateY(8px) scale(0.985)', 'translateY(0) scale(1)'] }, { duration: 0.22 });
+      void lazyAnimate(panel, { opacity: [0.3, 1], transform: ['translateY(8px) scale(0.985)', 'translateY(0) scale(1)'] }, { duration: 0.22 });
     }
   }
 }

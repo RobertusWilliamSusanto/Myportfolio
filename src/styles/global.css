@@ -279,8 +279,7 @@ html.light .bg-noise {
   border-bottom: 1px solid transparent;
   transition:
     background-color 280ms var(--ease-standard),
-    border-color 280ms var(--ease-standard),
-    backdrop-filter 280ms var(--ease-standard);
+    border-color 280ms var(--ease-standard);
 }
 
 .site-header.is-scrolled {
@@ -289,6 +288,40 @@ html.light .bg-noise {
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   box-shadow: inset 0 1px 0 var(--specular-top), var(--elevation-nav);
+}
+
+/* Lite-tier GPU readback avoidance: solid tinted glass instead of expensive backdrop-filter & SVG noise */
+html[data-perf="lite"] .surface-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgba(11, 42, 32, 0.94);
+}
+
+html[data-perf="lite"].light .surface-glass {
+  background-color: rgba(255, 255, 255, 0.94);
+}
+
+html[data-perf="lite"] .site-header.is-scrolled,
+html[data-perf="lite"] #bottom-nav,
+html[data-perf="lite"] #mobile-drawer {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgba(5, 19, 14, 0.96);
+}
+
+html[data-perf="lite"].light .site-header.is-scrolled,
+html[data-perf="lite"].light #bottom-nav,
+html[data-perf="lite"].light #mobile-drawer {
+  background-color: rgba(244, 250, 247, 0.96);
+}
+
+html[data-perf="lite"] [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-perf="lite"] .bg-noise {
+  display: none;
 }
 
 /* Studio Framing for Hero Portrait */

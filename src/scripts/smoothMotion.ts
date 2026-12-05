@@ -308,14 +308,14 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
       if (heroText) {
         heroTl.to(
           heroText,
-          { y: -52, scale: 0.96, opacity: 0.22, filter: 'blur(6px)', ease: 'none' },
+          { y: -52, scale: 0.96, opacity: 0.22, ease: 'none' },
           0
         );
       }
       if (heroPortrait) {
         heroTl.to(
           heroPortrait,
-          { y: -92, scale: 0.96, opacity: 0.22, filter: 'blur(6px)', ease: 'none' },
+          { y: -92, scale: 0.96, opacity: 0.22, ease: 'none' },
           0
         );
       }
@@ -365,7 +365,7 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
   }
 
   if (standaloneSections.length > 0) {
-    gsap.set(standaloneSections, { opacity: 0, y: 40, scale: 0.98, filter: 'blur(10px)' });
+    gsap.set(standaloneSections, { opacity: 0, y: 40, scale: 0.98, filter: 'blur(4px)' });
     standaloneSections.forEach((el) => {
       ScrollTrigger.create({
         trigger: el,
@@ -394,7 +394,7 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
   }
 
   if (batchGroupEls.length > 0) {
-    gsap.set(batchGroupEls, { opacity: 0, y: 40, scale: 0.98, filter: 'blur(10px)' });
+    gsap.set(batchGroupEls, { opacity: 0, y: 40, scale: 0.98, filter: 'blur(4px)' });
     ScrollTrigger.batch(batchGroupEls, {
       interval: 0.05,
       start: 'top 90%',
