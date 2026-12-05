@@ -148,7 +148,7 @@ function initMainUi(): void {
   const drawerLinks = drawer ? drawer.querySelectorAll('a') : [];
 
   const openDrawer = () => {
-    if (drawer) {
+    if (drawer && drawer.classList.contains('hidden')) {
       drawer.classList.remove('hidden');
       drawer.setAttribute('aria-hidden', 'false');
       window.__smoothScroll?.stop();
@@ -157,7 +157,7 @@ function initMainUi(): void {
   };
 
   const closeDrawer = () => {
-    if (drawer) {
+    if (drawer && !drawer.classList.contains('hidden')) {
       drawer.classList.add('hidden');
       drawer.setAttribute('aria-hidden', 'true');
       window.__smoothScroll?.start();
@@ -301,24 +301,26 @@ function initMainUi(): void {
   );
 
   const sectionIds = ['about', 'projects', 'experience', 'skills', 'education', 'contact'];
-  if ('IntersectionObserver' in window) {
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActive(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: '-20% 0px -60% 0px'
-      }
-    );
+  if (typeof IntersectionObserver === 'function') {
+    try {
+      const navObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setActive(entry.target.id);
+            }
+          });
+        },
+        {
+          rootMargin: '-20% 0px -60% 0px'
+        }
+      );
 
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) navObserver.observe(el);
-    });
+      sectionIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) navObserver.observe(el);
+      });
+    } catch {}
   }
 }
 

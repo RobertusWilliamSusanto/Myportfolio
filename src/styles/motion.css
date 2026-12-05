@@ -582,6 +582,7 @@ html[data-motion="reduced"] .hover-lift {
   transform: none !important;
   will-change: auto !important;
 }
+html[data-motion="reduced"] #projects-grid .card-interactive > *,
 html[data-motion="reduced"] #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
   transition: none !important;
   opacity: 1 !important;

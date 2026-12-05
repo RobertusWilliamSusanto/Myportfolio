@@ -410,6 +410,95 @@ async function run() {
       await p.click('#cmd-opt-act-motion');
       await p.waitForFunction(() => document.documentElement.classList.contains('lenis') && document.documentElement.getAttribute('data-motion') !== 'reduced', { timeout: 3000 });
       console.log('  ✓ No-JS SSR fallback, 360/390/768/1440 responsive checks, sibling spotlight & opt-in motion toggle passed');
+
+      // W4.1: IO throwing on mobile lite -> 0 hidden sections and 0 uncaught errors
+      const ioPageErrors = [];
+      const onIoErr = (err) => ioPageErrors.push(err.message);
+      p.on('pageerror', onIoErr);
+      await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+      await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+      await p.evaluateOnNewDocument(() => {
+        localStorage.removeItem('perf');
+        localStorage.removeItem('motion');
+        window.IntersectionObserver = function () {
+          throw new Error('Simulated IO failure');
+        };
+      });
+      await p.goto(idUrl, { waitUntil: 'networkidle0' });
+      await new Promise((r) => setTimeout(r, 650));
+      const ioFailState = await p.evaluate(() => {
+        const hidden = Array.from(document.querySelectorAll('section, .scroll-reveal')).filter(
+          (el) => Number.parseFloat(getComputedStyle(el).opacity) < 0.99
+        );
+        return {
+          tier: document.documentElement.getAttribute('data-perf'),
+          hiddenCount: hidden.length
+        };
+      });
+      p.off('pageerror', onIoErr);
+      if (ioFailState.tier !== 'lite' || ioFailState.hiddenCount !== 0 || ioPageErrors.length !== 0) {
+        throw new Error(`W4 IO fallback failed: state=${JSON.stringify(ioFailState)} errors=${JSON.stringify(ioPageErrors)}`);
+      }
+
+      // W4.2 + W4.3: Dynamic resize 1440 (full) -> 390 (lite) tears down Lenis/ScrollTriggers cleanly + pageshow bfcache restore
+      const cleanPage = await browser.newPage();
+      await cleanPage.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+      await cleanPage.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
+      await cleanPage.goto(idUrl, { waitUntil: 'networkidle0' });
+      await cleanPage.waitForFunction(() => Boolean(window.__smoothScroll?.getDebugInfo?.().hasLenis), { timeout: 5000 });
+      await cleanPage.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+      await cleanPage.waitForFunction(
+        () => document.documentElement.getAttribute('data-perf') === 'lite' && !window.__smoothScroll?.getDebugInfo?.().hasLenis,
+        { timeout: 3000 }
+      );
+      await cleanPage.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      });
+      await new Promise((r) => setTimeout(r, 100));
+      const afterResizeBf = await cleanPage.evaluate(() => ({
+        debug: window.__smoothScroll?.getDebugInfo?.(),
+        hiddenCount: Array.from(document.querySelectorAll('section, .scroll-reveal')).filter(
+          (el) => Number.parseFloat(getComputedStyle(el).opacity) < 0.99
+        ).length
+      }));
+      if (
+        afterResizeBf.debug?.tier !== 'lite' ||
+        afterResizeBf.debug?.hasLenis ||
+        afterResizeBf.debug?.scrollTriggers !== 0 ||
+        afterResizeBf.hiddenCount !== 0
+      ) {
+        throw new Error(`W4 resize/bfcache failed: ${JSON.stringify(afterResizeBf)}`);
+      }
+
+      // W4.4: 3x open/close cycles of ProjectModal, CommandPalette, and mobile drawer -> scrollLockCount === 0 & focus restored
+      for (let cycle = 0; cycle < 3; cycle++) {
+        await cleanPage.focus('#cmd-palette-open');
+        await cleanPage.click('#cmd-palette-open');
+        await cleanPage.waitForSelector('#cmd-palette-dialog[open]', { timeout: 3000 });
+        await cleanPage.click('#cmd-palette-close');
+        await cleanPage.waitForFunction(() => !document.getElementById('cmd-palette-dialog')?.hasAttribute('open'), { timeout: 2000 });
+
+        await cleanPage.evaluate(() => document.querySelector('#projects [data-project-trigger]')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await cleanPage.click('#projects [data-project-trigger]');
+        await cleanPage.waitForSelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)', { timeout: 3000 });
+        await cleanPage.keyboard.press('Escape');
+        await cleanPage.waitForFunction(() => !document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)'), { timeout: 2000 });
+
+        await cleanPage.click('#mobile-drawer-open');
+        await cleanPage.waitForFunction(() => !document.getElementById('mobile-drawer')?.classList.contains('hidden'), { timeout: 2000 });
+        await cleanPage.click('#mobile-drawer-close');
+        await cleanPage.waitForFunction(() => document.getElementById('mobile-drawer')?.classList.contains('hidden'), { timeout: 2000 });
+      }
+      const lockState = await cleanPage.evaluate(() => ({
+        debug: window.__smoothScroll?.getDebugInfo?.(),
+        activeId: document.activeElement?.id || null,
+        modalLockedClass: document.documentElement.classList.contains('modal-scroll-locked')
+      }));
+      if (lockState.debug?.scrollLockCount !== 0 || lockState.modalLockedClass || lockState.activeId !== 'mobile-drawer-open') {
+        throw new Error(`W4 scrollLockCount/focus restore failed: ${JSON.stringify(lockState)}`);
+      }
+      await cleanPage.close();
+      console.log('  ✓ W4 tier robustness (IO fallback, 1440->390 teardown, pageshow bfcache, 3x scrollLockCount=0) passed');
     } finally {
       await browser.close();
     }
