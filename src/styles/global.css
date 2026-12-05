@@ -97,6 +97,15 @@
   --stagger-step: 60ms;
   --motion-distance-sm: 8px;
   --motion-distance-md: 16px;
+  /* Shared Rich + Full Tier Motion Spec Tokens (docs/MOTION_SPEC.md) */
+  --motion-ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-reveal-duration: 560ms;
+  --motion-reveal-y: 22px;
+  --motion-reveal-scale: 0.985;
+  --motion-reveal-blur: 6px;
+  --motion-stagger: 55ms;
+  --motion-hero-duration: 480ms;
+  --motion-scrub: 0.35;
 }
 
 html.light {

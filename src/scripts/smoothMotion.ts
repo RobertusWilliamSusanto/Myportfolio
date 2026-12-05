@@ -345,7 +345,7 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
           trigger: heroEl,
           start: 'top top',
           end: 'bottom top',
-          scrub: 0.85
+          scrub: 0.35
         }
       });
       if (heroText) {
@@ -408,8 +408,13 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
   }
 
   if (standaloneSections.length > 0) {
-    gsap.set(standaloneSections, { opacity: 0, y: 40, scale: 0.98, filter: 'blur(4px)' });
+    gsap.set(standaloneSections, { opacity: 0, y: 22, scale: 0.985 });
     standaloneSections.forEach((el) => {
+      const canBlur =
+        el.tagName !== 'SECTION' &&
+        el.getAttribute('data-domain') !== 'ai' &&
+        !el.querySelector('picture');
+      if (canBlur) gsap.set(el, { filter: 'blur(6px)' });
       ScrollTrigger.create({
         trigger: el,
         start: 'top 90%',
@@ -421,9 +426,9 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
             opacity: 1,
             y: 0,
             scale: 1,
-            filter: 'blur(0px)',
-            willChange: 'transform, opacity',
-            duration: 0.85,
+            ...(canBlur ? { filter: 'blur(0px)' } : {}),
+            willChange: canBlur ? 'transform, opacity, filter' : 'transform, opacity',
+            duration: 0.56,
             ease: 'power3.out',
             overwrite: 'auto',
             clearProps: 'transform,opacity,filter,willChange',
@@ -437,7 +442,11 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
   }
 
   if (batchGroupEls.length > 0) {
-    gsap.set(batchGroupEls, { opacity: 0, y: 40, scale: 0.98, filter: 'blur(4px)' });
+    const blurTargets = batchGroupEls.filter(
+      (el) => el.tagName !== 'SECTION' && el.getAttribute('data-domain') !== 'ai' && !el.querySelector('picture')
+    );
+    gsap.set(batchGroupEls, { opacity: 0, y: 22, scale: 0.985 });
+    if (blurTargets.length > 0) gsap.set(blurTargets, { filter: 'blur(6px)' });
     ScrollTrigger.batch(batchGroupEls, {
       interval: 0.05,
       start: 'top 90%',
@@ -446,14 +455,15 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
         triggers.forEach((t) => t.kill());
         const targets = (batch as HTMLElement[]).filter((item) => !item.classList.contains('revealed'));
         if (targets.length === 0) return;
+        const cappedStagger = targets.length > 6 ? 0.275 / Math.max(targets.length - 1, 1) : 0.055;
         gsap.to(targets, {
           opacity: 1,
           y: 0,
           scale: 1,
           filter: 'blur(0px)',
           willChange: 'transform, opacity',
-          duration: 0.85,
-          stagger: { each: 0.085, from: 'start' },
+          duration: 0.56,
+          stagger: { each: cappedStagger, from: 'start' },
           ease: 'power3.out',
           overwrite: 'auto',
           clearProps: 'transform,opacity,filter,willChange',
@@ -479,7 +489,7 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
           trigger: timelineTrackGroup,
           start: 'top 76%',
           end: 'bottom 68%',
-          scrub: 0.5
+          scrub: 0.35
         }
       }
     );

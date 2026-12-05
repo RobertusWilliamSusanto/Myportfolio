@@ -15,12 +15,12 @@
 
 .hero-word-inner {
   display: inline-block;
-  animation: hero-word-slide var(--duration-hero) var(--ease-standard) both;
+  animation: hero-word-slide var(--motion-hero-duration) var(--motion-ease-cinematic) both;
 }
 
 .hero-word:nth-child(1) .hero-word-inner { animation-delay: 0ms; }
-.hero-word:nth-child(2) .hero-word-inner { animation-delay: 80ms; }
-.hero-word:nth-child(3) .hero-word-inner { animation-delay: 160ms; }
+.hero-word:nth-child(2) .hero-word-inner { animation-delay: 55ms; }
+.hero-word:nth-child(3) .hero-word-inner { animation-delay: 110ms; }
 
 @keyframes hero-word-slide {
   0% { transform: translateY(105%); opacity: 0; }
@@ -77,9 +77,9 @@ html[data-reduce-auto="true"] #hero-scroll-cue svg {
   border-right: 2px solid var(--secondary);
   clip-path: inset(0 100% 0 0);
   animation:
-    type-mono 0.55s steps(36, end) 0.1s forwards,
-    caret-blink 0.6s step-end 2 0.1s,
-    caret-hide 0.01s 0.75s forwards;
+    type-mono 0.45s steps(36, end) 0.08s forwards,
+    caret-blink 0.45s step-end 2 0.08s,
+    caret-hide 0.01s 0.65s forwards;
 }
 
 @keyframes type-mono {
@@ -98,7 +98,7 @@ html[data-reduce-auto="true"] #hero-scroll-cue svg {
 
 /* Non-LCP Hero subtle entrance (status pill & CTAs only; LCP subtitle & portrait stay opacity: 1) */
 .hero-settle {
-  animation: hero-settle-in var(--duration-slow) var(--ease-standard) var(--hero-delay, 0ms) both;
+  animation: hero-settle-in 460ms var(--motion-ease-cinematic) var(--hero-delay, 0ms) both;
 }
 
 @keyframes hero-settle-in {
@@ -111,7 +111,7 @@ html[data-reduce-auto="true"] #hero-scroll-cue svg {
     white-space: normal;
     border-right: none;
     clip-path: none;
-    animation: fade-in-mono 0.6s var(--ease-standard) 0.5s both;
+    animation: fade-in-mono 0.38s var(--motion-ease-cinematic) 0.16s both;
   }
   @keyframes fade-in-mono {
     from { opacity: 0; }
