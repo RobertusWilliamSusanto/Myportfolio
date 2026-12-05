@@ -146,15 +146,17 @@
       counterObserver.observe(metricCounter);
     }
 
-    // 4. Pause looping status dot pulse when off-viewport
+    // 4. Pause looping hero animations (status dot pulse & scroll cue bounce) when off-viewport
     var statusDot = document.querySelector('.status-dot-pulse');
-    if (statusDot && 'IntersectionObserver' in window) {
+    var scrollCue = document.getElementById('hero-scroll-cue');
+    if ((statusDot || scrollCue) && 'IntersectionObserver' in window) {
       var pulseObserver = new IntersectionObserver(function(entries) {
         for (var i = 0; i < entries.length; i++) {
-          statusDot.classList.toggle('is-paused', !entries[i].isIntersecting || isMotionReduced());
+          entries[i].target.classList.toggle('is-paused', !entries[i].isIntersecting || isMotionReduced());
         }
       }, { threshold: 0.05 });
-      pulseObserver.observe(statusDot);
+      if (statusDot) pulseObserver.observe(statusDot);
+      if (scrollCue) pulseObserver.observe(scrollCue);
     }
   });
 })();

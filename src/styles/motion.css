@@ -49,8 +49,11 @@
 
 .hero-status-pill:hover .status-dot-pulse::after,
 .hero-status-pill:focus-within .status-dot-pulse::after,
-.status-dot-pulse.is-paused::after {
-  animation-play-state: paused;
+.status-dot-pulse.is-paused::after,
+#hero-scroll-cue.is-hidden svg,
+#hero-scroll-cue.is-paused svg,
+html[data-motion="reduced"] #hero-scroll-cue svg {
+  animation-play-state: paused !important;
 }
 
 @keyframes dot-pulse-ring {
@@ -191,6 +194,14 @@ html[data-perf="lite"] .timeline-progress-fill.revealed {
 html.modal-scroll-locked {
   overflow: clip;
 }
+
+/* --- Below-the-fold layout/paint skipping via content-visibility --- */
+#about { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+#projects { content-visibility: auto; contain-intrinsic-size: auto 1800px; }
+#experience { content-visibility: auto; contain-intrinsic-size: auto 950px; }
+#skills { content-visibility: auto; contain-intrinsic-size: auto 620px; }
+#education { content-visibility: auto; contain-intrinsic-size: auto 520px; }
+#contact { content-visibility: auto; contain-intrinsic-size: auto 380px; }
 
 /* --- E5: Scroll Progress, Timeline, Spotlight & Lift --- */
 .hero-glow {
