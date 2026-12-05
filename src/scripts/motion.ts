@@ -3,7 +3,10 @@
  * Gated to data-perf="full" for pointer effects; pauses infinite hero animations offscreen.
  */
 function isMotionReduced(): boolean {
-  return document.documentElement.getAttribute('data-motion') === 'reduced';
+  return (
+    document.documentElement.getAttribute('data-motion') === 'reduced' ||
+    document.documentElement.getAttribute('data-reduce-auto') === 'true'
+  );
 }
 
 function initInteractiveMotion(): void {
@@ -124,54 +127,58 @@ function initInteractiveMotion(): void {
 
   // 3. Optional Counter for YOLO Metric (>90% Evaluation)
   const metricCounter = document.getElementById('yolo-precision-counter');
-  if (metricCounter && 'IntersectionObserver' in window) {
-    const counterObserver = new IntersectionObserver(
-      (entries, observer) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          observer.unobserve(entry.target);
-          if (isMotionReduced()) {
-            metricCounter.textContent = '>90% EVALUATION';
-            return;
-          }
-          const targetNum = 90;
-          const duration = 800;
-          let startTime: number | null = null;
-
-          const step = (timestamp: number) => {
-            if (startTime === null) startTime = timestamp;
-            const progress = Math.min((timestamp - startTime) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            const current = Math.floor(eased * targetNum);
-            metricCounter.textContent = `>${current}% EVALUATION`;
-            if (progress < 1) {
-              requestAnimationFrame(step);
-            } else {
+  if (metricCounter && typeof IntersectionObserver === 'function') {
+    try {
+      const counterObserver = new IntersectionObserver(
+        (entries, observer) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            if (isMotionReduced()) {
               metricCounter.textContent = '>90% EVALUATION';
+              return;
             }
-          };
-          requestAnimationFrame(step);
-        }
-      },
-      { threshold: 0.2 }
-    );
-    counterObserver.observe(metricCounter);
+            const targetNum = 90;
+            const duration = 800;
+            let startTime: number | null = null;
+
+            const step = (timestamp: number) => {
+              if (startTime === null) startTime = timestamp;
+              const progress = Math.min((timestamp - startTime) / duration, 1);
+              const eased = 1 - Math.pow(1 - progress, 3);
+              const current = Math.floor(eased * targetNum);
+              metricCounter.textContent = `>${current}% EVALUATION`;
+              if (progress < 1) {
+                requestAnimationFrame(step);
+              } else {
+                metricCounter.textContent = '>90% EVALUATION';
+              }
+            };
+            requestAnimationFrame(step);
+          }
+        },
+        { threshold: 0.2 }
+      );
+      counterObserver.observe(metricCounter);
+    } catch {}
   }
 
   // 4. Pause looping hero animations (status dot pulse & scroll cue bounce) when off-viewport
   const statusDot = document.querySelector<HTMLElement>('.status-dot-pulse');
   const scrollCue = document.getElementById('hero-scroll-cue');
-  if ((statusDot || scrollCue) && 'IntersectionObserver' in window) {
-    const pulseObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          entry.target.classList.toggle('is-paused', !entry.isIntersecting || isMotionReduced());
-        }
-      },
-      { threshold: 0.05 }
-    );
-    if (statusDot) pulseObserver.observe(statusDot);
-    if (scrollCue) pulseObserver.observe(scrollCue);
+  if ((statusDot || scrollCue) && typeof IntersectionObserver === 'function') {
+    try {
+      const pulseObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            entry.target.classList.toggle('is-paused', !entry.isIntersecting || isMotionReduced());
+          }
+        },
+        { threshold: 0.05 }
+      );
+      if (statusDot) pulseObserver.observe(statusDot);
+      if (scrollCue) pulseObserver.observe(scrollCue);
+    } catch {}
   }
 }
 

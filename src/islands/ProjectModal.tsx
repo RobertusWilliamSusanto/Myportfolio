@@ -30,6 +30,7 @@ function readModalCatalog(propCatalog?: ModalProjectItem[]): ModalProjectItem[] 
 
 export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openSeq, setOpenSeq] = useState(0);
   const [activeTab, setActiveTab] = useState<ModalTab>('overview');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -105,12 +106,11 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   useEffect(() => {
     if (selectedId && dialogRef.current && !dialogRef.current.open) {
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
-      setActiveTab('overview');
       isOpenRef.current = true;
       dialogRef.current.showModal();
       window.__smoothScroll?.stop();
     }
-  }, [selectedId]);
+  }, [selectedId, openSeq]);
 
   useEffect(() => {
     const allowedIds = new Set(
@@ -124,8 +124,11 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
         const pid = target.getAttribute('data-project-trigger');
         if (pid && (allowedIds.size === 0 || allowedIds.has(pid))) {
           e.preventDefault();
+          if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
           lastTriggerRef.current = target;
+          setActiveTab('overview');
           setSelectedId(pid);
+          setOpenSeq((n) => n + 1);
         }
       }
     };

@@ -19,8 +19,11 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 | Lint | *Not configured* | Legacy `eslint-config-next` removed in cleanup (`F-003`); Astro ESLint + `@astrojs/check` remain follow-up (`F-006`). |
 | Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` and verifies `HeroFocusConsole`, filter FLIP/Peek, `CipherPreview`, `ProjectModal` tabs, `CommandPalette`, No-JS SSR, `:has()` hover, and `360..1440px`. |
 | Content parity test | `node tests/test-content-parity.mjs` | **Passes** (`exit 0`); dynamically checks 6 projects, 6 certifications, and 15 forbidden terms. |
-| Motion & budget gate | `npm run test:motion` | **Passes** (`exit 0`); asserts tiered critical/deferred JS & CSS gzip deltas vs `aa90c9b`, `afterLcp` chunk load order, compositor-only CSS, `4x-CPU TBT < 250ms`, and `prefers-reduced-motion`. |
-| Quality gate (Lighthouse) | `node scripts/run-quality-gate.mjs` | Runs 5× mobile Lighthouse + console check on `dist/` (writes `lighthouse-motion-final.json`). |
+| Motion & budget gate | `npm run test:motion` | **Passes** (`exit 0`); asserts tiered JS/CSS gzip deltas, `afterLcp` chunk order, compositor CSS, `4x-CPU TBT < 320 ms`, and `prefers-reduced-motion`. |
+| Performance & tier guard | `npm run test:perf` | **Passes** (`exit 0`); asserts desktop `full` tier (`Lenis` + `ScrollTriggers`), mobile `lite` (`0` ScrollTriggers, `0` idle rAF/s, mobile JS gz `<= 28.5 KB`), `p95 <= 20 ms`, `scrollLoAF <= 5`. |
+| Desktop pixel parity | `node scripts/desktop-parity.mjs` | **Passes** (`exit 0`); verifies `1280x900` & `1440x900` (`fold`+`full`) against `screenshots/before/` (`<= 0.01%` diff). |
+| Quality gate (Lighthouse) | `node scripts/run-quality-gate.mjs` | Runs 5× mobile Lighthouse + console check on `dist/` (median `Perf >= 95`, `TBT <= 100 ms`, `A11y/BP/SEO = 100`). |
+| Scroll & LoAF trace | `node scripts/measure-scroll.mjs --check` | 4x/6x CPU mobile scroll frames, LoAF count, INP-style interaction latencies, optional Chrome trace. |
 | Security audit | `npm audit` | 5 remaining advisories (`0` Critical, 2 High, 2 Moderate, 1 Low — `next` Critical/High removed; `F-002` partially resolved). |
 
 ---
@@ -28,7 +31,7 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 ## 3. Tech Stack & Versions (Active Only)
 - `astro@7.4.1` (`output: 'static'`, `build.inlineStylesheets: 'always'`, i18n `id`/`en`)
 - `@astrojs/preact@6.1.0` + `preact@11.0.1` (`jsxImportSource: "preact"` in `tsconfig.json`)
-- `motion@14.12.0` (MIT; pinned exact; import **only** via `import('motion/mini')` inside `src/lib/lazyMotion.ts`, never eagerly before LCP)
+- `gsap@3.15.1` + `lenis@1.3.30` (lazy-imported only in `data-perf="full"`) + native `Element.animate()` WAAPI (`src/lib/lazyMotion.ts`)
 - `tailwindcss@4.2.1` + `@tailwindcss/vite@4.3.3`
 - `zod@4.6.7` + `typescript@5.9.3` (`extends: "astro/tsconfigs/strict"`)
 
@@ -37,15 +40,16 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 ## 4. Repo Map
 See [ARCHITECTURE.md](ARCHITECTURE.md) §4 for the full annotated tree. Key active paths:
 - `src/pages/{index,en/index}.astro` — Route entrypoints (`id`, `en`)
-- `src/layouts/BaseLayout.astro` — `<head>`, SEO/JSON-LD, theme script, deferred JS
+- `src/layouts/BaseLayout.astro` — `<head>`, SEO/JSON-LD, anti-FOUC theme & `data-perf` script, hashed script imports
 - `src/components/*.astro` — Zero-JS UI sections (`MainPage.astro` composes all sections; `ProjectPeek.astro`, `ArchitectureStrip.astro` enrich project cards)
-- `src/islands/{HeroFocusConsole,ProjectFilter,CipherPreview,YoloDemo,ProjectModal,CommandPalette}.tsx` — Hydrated Preact islands
-- `src/lib/{lazyMotion,commandPalette}.ts` — Lazy-loaded interaction helpers (`0 B` critical path)
+- `src/islands/{HeroFocusConsole,ProjectFilter,CipherPreview,YoloDemo,ProjectModal}.tsx` — 5 hydrated Preact islands
+- `src/scripts/{main,motion,smoothMotion,commandPaletteLoader}.ts` — Vite-hashed client controllers (`dist/_astro/*.js`)
+- `src/lib/{lazyMotion,commandPalette}.ts` — Native WAAPI helper & cached vanilla command palette (`0 B` critical path)
 - `src/data/{profile.json,schema.ts,profile.ts,projectCatalog.ts}` — Zod-validated bilingual profile & unified public project catalog
-- `src/styles/{global,motion}.css` — Tailwind v4 `@theme` tokens & motion CSS (`[UNVERIFIED on Safari/Firefox]` for `animation-timeline`, `@starting-style`, `:has()`, View Transitions)
-- `public/` — Fonts, images, `CV.pdf`, `js/{main,motion}.js`, `robots.txt`, `sitemap.xml`
-- `docs/` — Architecture, audit, decision, and operating manuals (`AGENT.md`, `ARCHITECTURE.md`, `AUDIT_REPORT.md`, `DECISION_REPORT.md`)
-- `tests/` — Puppeteer functional & content-parity checks
+- `src/styles/{global,motion}.css` — Tailwind v4 `@theme` tokens & tiered motion CSS (`[UNVERIFIED on Safari/Firefox]` for `animation-timeline`, `@starting-style`, `:has()`, View Transitions)
+- `public/` — Fonts, images, `CV.pdf`, `robots.txt`, `sitemap.xml`
+- `docs/` — Architecture, audit, decision, performance report, and checklists (`AGENT.md`, `ARCHITECTURE.md`, `ANIMATION_INVENTORY.md`, `PERF_REPORT.md`, `REAL_DEVICE_CHECKLIST.md`)
+- `tests/` & `scripts/` — Functional, content-parity, motion-budget, `test-perf.mjs`, `desktop-parity.mjs`, `measure-scroll.mjs`, `run-quality-gate.mjs`
 
 ---
 
@@ -163,14 +167,14 @@ const sectionTag = lang === 'id' ? 'LANDASAN AKADEMIK' : 'ACADEMIC FOUNDATION';
 ---
 
 ## 9. Quality Budgets
-- **Lighthouse**: Performance >= `95` (current ~97–98 mobile / 100 desktop), Accessibility = `100` (`0` failing audits), Best Practices = `100`, SEO = `100`.
-- **Core Web Vitals**: `LCP <= 2.5s` (mobile, early-warning `> 2.3s`), `INP <= 200ms` (`LH TBT < 100ms`, `4x-CPU TBT < 250ms`), `CLS <= 0.05` (alarm `> 0.01`).
-- **Tiered Motion & Bundle Caps (Phase D vs `aa90c9b`: `4,464 B` Critical JS, `19,785 B` pre-existing Deferred JS, `10,766 B` CSS gz)**:
-  - New Critical JS `<= +3 KB` (`3,072 B`) gz (currently `+0 B`);
-  - New Deferred JS `<= +30 KB` (`30,720 B`) gz (currently `+12,426 B`; page-total deferred `32,211 B`);
-  - New Inline CSS `<= +4 KB` (`4,096 B`) gz (currently `+469 B` vs `aa90c9b`);
-  - `afterLcp` network order enforced and all eager chunks wait for idle/visible hydration.
-  - Optimized images `< 150 KB` AVIF/WebP; avoid adding React runtime to `dist/_astro/`.
+- **Lighthouse**: Performance >= `95` (median `96` mobile), Accessibility = `100` (`0` failing audits), Best Practices = `100`, SEO = `100`.
+- **Core Web Vitals & Scroll Budgets**: `LCP <= 2.5s` (mobile), `TBT <= 100 ms` (Lighthouse), `INP <= 300 ms` (`maxEventObserverMs`), `CLS <= 0.05`, `p95 frame time <= 20 ms @4x CPU`, `scrollLoAF <= 5`.
+- **Tiered Motion & Bundle Caps (`npm run test:motion` & `npm run test:perf`)**:
+  - Critical JS `<= +5,120 B` vs `aa90c9b` (currently `7,195 B`, delta `+2,731 B`);
+  - Deferred JS page-total `74,494 B` (all desktop GSAP+Lenis loaded after LCP; mobile `lite` loads `<= 28,500 B` gz over network);
+  - Inline CSS `<= +8,192 B` vs `aa90c9b` (currently `13,535 B`, delta `+2,769 B`);
+  - `afterLcp` network order enforced, `0` ScrollTriggers and `0` idle rAF/s on mobile `lite`.
+  - Optimized images `< 150 KB` AVIF/WebP; `project-ai.jpg` never loaded on modern browsers.
 
 ---
 

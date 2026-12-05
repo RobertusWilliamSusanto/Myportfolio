@@ -40,6 +40,8 @@ function initCommandPaletteLoader(): void {
   };
   document.querySelectorAll<HTMLElement>('[data-cmd-open]').forEach((btn) => {
     btn.addEventListener('pointerenter', prefetch, { once: true, passive: true });
+    btn.addEventListener('pointerdown', prefetch, { once: true, passive: true });
+    btn.addEventListener('touchstart', prefetch, { once: true, passive: true });
     btn.addEventListener('focusin', prefetch, { once: true, passive: true });
   });
 }

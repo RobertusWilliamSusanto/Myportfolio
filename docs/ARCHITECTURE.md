@@ -2,13 +2,13 @@
 
 ## 1. Purpose & Scope
 
-This repository hosts the active **Astro + Preact + Tailwind CSS v4** static portfolio site, its bilingual (`id`/`en`) data pipeline (`src/data/projectCatalog.ts`), selectively hydrated Preact islands (plus lazy `motion/mini`), static deployment on Vercel, and remaining legacy artifacts.
+This repository hosts the active **Astro + Preact + Tailwind CSS v4** static portfolio site, its bilingual (`id`/`en`) data pipeline (`src/data/projectCatalog.ts`), 5 selectively hydrated Preact islands, adaptive tiered motion (`full` = Lenis + GSAP ScrollTrigger on desktop; `lite` = native scroll + CSS `animation-timeline: view()` / WAAPI on mobile & reduced-motion), and static deployment on Vercel.
 
 ---
 
 ## 2. System Overview
 
-`robertus-portfolio` is a static, bilingual (Indonesian default `/`, English `/en`) personal portfolio website for Robertus William Susanto. At build time (`astro build`), Astro compiles `.astro` components and validates `src/data/profile.json` against a Zod schema (`src/data/schema.ts`), unifying public project specs via `src/data/projectCatalog.ts` to emit two self-contained static HTML pages (`dist/index.html` and `dist/en/index.html`) with inlined CSS (`inlineStylesheets: 'always'`). Client-side interactivity is split between deferred vanilla JS scripts (`public/js/main.js`, `public/js/motion.js`), on-demand helpers (`src/lib/{lazyMotion,commandPalette}.ts`), and six selectively hydrated Preact islands (`HeroFocusConsole`, `ProjectFilter`, `CipherPreview`, `YoloDemo`, `ProjectModal`, `CommandPalette`).
+`robertus-portfolio` is a static, bilingual (Indonesian default `/`, English `/en`) personal portfolio website for Robertus William Susanto. At build time (`astro build`), Astro compiles `.astro` components and validates `src/data/profile.json` against a Zod schema (`src/data/schema.ts`), unifying public project specs via `src/data/projectCatalog.ts` to emit two self-contained static HTML pages (`dist/index.html` and `dist/en/index.html`) with inlined CSS (`inlineStylesheets: 'always'`). Client-side behavior is split between Vite-hashed scripts under `src/scripts/` (`main.ts`, `motion.ts`, `smoothMotion.ts`, `commandPaletteLoader.ts`), on-demand helpers (`src/lib/{lazyMotion,commandPalette}.ts`), and five selectively hydrated Preact islands (`HeroFocusConsole`, `ProjectFilter`, `CipherPreview`, `YoloDemo`, `ProjectModal`).
 
 ### Active Tech Stack (Verified Against `package-lock.json`)
 
@@ -16,7 +16,7 @@ This repository hosts the active **Astro + Preact + Tailwind CSS v4** static por
 | --- | --- | --- | --- | --- |
 | Static Framework | Astro | `^7.4.1` | `7.4.1` | Static HTML compilation & i18n routing (`src/pages/`) |
 | Interactive Islands | Preact + `@astrojs/preact` | `^11.0.1` / `^6.1.0` | `11.0.1` / `6.1.0` | Selective hydration (`client:visible`, `client:idle`) |
-| Lazy Motion Engine | `motion` (`motion/mini`) | `14.12.0` | `14.12.0` | Lazy-imported WAAPI micro-choreography (MIT) |
+| Motion & Scroll | GSAP + Lenis + Native WAAPI | `^3.15.1` / `^1.3.30` | `3.15.1` / `1.3.30` | `full`-tier desktop choreography + `src/lib/lazyMotion.ts` (`Element.animate()`) |
 | Styling | Tailwind CSS + `@tailwindcss/vite` | `^4` / `^4.3.3` | `4.2.1` / `4.3.3` | Design tokens (`@theme`) & utility CSS |
 | Schema Validation | Zod | `^4.6.7` | `4.6.7` | Build-time validation of `src/data/profile.json` |
 | Type Checking | TypeScript | `^5` | `5.9.3` | Strict TS config (`astro/tsconfigs/strict`) |
@@ -44,8 +44,8 @@ flowchart LR
   end
 
   subgraph Browser["Client Browser"]
-    DistHTML -->|"Inline script"| Theme["Theme (dark/light) + html.js"]
-    DistHTML -->|"defer"| VanillaJS["/js/main.js & /js/motion.js"]
+    DistHTML -->|"Inline script"| Theme["Theme + data-perf ('full'|'lite')"]
+    DistHTML -->|"Vite module"| HashedJS["/_astro/*.js (main, motion, smoothMotion, cmdLoader)"]
     DistAstro -->|"client:visible / client:idle"| Hydration["Preact Island Hydration"]
     Hydration -->|"data-active-filter / data-project-trigger"| DOM["Static Project Cards & <dialog>"]
   end
@@ -67,15 +67,16 @@ flowchart LR
 | `src/pages/` | File-based routes: `index.astro` (`lang="id"`), `en/index.astro` (`lang="en"`) | Entrypoints for `astro build` |
 | `src/layouts/BaseLayout.astro` | HTML shell, SEO/OG/Twitter/JSON-LD, font preload, inline anti-FOUC theme script, skip link, deferred scripts | Imported by `MainPage.astro` |
 | `src/components/` | 16 zero-JS `.astro` sections/partials (incl. `ProjectPeek.astro`, `ArchitectureStrip.astro`) + `MainPage.astro` + `ChatbotMount.astro` | Imported by `MainPage.astro`, `Navbar.astro`, `Projects.astro` |
-| `src/islands/` | 6 Preact `.tsx` interactive islands (`HeroFocusConsole`, `ProjectFilter`, `CipherPreview`, `YoloDemo`, `ProjectModal`, `CommandPalette`) | Hydrated in `Hero.astro`, `Projects.astro`, and `MainPage.astro` |
-| `src/lib/` | Lazy-loaded utilities (`lazyMotion.ts`, `commandPalette.ts`) | Dynamically imported on interaction; 0 B before LCP |
+| `src/islands/` | 5 Preact `.tsx` interactive islands (`HeroFocusConsole`, `ProjectFilter`, `CipherPreview`, `YoloDemo`, `ProjectModal`) | Hydrated in `Hero.astro`, `Projects.astro`, and `MainPage.astro` |
+| `src/scripts/` | Vite-hashed client controllers (`main.ts`, `motion.ts`, `smoothMotion.ts`, `commandPaletteLoader.ts`) | Bundled into `dist/_astro/*.js` with immutable hashes |
+| `src/lib/` | Cached utilities (`lazyMotion.ts`, `commandPalette.ts`) | Native WAAPI micro-animations & cached command palette `<dialog>` |
 | `src/data/` | `profile.json`, `schema.ts` (Zod), `profile.ts` (`ProfileSchema.parse`, `getLocalized`), `projectCatalog.ts` (`getPublicProjectCatalog`) | Imported by `BaseLayout`, `Hero`, `Projects`, `Experience`, `Skills`, `Education`, `MainPage` |
 | `src/styles/` | `global.css` (Tailwind v4 + `@font-face` + `@theme` tokens), `motion.css` (animations + filter rules) | `global.css` imported by `BaseLayout.astro` |
-| `public/` | Static assets copied directly to `dist/`: `fonts/`, `images/`, `js/{main,motion}.js`, `CV.pdf`, `robots.txt`, `sitemap.xml`, `favicon.ico`, plus fallback photos (`profile.png`, `project-ai.jpg`, `Kriptografi.jpg`, `project-todo.jpg`) | Served from `/` by Astro & Vercel |
+| `public/` | Static assets copied directly to `dist/`: `fonts/`, `images/`, `CV.pdf`, `robots.txt`, `sitemap.xml`, `favicon.ico`, plus fallback photos (`profile.png`, `project-ai.jpg`, `Kriptografi.jpg`, `project-todo.jpg`) | Served from `/` by Astro & Vercel |
 | `api/` | `api/README.md` reserving future Vercel serverless functions (e.g., AI chatbot) | Reserved; no active `.ts`/`.js` endpoints |
-| `docs/` | Technical documentation (`AGENT.md`, `ARCHITECTURE.md`, `AUDIT_REPORT.md`, `DECISION_REPORT.md`) | Human & AI onboarding/audit docs; zero runtime coupling |
-| `tests/` | `test-functional.mjs`, `test-content-parity.mjs`, `test-motion-budgets.mjs` (`npm run test:motion`), fixtures & allowlist | Executed via `node tests/...` and `npm run test:motion` |
-| `scripts/` | 4 QA/Lighthouse scripts (`run-quality-gate.mjs`, `run-gate.mjs`, `verify-final.mjs`, `capture-viewports.js`) | Executed manually; not wired into `npm test` |
+| `docs/` | Technical documentation (`AGENT.md`, `ARCHITECTURE.md`, `AUDIT_REPORT.md`, `DECISION_REPORT.md`, `ANIMATION_INVENTORY.md`, `PERF_REPORT.md`, `REAL_DEVICE_CHECKLIST.md`) | Human & AI onboarding/audit docs; zero runtime coupling |
+| `tests/` | `test-functional.mjs`, `test-content-parity.mjs`, `test-motion-budgets.mjs` (`npm run test:motion`), fixtures & allowlist | Executed via `npm test` and `npm run test:motion` |
+| `scripts/` | QA & perf scripts (`run-quality-gate.mjs`, `measure-scroll.mjs`, `test-perf.mjs`, `desktop-parity.mjs`, `run-gate.mjs`, `verify-final.mjs`) | Wired via `npm run test:perf` + CLI gates |
 | `dist/`, `.astro/`, `screenshots/` | Generated build outputs, Astro cache, and local screenshots (gitignored) | Generated locally |
 
 ---
@@ -99,12 +100,13 @@ flowchart LR
   - `HeroFocusConsole.tsx` (`client:idle` in `Hero.astro`): Interactive AI / Full-Stack focus switcher (`role="tablist"` + WAI-ARIA `ArrowLeft`/`ArrowRight`/`Home`/`End`), rendered statically via SSR so JS-off keeps the panel visible.
   - `ProjectFilter.tsx` (`client:visible` in `Projects.astro`): Computes domain counts dynamically from `[data-domain]` cards, slides a compositor `translate3d`/`scaleX` `.filter-indicator-pill`, runs `motion/mini` FLIP card transitions on interaction, listens for `ProjectPeek` `<details>` toggles, hides non-matching cards (`hidden` + `inert` + `aria-hidden="true"`), and announces filtered counts via `aria-live="polite"`.
   - `CipherPreview.tsx` (`client:visible` inside Card 3): Interactive classical-cipher sandbox (`role="radiogroup"` for Caesar/Vigenere/Affine with `[Edit Text]` lazy `<input>` trigger to keep initial TBT near zero).
-  - `YoloDemo.tsx` (`client:visible` in `Projects.astro`): Interactive drag/keyboard (`ArrowLeft`/`ArrowRight`) comparison slider using `clipPath: inset(0 0 0 ${sliderPos}%)` over two `<picture>` layers of `/project-ai.jpg`.
-  - `ProjectModal.tsx` (`client:idle` in `MainPage.astro`, receives `catalog={projectCatalog}`): Attaches a global `document` click listener for `[data-project-trigger]` attributes (`yolo`, `sibarista`, `kriptografi`, `portfolio`, `expense-tracker`, `partsbin`), opens `<dialog>` (`backdrop:bg-black/85`, no fullscreen backdrop blur) via `showModal()`, renders WAI-ARIA APG `Overview`/`Architecture`/`Stack` tabs with `lazyAnimate`, traps `Tab`/`Shift+Tab`, restores trigger focus on close, and animates via `@starting-style` + `transition-behavior: allow-discrete` (`[UNVERIFIED on Safari/Firefox]`).
-  - `CommandPalette.tsx` (`client:idle` in `MainPage.astro`, returns `null`): Prefetches `src/lib/commandPalette.ts` on pointer/focus of `#cmd-palette-open` and mounts an on-demand `<dialog>` command palette on click or `Ctrl/Cmd+K`, deriving project entries from `#projects-grid` DOM cards to avoid duplicating JSON in HTML.
-- **Cross-Cutting DOM Controllers (`public/js/`)**:
-  - `main.js`: Exposes `window.openDirectEmail` and `window.copyEmailAddress` (updates `#clipboard-live` `aria-live`, toggles checkmark icon, syncs `aria-label` in copied state); binds `.theme-toggle-btn` (progressive `document.startViewTransition` crossfade, `[UNVERIFIED on Safari/Firefox]`), mobile drawer, and `IntersectionObserver` active-nav highlighting with `translate3d`/`scaleX` indicators (`#desktop-nav-indicator`, `#bottom-nav-indicator`) measured lazily on `load`/`fonts.ready`/`resize`.
-  - `motion.js`: Checks `prefers-reduced-motion` (`html.reduced-motion`), runs `.scroll-reveal` `IntersectionObserver` fallback ONLY when `!CSS.supports('animation-timeline', 'view()')`, runs scroll progress `scaleX` fallback ONLY when `!CSS.supports('animation-timeline', 'scroll()')`, pauses `.status-dot-pulse` off-viewport, drives card cursor spotlight (`--mouse-x`/`--mouse-y`), and animates `#yolo-precision-counter` (`0%` -> `90%`).
+  - `YoloDemo.tsx` (`client:visible` in `Projects.astro`): Interactive drag/keyboard (`ArrowLeft`/`ArrowRight`) comparison slider using `clipPath: inset(0 0 0 ${sliderPos}%)` over two responsive `<picture>` layers (`480w`/`800w`/`1200w` AVIF/WebP; `project-ai.jpg` only as non-modern fallback).
+  - `ProjectModal.tsx` (`client:idle` in `MainPage.astro`, receives slim `triggerIds` prop only and reads `#project-catalog-data` JSON lazily): Attaches a global `document` click listener for `[data-project-trigger]` attributes (`yolo`, `sibarista`, `kriptografi`, `portfolio`, `expense-tracker`, `partsbin`), opens `<dialog>` (`backdrop:bg-black/85`, no fullscreen backdrop blur) via `showModal()`, renders WAI-ARIA APG `Overview`/`Architecture`/`Stack` tabs with `lazyAnimate`, traps `Tab`/`Shift+Tab`, restores trigger focus on close, guards `isOpenRef`/`openSeq` against rapid re-open/double close, and animates via `@starting-style` + `transition-behavior: allow-discrete` (`[UNVERIFIED on Safari/Firefox]`).
+- **Hashed Client Controllers (`src/scripts/`):**
+  - `main.ts`: Exposes `window.openDirectEmail` and `window.copyEmailAddress` (updates `#clipboard-live` `aria-live`, toggles checkmark icon, syncs `aria-label`); binds `.theme-toggle-btn` (running `document.startViewTransition` in non-reduced `full` tier and instant class swap in `lite`/reduced), guards mobile drawer open/close state, and runs `IntersectionObserver` active-nav highlighting with `translate3d`/`scaleX` indicators (`#desktop-nav-indicator`, `#bottom-nav-indicator`).
+  - `motion.ts`: Drives full-tier desktop cursor spotlight (`--mouse-x`/`--mouse-y`), 3D card tilt, magnetic CTAs, `#yolo-precision-counter` (`0%` -> `90%`), and offscreen `.status-dot-pulse` / `#hero-scroll-cue` pause.
+  - `smoothMotion.ts`: Owns `window.__smoothScroll` (`stop`/`start`/`scrollTo`/`refresh`/`setReduced`/`getDebugInfo` incl. `scrollLockCount`), gates Lenis + GSAP `ScrollTrigger` exclusively to `data-perf="full"`, runs CSS `animation-timeline: view()` (with `IntersectionObserver` fallback and `try/catch` fail-safe) + native scroll sync in `lite`, caches `scrollHeight` via `ResizeObserver`/`ScrollTrigger.refresh`, and reconciles tier transitions on `matchMedia`/`orientationchange`/`pageshow`.
+  - `commandPaletteLoader.ts`: Lightweight vanilla loader listening for `Ctrl/Cmd+K`, `[data-cmd-open]` clicks, and pointer/focus/touch prefetch to open `src/lib/commandPalette.ts` (cached `<dialog>` + prebuilt command list + `Motion: Auto/Full/Lite` actions).
 
 ---
 
@@ -150,7 +152,7 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
   3. Compiles and inlines Tailwind + `motion.css` into HTML.
   4. Copies `public/` verbatim to `dist/`.
   5. Emits `dist/index.html` and `dist/en/index.html` (`2.23s` total).
-- **Deployment (`vercel.json`)**: Configured with `"framework": null`, `"buildCommand": "npm run build"`, `"outputDirectory": "dist"`, `"cleanUrls": true`, `"trailingSlash": false`, plus immutable cache headers (`max-age=31536000, immutable`) for `/_astro/*`, `/fonts/*`, `/images/*`, `/css/*`, `/js/*`, and 1-day cache + inline disposition for `/CV.pdf`.
+- **Deployment (`vercel.json`)**: Configured with `"framework": null`, `"buildCommand": "npm run build"`, `"outputDirectory": "dist"`, `"cleanUrls": true`, `"trailingSlash": false`, immutable cache headers (`max-age=31536000, immutable`) for `/_astro/*`, `/fonts/*`, `/images/*`, `public, max-age=0, must-revalidate` for `/js/*` and `/css/*`, and 1-day cache + inline disposition for `/CV.pdf`.
 - **CI/CD**: None configured in repository.
 
 ---
@@ -169,10 +171,10 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 
 ## 12. Performance Strategy
 
-- **Zero-JS by Default & Lazy Motion**: Static sections ship pure HTML; 6 islands hydrate selectively (`client:idle` or `client:visible`), while `motion/mini` (`14.12.0`, `4,373 B` gz measured in Vite) and `commandPalette.ts` load ONLY dynamically after LCP / user interaction.
-- **Asset Strategy**: Hero avatar uses `<picture>` with AVIF/WebP (`/images/profile-352.avif` ~11.6 KB, `.webp` ~12.5 KB) and `fetchpriority="high"`; `YoloDemo` uses responsive `480w`/`800w`/`1200w` AVIF/WebP with `loading="lazy"` (`~24-86 KB`). Unoptimized `/project-ai.jpg` (`1.45 MB`) and `/Kriptografi.jpg` (`440 KB`) remain as fallbacks.
+- **Zero-JS by Default & Tiered Motion**: Static sections ship pure HTML; 5 islands hydrate selectively (`client:idle` or `client:visible`). Desktop `full` tier lazy-loads GSAP + Lenis after initial load; mobile `lite` tier ships zero GSAP/Lenis JS (`0` ScrollTriggers, `0` idle rAF/s) using CSS `animation-timeline: view()` / `scroll()` and native WAAPI (`src/lib/lazyMotion.ts`), while `commandPalette.ts` loads only on demand.
+- **Asset Strategy**: Hero avatar uses `<picture>` with AVIF/WebP (`/images/profile-352.avif` ~11.6 KB, `.webp` ~12.5 KB) and `fetchpriority="high"`; `YoloDemo` uses responsive `480w`/`800w`/`1200w` AVIF/WebP with `loading="lazy"` (`~24–86 KB`). Legacy `/project-ai.jpg` (`1.45 MB`) never loads on modern browsers.
 - **Font Loading**: Self-hosted Latin subset `.woff2` (`geist-latin.woff2` 29.4 KB preloaded, `jetbrains-mono-latin.woff2` 31.4 KB).
-- **Observed Tiered Budgets (`npm run test:motion`, Phase D vs `aa90c9b`)**: Critical JS `4,464 B` (`+0 / +3,072 B`), New Deferred JS `+12,426 / +30,720 B` (`page-total: 32,211 B` including pre-existing `19,785 B`), Inline CSS `11,235 B` (`+469 B` vs `aa90c9b`, `+1,590 B` vs `acf6c6b`), `afterLcp` enforced, `4x-CPU TBT < 250ms` (measured `46–181 ms`). Lighthouse Perf `>= 95`, A11y/BP/SEO `100`, CLS `<= 0.05`.
+- **Observed Tiered Budgets (`npm run test:motion`)**: Critical JS `7,195 B` (`+2,731 / +5,120 B`), Deferred JS page-total `74,494 B` (`Deferred-Eager: 11,652 B`, `Deferred-OnDemand: 62,842 B`), Inline CSS `13,535 B` (`+2,769 B` vs `aa90c9b`), `afterLcp` enforced, `4x-CPU TBT < 320 ms`, `npm run test:perf` (`p95 <= 20 ms`, `scrollLoAF <= 5`), Mobile Lighthouse Perf `>= 95` (median `96`), A11y/BP/SEO `100`, CLS `<= 0.05`.
 
 ---
 
@@ -236,10 +238,18 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
    - *Alternatives*: Plain TypeScript interfaces without runtime checks; headless CMS.
    - *Consequences*: Strong data integrity where `profile.ts` is used, though several components currently bypass `profile.ts` (`F-007`).
 
-5. **ADR-005: Stay on Astro 7 + Preact 11 & Lazy-Load `motion/mini` (`DECISION_REPORT.md`)**
+5. **ADR-005: Stay on Astro 7 + Preact 11 & Lazy-Load `motion/mini` (`DECISION_REPORT.md`) — [Superseded by ADR-006]**
    - *Context*: After shipping CSS/vanilla motion (`feat/motion-ux-upgrade`), interactive depth lagged behind Next.js/React benchmarks while Mobile Perf stood at 98.
-   - *Decision*: Keep Astro 7 + Preact 11 and add `motion@14.12.0` (`motion/mini`, `4,373 B` gz, MIT, lazy-imported only on interaction via `src/lib/lazyMotion.ts`); reject `gsap@3.15.1` (`49,016 B` gz, non-MIT license) and `lenis@1.3.28` (`6,099 B` gz, `< 14d` release age, `+10 ms` LH TBT overhead to `105 ms`).
-   - *Consequences*: `0 B` added to critical LCP path (`Critical JS +0 B`), full interactive islands (`HeroFocusConsole`, `CipherPreview`, `ProjectFilter` FLIP, `ProjectModal` tabs, `CommandPalette`), and reversible per-commit rollout.
+   - *Decision*: Keep Astro 7 + Preact 11 and add `motion@14.12.0` (`motion/mini`, `4,373 B` gz, MIT, lazy-imported only on interaction via `src/lib/lazyMotion.ts`); reject `gsap@3.15.1` (`49,016 B` gz) and `lenis@1.3.28` (`6,099 B` gz).
+   - *Consequences*: Superseded when `feat/editorial-polish-v3` (PR #17) introduced GSAP+Lenis and PR #18 + `perf/followup-polish` replaced `motion/mini` with native WAAPI while gating GSAP+Lenis to desktop `full` tier.
+
+6. **ADR-006: Adaptive Tiered Motion Runtime & Native Engine Consolidation (Supersedes `ADR-005`)**
+   - *Context*: Unconditional GSAP+Lenis execution + layout reads (`scrollHeight` per Lenis tick, boot layout flushes) and unhashed `/js/*` `immutable` headers caused mobile scroll jank, high 4x CPU TBT (`217 ms`), and cache staleness.
+   - *Decision*:
+     - Assign `data-perf="full"|"lite"` pre-paint in `BaseLayout.astro` using `localStorage.perf` (`"auto"` default | `"full"` | `"lite"`), `?perf=full|lite` URL override, OS `prefers-reduced-motion: reduce` (`data-reduce-auto="true"` -> `lite`), and `(hover: hover) and (pointer: fine)` && `width >= 1024` && `!saveData`.
+     - Gate GSAP `ScrollTrigger` (`once: true`, `ScrollTrigger.batch`, `ignoreMobileResize: true`), Lenis (`cachedMaxScroll`), pointer spotlight, and View Transitions strictly to `full`; use native scroll + CSS `animation-timeline: view()` / `scroll()` (with `IntersectionObserver` `try/catch` fallback) in `lite`.
+     - Replace `CommandPalette.tsx` island with `commandPaletteLoader.ts` + cached vanilla `commandPalette.ts`, shrink `ProjectModal` props to `triggerIds` + shared `#project-catalog-data` JSON, migrate `public/js/` into Vite-hashed `src/scripts/`, replace `motion/mini` with native `Element.animate()` WAAPI in `src/lib/lazyMotion.ts`, and `npm uninstall motion`.
+   - *Consequences*: Desktop `full` visuals remain pixel-identical (`<= 0.003%` diff in `scripts/desktop-parity.mjs`), mobile ships `0` ScrollTriggers / `0` idle rAF/s with ~27.7 KB JS gz loaded, Mobile Lighthouse recovers to `96` (`TBT 5 ms`), and dynamic resize/orientation/bfcache transitions remain leak-free (`scrollLockCount === 0`).
 
 ---
 

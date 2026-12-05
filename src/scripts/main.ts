@@ -110,7 +110,9 @@ window.copyEmailAddress = function (btnEl: HTMLElement) {
 function initMainUi(): void {
   // 1. Theme toggle listeners (progressive View Transition API crossfade)
   const themeBtns = document.querySelectorAll<HTMLElement>('.theme-toggle-btn');
-  const isReducedMotion = () => document.documentElement.getAttribute('data-motion') === 'reduced';
+  const isReducedMotion = () =>
+    document.documentElement.getAttribute('data-motion') === 'reduced' ||
+    document.documentElement.getAttribute('data-reduce-auto') === 'true';
   const applyThemeToggle = () => {
     const isDark = document.documentElement.classList.contains('dark');
     if (isDark) {
@@ -130,7 +132,8 @@ function initMainUi(): void {
   themeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
-      if (!isReducedMotion() && typeof doc.startViewTransition === 'function') {
+      const isFullTier = document.documentElement.getAttribute('data-perf') === 'full';
+      if (isFullTier && !isReducedMotion() && typeof doc.startViewTransition === 'function') {
         doc.startViewTransition(applyThemeToggle);
       } else {
         applyThemeToggle();
@@ -145,7 +148,7 @@ function initMainUi(): void {
   const drawerLinks = drawer ? drawer.querySelectorAll('a') : [];
 
   const openDrawer = () => {
-    if (drawer) {
+    if (drawer && drawer.classList.contains('hidden')) {
       drawer.classList.remove('hidden');
       drawer.setAttribute('aria-hidden', 'false');
       window.__smoothScroll?.stop();
@@ -154,7 +157,7 @@ function initMainUi(): void {
   };
 
   const closeDrawer = () => {
-    if (drawer) {
+    if (drawer && !drawer.classList.contains('hidden')) {
       drawer.classList.add('hidden');
       drawer.setAttribute('aria-hidden', 'true');
       window.__smoothScroll?.start();
@@ -222,8 +225,9 @@ function initMainUi(): void {
   function measureAllNavs(): void {
     hasMeasured = true;
     measureScheduled = false;
-    navCache.desktop = measureNavGroup(desktopNav, desktopNavLinks);
-    navCache.bottom = measureNavGroup(bottomTrack, bottomNavLinks);
+    const isDesktop = window.innerWidth >= 1024;
+    navCache.desktop = isDesktop ? measureNavGroup(desktopNav, desktopNavLinks) : {};
+    navCache.bottom = isDesktop ? {} : measureNavGroup(bottomTrack, bottomNavLinks);
     if (currentActiveId) {
       applyIndicator(desktopIndicator, navCache.desktop['#' + currentActiveId]);
       applyIndicator(bottomIndicator, navCache.bottom['#' + currentActiveId]);
@@ -248,6 +252,7 @@ function initMainUi(): void {
   }
 
   function setActive(id: string): void {
+    if (id === currentActiveId) return;
     currentActiveId = id;
     if (!hasMeasured) scheduleMeasure();
     desktopNavLinks.forEach((a) => {
@@ -280,11 +285,6 @@ function initMainUi(): void {
     }
   }
 
-  if (document.readyState === 'complete') {
-    scheduleMeasure();
-  } else {
-    window.addEventListener('load', scheduleMeasure, { once: true });
-  }
   if (document.fonts && document.fonts.ready) {
     void document.fonts.ready.then(() => {
       if (hasMeasured) scheduleMeasure();
@@ -301,24 +301,26 @@ function initMainUi(): void {
   );
 
   const sectionIds = ['about', 'projects', 'experience', 'skills', 'education', 'contact'];
-  if ('IntersectionObserver' in window) {
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActive(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: '-20% 0px -60% 0px'
-      }
-    );
+  if (typeof IntersectionObserver === 'function') {
+    try {
+      const navObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setActive(entry.target.id);
+            }
+          });
+        },
+        {
+          rootMargin: '-20% 0px -60% 0px'
+        }
+      );
 
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) navObserver.observe(el);
-    });
+      sectionIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) navObserver.observe(el);
+      });
+    } catch {}
   }
 }
 
