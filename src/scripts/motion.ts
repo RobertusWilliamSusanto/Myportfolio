@@ -3,7 +3,10 @@
  * Gated to data-perf="full" for pointer effects; pauses infinite hero animations offscreen.
  */
 function isMotionReduced(): boolean {
-  return document.documentElement.getAttribute('data-motion') === 'reduced';
+  return (
+    document.documentElement.getAttribute('data-motion') === 'reduced' ||
+    document.documentElement.getAttribute('data-reduce-auto') === 'true'
+  );
 }
 
 function initInteractiveMotion(): void {

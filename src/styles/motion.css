@@ -52,7 +52,9 @@
 .status-dot-pulse.is-paused::after,
 #hero-scroll-cue.is-hidden svg,
 #hero-scroll-cue.is-paused svg,
-html[data-motion="reduced"] #hero-scroll-cue svg {
+html[data-motion="reduced"] #hero-scroll-cue svg,
+html[data-reduce-auto="true"] .status-dot-pulse::after,
+html[data-reduce-auto="true"] #hero-scroll-cue svg {
   animation-play-state: paused !important;
 }
 

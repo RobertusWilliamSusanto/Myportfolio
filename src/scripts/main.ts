@@ -110,7 +110,9 @@ window.copyEmailAddress = function (btnEl: HTMLElement) {
 function initMainUi(): void {
   // 1. Theme toggle listeners (progressive View Transition API crossfade)
   const themeBtns = document.querySelectorAll<HTMLElement>('.theme-toggle-btn');
-  const isReducedMotion = () => document.documentElement.getAttribute('data-motion') === 'reduced';
+  const isReducedMotion = () =>
+    document.documentElement.getAttribute('data-motion') === 'reduced' ||
+    document.documentElement.getAttribute('data-reduce-auto') === 'true';
   const applyThemeToggle = () => {
     const isDark = document.documentElement.classList.contains('dark');
     if (isDark) {

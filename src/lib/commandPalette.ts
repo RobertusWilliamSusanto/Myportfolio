@@ -65,7 +65,44 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
   });
 
   const currentlyReduced = document.documentElement.getAttribute('data-motion') === 'reduced';
+  const currentPerfPref = document.documentElement.getAttribute('data-perf-pref') || 'auto';
+  const setPerfAndReload = (mode: 'auto' | 'full' | 'lite') => {
+    try {
+      localStorage.setItem('perf', mode);
+      if (mode !== 'lite') {
+        localStorage.removeItem('motion');
+      }
+    } catch {}
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('perf')) {
+      url.searchParams.delete('perf');
+      window.location.replace(url.toString());
+    } else {
+      window.location.reload();
+    }
+  };
   const actionCmds: PaletteCommand[] = [
+    {
+      id: 'act-perf-auto',
+      group: actGroup,
+      label: isId ? 'Motion: Auto (Deteksi Perangkat & OS)' : 'Motion: Auto (Device & OS Aware)',
+      hint: currentPerfPref === 'auto' ? 'active' : 'perf: auto',
+      run: () => setPerfAndReload('auto')
+    },
+    {
+      id: 'act-perf-full',
+      group: actGroup,
+      label: isId ? 'Motion: Full (Lenis & GSAP Penuh)' : 'Motion: Full (Lenis & GSAP)',
+      hint: currentPerfPref === 'full' ? 'active' : 'perf: full',
+      run: () => setPerfAndReload('full')
+    },
+    {
+      id: 'act-perf-lite',
+      group: actGroup,
+      label: isId ? 'Motion: Lite (Scroll Native Ringan)' : 'Motion: Lite (Native Light Scroll)',
+      hint: currentPerfPref === 'lite' ? 'active' : 'perf: lite',
+      run: () => setPerfAndReload('lite')
+    },
     {
       id: 'act-motion',
       group: actGroup,

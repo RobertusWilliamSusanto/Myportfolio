@@ -38,7 +38,10 @@ async function testPage(pageUrl, lang) {
 
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
-  // Explicitly emulate Windows OS default prefers-reduced-motion: reduce to prove opt-in motion works on Windows Brave/Chrome
+  // Explicit perf=full must retain full motion even when OS prefers-reduced-motion: reduce is active
+  await page.evaluateOnNewDocument(() => {
+    localStorage.setItem('perf', 'full');
+  });
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.goto(pageUrl, { waitUntil: 'networkidle0' });
   await page.waitForFunction(
@@ -320,9 +323,55 @@ async function run() {
         const brandHeight = await p.$eval('header a[href="#about"] span', (el) => el.getBoundingClientRect().height);
         if (brandHeight > 26) throw new Error(`Navbar brand wrapped onto multiple lines at width ${w}px (${brandHeight}px)`);
       }
-      // Verify desktop sibling spotlight (:has()) works under OS reduce and resets via opt-in Command Palette motion toggle
+      // Verify auto + OS prefers-reduced-motion: reduce => lite + paused infinite animations, and ?perf= URL overrides do not persist
       await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
       await p.setViewport({ width: 1440, height: 844 });
+      await p.goto(idUrl, { waitUntil: 'networkidle0' });
+      const autoReduceState = await p.evaluate(() => {
+        const dot = document.querySelector('.status-dot-pulse');
+        const cueSvg = document.querySelector('#hero-scroll-cue svg');
+        return {
+          dataPerf: document.documentElement.getAttribute('data-perf'),
+          dataReduceAuto: document.documentElement.getAttribute('data-reduce-auto'),
+          hasLenis: document.documentElement.classList.contains('lenis'),
+          hasGsap: document.documentElement.dataset.gsapReady === '1',
+          dotPlayState: dot ? getComputedStyle(dot, '::after').animationPlayState : '',
+          cuePlayState: cueSvg ? getComputedStyle(cueSvg).animationPlayState : ''
+        };
+      });
+      if (
+        autoReduceState.dataPerf !== 'lite' ||
+        autoReduceState.dataReduceAuto !== 'true' ||
+        autoReduceState.hasLenis ||
+        autoReduceState.hasGsap ||
+        autoReduceState.dotPlayState !== 'paused' ||
+        autoReduceState.cuePlayState !== 'paused'
+      ) {
+        throw new Error(`Expected auto + OS reduce => lite & paused infinite animations, got ${JSON.stringify(autoReduceState)}`);
+      }
+      await p.click('#cmd-palette-open');
+      await p.waitForSelector('#cmd-opt-act-perf-auto', { timeout: 3000 });
+      const hasPerfCmds = await p.evaluate(() => Boolean(
+        document.getElementById('cmd-opt-act-perf-auto') &&
+        document.getElementById('cmd-opt-act-perf-full') &&
+        document.getElementById('cmd-opt-act-perf-lite')
+      ));
+      if (!hasPerfCmds) throw new Error('Expected Motion: Auto / Full / Lite entries in Command Palette');
+      await p.keyboard.press('Escape');
+
+      // Verify ?perf=full override works without persisting to localStorage
+      await p.goto(idUrl + '?perf=full', { waitUntil: 'networkidle0' });
+      await p.waitForFunction(() => document.documentElement.classList.contains('lenis'), { timeout: 4000 });
+      const urlOverrideStored = await p.evaluate(() => ({
+        perfAttr: document.documentElement.getAttribute('data-perf'),
+        stored: localStorage.getItem('perf')
+      }));
+      if (urlOverrideStored.perfAttr !== 'full' || urlOverrideStored.stored !== null) {
+        throw new Error(`Expected ?perf=full override without persisting localStorage, got ${JSON.stringify(urlOverrideStored)}`);
+      }
+
+      // Verify explicit localStorage perf=full retains desktop sibling spotlight (:has()) under OS reduce and resets via opt-in Command Palette motion toggle
+      await p.evaluate(() => localStorage.setItem('perf', 'full'));
       await p.goto(idUrl, { waitUntil: 'networkidle0' });
       await p.waitForFunction(() => Boolean(window.__smoothScroll), { timeout: 5000 });
       const cards = await p.$$('#projects-grid .card-interactive');

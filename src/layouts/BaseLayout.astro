@@ -106,11 +106,31 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
         document.documentElement.classList.add('dark');
       }
       try {
-        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        var saveData = Boolean(conn && conn.saveData);
-        var fineHover = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
-        var wide = window.innerWidth >= 1024;
-        document.documentElement.setAttribute('data-perf', (fineHover && wide && !saveData) ? 'full' : 'lite');
+        var params = new URLSearchParams(window.location.search);
+        var urlPerf = params.get('perf');
+        var storedPerf = null;
+        try {
+          storedPerf = localStorage.getItem('perf');
+        } catch (err) {}
+        var pref = (urlPerf === 'full' || urlPerf === 'lite')
+          ? urlPerf
+          : ((storedPerf === 'full' || storedPerf === 'lite') ? storedPerf : 'auto');
+        var osReduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        document.documentElement.setAttribute('data-perf-pref', pref);
+        if (pref === 'full') {
+          document.documentElement.setAttribute('data-perf', 'full');
+        } else if (pref === 'lite') {
+          document.documentElement.setAttribute('data-perf', 'lite');
+        } else if (osReduce) {
+          document.documentElement.setAttribute('data-perf', 'lite');
+          document.documentElement.setAttribute('data-reduce-auto', 'true');
+        } else {
+          var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          var saveData = Boolean(conn && conn.saveData);
+          var fineHover = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+          var wide = window.innerWidth >= 1024;
+          document.documentElement.setAttribute('data-perf', (fineHover && wide && !saveData) ? 'full' : 'lite');
+        }
       } catch (e) {
         document.documentElement.setAttribute('data-perf', 'lite');
       }
