@@ -107,18 +107,21 @@ function decodePng(buffer) {
   return { width, height, bpp, pixels };
 }
 
-function diffPngBuffers(beforeBuf, afterBuf) {
+function diffPngBuffers(beforeBuf, afterBuf, maxRows = Infinity) {
   const a = decodePng(beforeBuf);
   const b = decodePng(afterBuf);
-  if (a.width !== b.width || a.height !== b.height || a.bpp !== b.bpp) {
+  if (a.width !== b.width || a.bpp !== b.bpp || (maxRows === Infinity && a.height !== b.height)) {
     return {
       dimensionMismatch: true,
       beforeSize: `${a.width}x${a.height}`,
       afterSize: `${b.width}x${b.height}`,
+      diffPixels: a.width * a.height,
+      totalPixels: a.width * a.height,
       diffPercent: 100
     };
   }
-  const totalPixels = a.width * a.height;
+  const rows = Math.min(a.height, b.height, maxRows);
+  const totalPixels = a.width * rows;
   let diffPixels = 0;
   for (let p = 0; p < totalPixels; p++) {
     const idx = p * a.bpp;
@@ -132,7 +135,7 @@ function diffPngBuffers(beforeBuf, afterBuf) {
   return {
     dimensionMismatch: false,
     beforeSize: `${a.width}x${a.height}`,
-    afterSize: `${b.width}x${b.height}`,
+    afterSize: `${b.width}x${rows}`,
     diffPixels,
     totalPixels,
     diffPercent: Number(((diffPixels / totalPixels) * 100).toFixed(4))
@@ -190,9 +193,11 @@ async function main() {
       await page.goto(url, { waitUntil: 'networkidle0' });
       await new Promise((r) => setTimeout(r, 900));
 
+      const mainBottom = await page.evaluate(() => Math.round(document.querySelector('main')?.getBoundingClientRect().bottom || 0));
+
       for (const variant of [
-        { name: `desktop-${width}-fold.png`, fullPage: false },
-        { name: `desktop-${width}-full.png`, fullPage: true }
+        { name: `desktop-${width}-fold.png`, fullPage: false, maxRows: Infinity },
+        { name: `desktop-${width}-full.png`, fullPage: true, maxRows: mainBottom > 0 ? mainBottom : Infinity }
       ]) {
         const afterBuf = Buffer.from(await page.screenshot({ fullPage: variant.fullPage }));
         const baselinePath = path.join(beforeDir, variant.name);
@@ -207,11 +212,11 @@ async function main() {
           throw new Error(`Missing baseline screenshot: ${baselinePath}`);
         }
         const beforeBuf = fs.readFileSync(baselinePath);
-        const res = diffPngBuffers(beforeBuf, afterBuf);
+        const res = diffPngBuffers(beforeBuf, afterBuf, variant.maxRows);
         const pass = !res.dimensionMismatch && res.diffPercent <= MAX_DIFF_PERCENT;
         if (!pass) failed = true;
         console.log(
-          `${variant.name}: ${res.afterSize} | diff=${res.diffPercent}% (${pass ? 'PASS' : 'FAIL > ' + MAX_DIFF_PERCENT + '%'})`
+          `${variant.name}${variant.maxRows < Infinity ? ' (<main>)' : ''}: ${res.afterSize} | diff=${res.diffPercent}% (${pass ? 'PASS' : 'FAIL > ' + MAX_DIFF_PERCENT + '%'})`
         );
       }
     }

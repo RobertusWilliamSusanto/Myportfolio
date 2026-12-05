@@ -193,79 +193,87 @@ function setupChildBlurObserver(): void {
   const mediaEls = Array.from(document.querySelectorAll<HTMLElement>('.fx-media-reveal'));
   if (targets.length === 0 && mediaEls.length === 0) return;
 
-  blurObserver = new IntersectionObserver(
-    (entries, observer) => {
-      const vpArea = viewportAreaPx();
-      const maxSingleArea = currentFx() === '3' ? vpArea * 0.24 : vpArea * 0.12;
-      const capArea = vpArea * MAX_BLUR_AREA_RATIO;
-      const cutoff = window.innerHeight * 0.92;
+  try {
+    blurObserver = new IntersectionObserver(
+      (entries, observer) => {
+        const vpArea = viewportAreaPx();
+        const maxSingleArea = currentFx() === '3' ? vpArea * 0.24 : vpArea * 0.12;
+        const capArea = vpArea * MAX_BLUR_AREA_RATIO;
+        const cutoff = window.innerHeight * 0.92;
 
-      for (const entry of entries) {
-        const el = entry.target as HTMLElement;
-        if (!entry.isIntersecting) {
-          if (entry.boundingClientRect.top < cutoff) observer.unobserve(el);
-          continue;
-        }
-        observer.unobserve(el);
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          if (!entry.isIntersecting) {
+            if (entry.boundingClientRect.top < cutoff) observer.unobserve(el);
+            continue;
+          }
+          observer.unobserve(el);
 
-        if (el.classList.contains('fx-media-reveal')) {
-          el.classList.add('fx-media-in');
-          continue;
-        }
+          if (el.classList.contains('fx-media-reveal')) {
+            el.classList.add('fx-media-in');
+            continue;
+          }
 
-        const activeFx = currentFx();
-        if (activeFx !== '2' && activeFx !== '3') continue;
-        if (activeBridge?.isMotionReduced()) continue;
-        if (el.classList.contains('card-interactive') && el.querySelector('picture, input, [data-parallax-media]')) continue;
+          const activeFx = currentFx();
+          if (activeFx !== '2' && activeFx !== '3') continue;
+          if (activeBridge?.isMotionReduced()) continue;
+          if (el.classList.contains('card-interactive') && el.querySelector('picture, input, [data-parallax-media]')) continue;
 
-        const rect = entry.boundingClientRect;
-        const area = Math.max(0, rect.width * rect.height);
-        if (area <= 0 || area > maxSingleArea) continue;
-        if (activeFilteredAreaPx + area > capArea) continue;
+          const rect = entry.boundingClientRect;
+          const area = Math.max(0, rect.width * rect.height);
+          if (area <= 0 || area > maxSingleArea) continue;
+          if (activeFilteredAreaPx + area > capArea) continue;
 
-        activeFilteredAreaPx += area;
-        emitHud();
-
-        let done = false;
-        let timer = 0;
-        const cleanup = () => {
-          if (done) return;
-          done = true;
-          if (timer) globalThis.clearTimeout(timer);
-          el.removeEventListener('animationend', cleanup);
-          el.classList.remove('fx-blur-pop');
-          el.style.removeProperty('will-change');
-          activeFilteredAreaPx = Math.max(0, activeFilteredAreaPx - area);
+          activeFilteredAreaPx += area;
           emitHud();
-        };
 
-        el.style.willChange = 'filter, transform';
-        el.addEventListener('animationend', cleanup, { once: true });
-        el.classList.add('fx-blur-pop');
-        timer = window.setTimeout(cleanup, 680);
-      }
-    },
-    { threshold: 0.1 }
-  );
+          let done = false;
+          let timer = 0;
+          const cleanup = () => {
+            if (done) return;
+            done = true;
+            if (timer) globalThis.clearTimeout(timer);
+            el.removeEventListener('animationend', cleanup);
+            el.classList.remove('fx-blur-pop');
+            el.style.removeProperty('will-change');
+            activeFilteredAreaPx = Math.max(0, activeFilteredAreaPx - area);
+            emitHud();
+          };
 
-  targets.forEach((el) => blurObserver?.observe(el));
-  mediaEls.forEach((el) => blurObserver?.observe(el));
+          el.style.willChange = 'filter, transform';
+          el.addEventListener('animationend', cleanup, { once: true });
+          el.classList.add('fx-blur-pop');
+          timer = window.setTimeout(cleanup, 680);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    targets.forEach((el) => blurObserver?.observe(el));
+    mediaEls.forEach((el) => blurObserver?.observe(el));
+  } catch {
+    blurObserver = null;
+  }
 }
 
 function setupAmbientPauser(): void {
   if (typeof IntersectionObserver === 'function') {
-    const heroEl = document.getElementById('hero');
-    const marqueeEl = document.querySelector<HTMLElement>('.skill-marquee');
-    ambientObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
-        }
-      },
-      { threshold: 0.02 }
-    );
-    if (heroEl) ambientObserver.observe(heroEl);
-    if (marqueeEl) ambientObserver.observe(marqueeEl);
+    try {
+      const heroEl = document.getElementById('hero');
+      const marqueeEl = document.querySelector<HTMLElement>('.skill-marquee');
+      ambientObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+          }
+        },
+        { threshold: 0.02 }
+      );
+      if (heroEl) ambientObserver.observe(heroEl);
+      if (marqueeEl) ambientObserver.observe(marqueeEl);
+    } catch {
+      ambientObserver = null;
+    }
   }
 
   visibilityHandler = () => {
@@ -374,7 +382,7 @@ async function setupOnDemandSyncTouch(): Promise<void> {
       gestureOrientation: 'vertical',
       smoothWheel: false,
       syncTouch: true,
-      touchInertiaMultiplier: 18,
+      touchMultiplier: 1.4,
       autoRaf: false,
       respectReducedMotion: false
     });

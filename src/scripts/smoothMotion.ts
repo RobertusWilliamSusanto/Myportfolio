@@ -1010,11 +1010,14 @@ function initEntry(): void {
     window.addEventListener(evt, onFirstInteraction, { passive: true, once: true });
   });
 
-  // Boot automatically once load + idle settle without blocking LCP, TTI, or hydration (<500ms at 4x CPU)
+  // Boot automatically right after load (zero pre-LCP impact, aliveMotion ready < 500ms at 4x CPU)
   const schedulePostLoadBoot = () => {
-    const timeout = getPerfTier() === 'full' ? 800 : 180;
+    if (getPerfTier() === 'rich') {
+      globalThis.setTimeout(() => void bootMotion(), 50);
+      return;
+    }
     if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(() => void bootMotion(), { timeout });
+      window.requestIdleCallback(() => void bootMotion(), { timeout: 800 });
     } else {
       globalThis.setTimeout(() => void bootMotion(), 50);
     }

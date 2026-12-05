@@ -251,6 +251,14 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
      - Replace `CommandPalette.tsx` island with `commandPaletteLoader.ts` + cached vanilla `commandPalette.ts`, shrink `ProjectModal` props to `triggerIds` + shared `#project-catalog-data` JSON, migrate `public/js/` into Vite-hashed `src/scripts/`, replace `motion/mini` with native `Element.animate()` WAAPI in `src/lib/lazyMotion.ts`, and `npm uninstall motion`.
    - *Consequences*: Desktop `full` visuals remain pixel-identical (`<= 0.003%` diff in `scripts/desktop-parity.mjs`), mobile ships `0` ScrollTriggers / `0` idle rAF/s with ~27.7 KB JS gz loaded, Mobile Lighthouse recovers to `96` (`TBT 5 ms`), and dynamic resize/orientation/bfcache transitions remain leak-free (`scrollLockCount === 0`).
 
+7. **ADR-007: Cost-Class Motion Budgeting, FX Levels (`1|2|3`), and Lazy Alive Motion Runtime**
+   - *Context*: After `perf/followup-polish`, mobile felt flat compared to the Sibarista reference while conservative bans on child blur, particles, marquee, and spring curves hid behind OS reduced-motion defaults on some owner devices.
+   - *Decision*:
+     - Introduce a `rich` tier (`auto` on capable mobile devices) with `data-fx="1|2|3"` (`2` default when `hardwareConcurrency >= 6 || deviceMemory >= 4` without `Save-Data`), Cost Class A–D budgeting (`linear()` springs, Ken Burns aura, 8 CSS hero particles, heading masks, kicker draws, alternating card `view()` reveals, CV-verified skill marquee, and Class B child blur capped at `<= 25%` viewport area), plus a visible accessible Footer Motion Control (`#footer-motion-control`) alongside Command Palette `Motion` & `FX` actions.
+     - Keep pre-LCP JS small (`8.78 KB` critical JS) by dynamically importing `src/lib/aliveMotion.ts` (`~2.2 KB` gz) post-`load` (`~96–150 ms`) and isolating `?fx-debug=1` telemetry in `src/lib/fxDebugHud.ts`.
+     - Run a monotonic scroll-only Quality Governor (`3 -> 2 -> 1 -> lite`) persisted via `sessionStorage.perf_gov_fx`, keep `?fx=3&syncTouch=1` Lenis touch strictly opt-in (auto-canceling rAF at rest), and defer offscreen sections (`.theme-swap-defer`) during non-VT `toggleTheme` swaps to prevent whole-page style spikes (`CLS = 0`).
+   - *Consequences*: Preserves desktop `full` fold and `<main>` parity (`<= 0.0034%`), delivers mobile `Perf 94` (`A11y/BP/SEO 100`, `CLS 0.0002`, `TBT 6–13 ms`), `4x p95 = 12.1 ms` (`0 idle rAF/s`, `32.35 KB` loaded JS gz), and sub-220 ms `toggleTheme` swaps without risking Slow-4G blocking (`hiddenWithJsOff = 0`).
+
 ---
 
 ## 17. Known Tech Debt & Risks

@@ -823,6 +823,10 @@ html.theme-switching #bottom-nav {
   transition: none !important;
 }
 
+html.theme-switching .theme-swap-defer {
+  content-visibility: hidden !important;
+}
+
 /* --- Explicit Opt-In Reduced-Motion Safeguards (via Command Palette / localStorage) --- */
 html[data-motion="reduced"] .hero-word-inner,
 html[data-motion="reduced"] .hero-mono-typing,

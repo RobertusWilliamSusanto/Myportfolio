@@ -207,3 +207,46 @@ Restores Sibarista-inspired cinematic mobile choreography, one-shot blur-to-shar
    - Running `blur(6px)` on full DPR-3 `.card-interactive` cards caused **`scrollLoAF = 11 > 5`** (`p95 = 24.3–36.4 ms` in `#projects`). Restricting `blur` to compact non-card / single-paragraph headings (`blur(4px)`, `max 1` concurrent) dropped `4x scrollLoAF` cleanly to **`3 (<= 5)`** and `p95` to **`6.2 ms`**, while governor `level 1` cleanly drops blur altogether if a weaker device stalls.
 3. **Host `prefers-reduced-motion` during local Lighthouse:**
    - Because Windows host Chrome reports `prefers-reduced-motion: reduce`, `auto` resolves to `lite` on `/` locally; `scripts/run-quality-gate.mjs --query ?perf=rich` was added to measure `rich` in Lighthouse (`Perf 95`, `TBT 7 ms`). On a normal Android phone without "Remove animations" enabled, `/` resolves cleanly to `rich` automatically.
+
+---
+
+## Alive motion (`feat/alive-motion`)
+
+Branched from `feat/rich-mobile-motion` (`e9227da`). Replaces flat conservative cuts with Sibarista-inspired Cost Class A–D budgeting (`docs/SIBARISTA_MOTION_MAP.md`), `data-fx="1|2|3"` sub-tiers (`2` default on capable phones), accessible Footer Motion Control (`#footer-motion-control`) + Command Palette FX entries, lazy `src/lib/aliveMotion.ts` + opt-in `?fx-debug=1` `src/lib/fxDebugHud.ts`, monotonic `3 -> 2 -> 1 -> lite` scroll-only Governor, and `.theme-swap-defer` offscreen section deferral during non-VT `toggleTheme` swaps.
+
+### `lite` vs `fx=1` vs `fx=2` (`perf/after-alive.json`) vs `fx=3` (`390x844` DPR 3, 4x/6x CPU)
+
+| Metric | `lite` (`perf/after-followup.json`) | `rich fx=1` (`?perf=rich&fx=1`) | **`rich fx=2` (`perf/after-alive.json`)** | `rich fx=3` (`?perf=rich&fx=3`) | Target / Budget |
+| --- | --- | --- | --- | --- | --- |
+| **Mobile Lighthouse Perf (5-run median)** | `95` (`TBT 9 ms`) | — | **`94`** (`LCP 2654 ms`, `TBT 13 ms`) | **`94`** (`LCP 2655 ms`, `TBT 6 ms`) | `>= 85`, `TBT < 300 ms` |
+| **Lighthouse A11y / BP / SEO / CLS** | `100 / 100 / 100 / 0.0002` | — | **`100 / 100 / 100 / 0.0002`** | **`100 / 100 / 100 / 0.0002`** | `100` / `< 0.05` |
+| **4x CPU Scroll p50 / p95 / Max** | `6.1 / 6.2 / 327.9 ms` | `6.1 / 6.2 / 461.4 ms` | **`6.1 / 12.1 / 710.4 ms`** | `6.1 / 12.1 / 892.6 ms` | `p95 <= 16.7 ms` |
+| **6x CPU Scroll p50 / p95 / Max / LoAF** | `6.1 / 6.2 / 42.6 ms` / `0` | `6.1 / 12.1 / 66.7 ms` / `2` | **`6.1 / 24.2 / 85.1 ms` / `6`** | `6.1 / 18.3 / 72.9 ms` / `3` | `p95 <= 28 ms` |
+| **4x Scroll LoAF / Total LoAF / Post-Load TBT** | `2` / `8` / `63 ms` total | `3` / `9` / `0 ms` (`TBT 0 ms`) | **`4`** / **`12`** / **`38 ms`** | `3` / `10` / `0 ms` | `scrollLoAF <= 8|10` |
+| **CLS (4x / 6x Scroll)** | `0 / 0` | `0.0024 / 0` | **`0 / 0`** | `0 / 0` | `< 0.05` |
+| **Idle rAF/s / Active ScrollTriggers** | `0 / 0` | `0 / 0` | **`0 / 0`** | `0 / 0` | `0 / 0` |
+| **Mobile Loaded JS (gz) / Post-Load Boot** | `27,728 B` / — | `32,353 B` / `+136 ms` | **`32,353 B`** / **`+96 ms`** | `32,353 B` / `+107 ms` | `<= 45,000 B` / `<= 500 ms` |
+| **4x INP (`clickToPaint` / `EventTiming` ms)** | `filter 197/80`, `modal 378/32`, `cmd 455/72`, `theme 591/272` | `filter 430/136`, `modal 385/56`, `cmd 540/88`, `theme 181/0` | **`filter 382/144`, `modal 405/56`, `cmd 711/104`, `theme 214/0`** | `filter 373/176`, `modal 459/64`, `cmd 656/88`, `theme 194/0` | `EventTiming <= 300 ms` |
+| **Slow-4G + 4x CPU (`metrics.json`)** | — | — | **`FCP 1172 ms`, `LCP 1644 ms`, `CLS 0`, `aliveReady 3504 ms (+356 ms)`, `hiddenJsOff=0`** | — | Visible fast, `CLS < 0.05` |
+| **Desktop Parity (`1280` & `1440` fold / `<main>`)** | `0.0024%–0.0034%` | — | **`0.0028%–0.0034%`** (`1280: 0.0034%/0.0031%`, `1440: 0.003%/0.0028%`) | — | `<= 0.01%` |
+
+*(Critical inline/pre-LCP JS in `npm run test:motion`: `8,780 B` gz; `4x TBT`: `169 ms < 320 ms` cap; `project-ai.jpg`: `false`.)*
+
+### GPU Renderer & Measurement Caveat
+- **Puppeteer (`measure-scroll.mjs`):** Hardware-backed `ANGLE (AMD, AMD Radeon(TM) 890M Graphics (0x0000150E) Direct3D11 vs_5_0 ps_5_0, D3D11)` with `4x`/`6x` CPU throttling (CPU throttling does not throttle the desktop GPU).
+- **Lighthouse (`run-quality-gate.mjs`):** Launches headless Chrome with `--disable-gpu` (SwiftShader software rasterization), which magnifies composite filter and backdrop blur frame times relative to a phone GPU. Use `?fx-debug=1` HUD telemetry on real Android hardware as the tiebreaker for visual blur/glass decisions.
+
+### Reverted & Gated Experiments
+- **Dropped in W2 (`e75a148`):** Whole-section `ViewTimeline`, continuous `scroll()` parallax on 1200 px `.ambient-orb-*` layers, marquee `mask-image`, and `::after` blur layers (`4x scrollLoAF` dropped `9 -> 3`).
+- **Reverted in Exp 3B:** Real `backdrop-filter: blur(10px)` on mobile `#site-header.is-scrolled` + translucent `#bottom-nav` caused `6x scrollLoAF` to triple (`2 -> 6`) and `toggleTheme` `EventTiming` to fail at `368 ms > 300 ms`; reverted to translucent emerald gradient bars.
+- **Gated Opt-In in Exp 3C (`050a656`):** Touch Lenis smoothing (`syncTouch` with auto-canceling `autoRaf: false`) stays gated behind `?fx=3&syncTouch=1` (`0 idle rAF/s`, default OFF) for real-phone owner review.
+- **Added in W5 (`.theme-swap-defer`):** Non-VT theme swaps temporarily defer strictly offscreen sections (`content-visibility: hidden` + exact locked border-box height during first swap paint) to cut 4x CPU `UpdateLayoutTree` cost on 881 DOM nodes (`theme EventTiming 336–360 ms -> 0–256 ms`, `CLS = 0`).
+
+### Filmstrips & Evidence Paths
+- Sibarista mobile reference (`SplashScreen` dismissed): `screenshots/motion/reference/` (`summary.json`)
+- Final `rich fx=2` motion filmstrips (`tier="rich"`, `fx="2"`): `screenshots/motion/alive/` (`summary.json`)
+- Slow-4G + 4x CPU loading proof (`FCP 1172 ms`, `LCP 1644 ms`, `CLS 0`): `screenshots/motion/slow4g/metrics.json`
+
+### Needs owner decision
+1. **Default `fx=2` vs promoting `fx=3` (card blur) or `?fx=3&syncTouch=1`:** Test the Vercel preview link on your Android phone with and without `?fx=3` and `?fx=3&syncTouch=1` (plus `?fx-debug=1` for live FPS/LoAF). `fx=2` is currently default because it holds lower `4x` max scroll frame (`710 ms` vs `893 ms`), while `fx=3` passes all automated budgets too.
+2. **Real `#site-header` `backdrop-filter: blur(10px)`:** Software-rasterized checks penalized it (`6x scrollLoAF` `2 -> 6`, `toggleTheme` `368 ms`), so gradient translucent bars remain active unless real-device GPU feedback justifies a `fx=3`-only override.

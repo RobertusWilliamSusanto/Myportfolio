@@ -114,11 +114,46 @@ function initMainUi(): void {
     document.documentElement.getAttribute('data-motion') === 'reduced' ||
     document.documentElement.getAttribute('data-reduce-auto') === 'true';
   let themeSwapTimer = 0;
+  let deferRestoreTimer = 0;
+  let deferredSections: HTMLElement[] = [];
+  const restoreDeferredSections = () => {
+    if (deferRestoreTimer) {
+      globalThis.clearTimeout(deferRestoreTimer);
+      deferRestoreTimer = 0;
+    }
+    if (!deferredSections.length) return;
+    for (const el of deferredSections) {
+      el.classList.remove('theme-swap-defer');
+      el.style.height = '';
+    }
+    deferredSections = [];
+  };
   const applyThemeToggle = (suppressTransitions = false) => {
     const docEl = document.documentElement;
     if (suppressTransitions) {
       if (themeSwapTimer) globalThis.clearTimeout(themeSwapTimer);
+      if (deferRestoreTimer) {
+        globalThis.clearTimeout(deferRestoreTimer);
+        deferRestoreTimer = 0;
+      }
+      const pendingDefer: Array<[HTMLElement, number]> = [];
+      if (deferredSections.length === 0) {
+        const vh = window.innerHeight;
+        for (const el of document.querySelectorAll<HTMLElement>('main section, footer')) {
+          const r = el.getBoundingClientRect();
+          if (r.height > 0 && (r.bottom < -120 || r.top > vh + 120)) {
+            pendingDefer.push([el, r.height]);
+          }
+        }
+      }
       docEl.classList.add('theme-switching');
+      if (pendingDefer.length > 0) {
+        for (const [el, h] of pendingDefer) {
+          el.style.height = `${h}px`;
+          el.classList.add('theme-swap-defer');
+          deferredSections.push(el);
+        }
+      }
     }
     const isDark = docEl.classList.contains('dark');
     const nextTheme = isDark ? 'light' : 'dark';
@@ -131,8 +166,12 @@ function initMainUi(): void {
       } catch {}
     }, 0);
     if (suppressTransitions) {
+      window.requestAnimationFrame(() => {
+        deferRestoreTimer = window.setTimeout(restoreDeferredSections, 50);
+      });
       themeSwapTimer = window.setTimeout(() => {
         themeSwapTimer = 0;
+        restoreDeferredSections();
         docEl.classList.remove('theme-switching');
       }, 320);
     }

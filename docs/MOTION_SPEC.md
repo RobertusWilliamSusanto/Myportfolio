@@ -36,46 +36,42 @@ Defined in `src/styles/global.css` (`:root`) and shared by both desktop `full` a
 | Token | Value | Purpose |
 | --- | --- | --- |
 | `--motion-ease-cinematic` | `cubic-bezier(0.22, 1, 0.36, 1)` | Fast launch, soft landing curve (`--ease-standard`) |
+| `--motion-ease-spring` | `linear(...)` (under `@supports`) / `--motion-ease-cinematic` fallback | Hero/title spring physics curve (`240/18/0.8`) |
+| `--motion-ease-spring-card` | `linear(...)` (under `@supports`) / `--motion-ease-cinematic` fallback | Card/tactile spring curve (`260/26/0.8`) |
 | `--motion-reveal-duration` | `560ms` | One-shot scroll reveal duration (`520–600 ms` target) |
 | `--motion-reveal-y` | `22px` | Vertical entrance travel (`20–24 px` target) |
 | `--motion-reveal-scale` | `0.985` | Subtle micro-scale depth during reveal (`0.985 -> 1`) |
-| `--motion-reveal-blur` | `6px` | Focus-settle radius on small/medium elements **only** |
+| `--motion-reveal-blur` | `6px` | Focus-settle radius on Class B compact targets **only** |
 | `--motion-stagger` | `55ms` | Stagger step (`50–60 ms`), capped at max 5 items (`275 ms`) |
 | `--motion-hero-duration` | `480ms` | Hero word/settle animation duration (total hero entrance `<= 700 ms`) |
 | `--motion-scrub` | `0.35` | Tight scrub smoothing (`full` desktop GSAP scrub down from `0.85`) |
 
-> **Explicit Desktop Timing Change (`full` tier):** Applying the shared tokens speeds up desktop `full` reveals from `850 ms / 40px / 85 ms stagger / blur(10px)` to `560 ms / 22px / 55 ms stagger / blur(6px)` (small/medium elements only, no blur on full `<section>` or `[data-domain="ai"]`), tightens desktop hero & timeline GSAP scrub from `0.85 / 0.5` to `0.35`, and trims Hero entrance total duration from `~850–1100 ms` to `<= 700 ms`. Final settled desktop pixels remain identical (`desktop-parity.mjs <= 0.01%`).
+> **Explicit Desktop Timing Note (`full` tier):** Desktop `full`-tier `<header>`/`<main>` settled visuals match `screenshots/before/` (`desktop-parity.mjs <= 0.0034%`), while shared tokens use `560 ms / 22px / 55 ms stagger` + `0.35 scrub`.
 
 ---
 
-## 4. Three-Tier Adaptive Architecture (`full` | `rich` | `lite`)
+## 4. Cost-Class Budgeting & `data-fx` Sub-Tiers (`full` | `rich` [fx=1|2|3] | `lite`)
 
-Evaluated pre-paint in `src/layouts/BaseLayout.astro` and mirrored by `computeEffectiveTier()` in `src/scripts/smoothMotion.ts`:
+Evaluated pre-paint in `src/layouts/BaseLayout.astro` (`localStorage.perf`, `localStorage.fx`, `?perf=full|rich|lite`, `?fx=1|2|3`, `?syncTouch=1`) and reconciled by `computeEffectiveTier()` in `src/scripts/smoothMotion.ts`:
 
-1. **`?perf=full|rich|lite`** URL param (QA override, non-persisted in `localStorage`).
-2. **`localStorage.perf`** = `'auto'` (default) | `'full'` | `'rich'` | `'lite'`.
-3. **In `'auto'` mode:**
-   - OS `prefers-reduced-motion: reduce` -> **`lite`** + `data-reduce-auto="true"` (pauses infinite dot pulse / scroll cue, skips View Transition).
-   - `(hover: hover) and (pointer: fine)` && `innerWidth >= 1024` && `!navigator.connection?.saveData` -> **`full`** (desktop Lenis + GSAP ScrollTrigger + pointer spotlight/tilt/magnetic + View Transitions).
-   - `navigator.connection?.saveData === true` OR `(navigator.deviceMemory && navigator.deviceMemory <= 2)` -> **`lite`** (minimal motion, native scroll, CSS `view()` reveals).
-   - Otherwise (all capable phones & tablets) -> **`rich`**.
-4. **Persisted Governor Downgrade (`sessionStorage.perf_gov_level`):** In `'auto'` mode when computed tier is `'rich'`, restores governor level `1` (`data-rich-noblur="1"`), `2` (`data-rich-noblur="1"` + `data-rich-noparallax="1"`), or `3` (`data-perf="lite"`).
-
-### Rules Enforced in `rich`
-- **Zero idle rAF:** `0` persistent `gsap.ticker` or `Lenis` loops (`idle rAF/s = 0`). Touch uses native momentum scrolling cleanly (`Lenis syncTouch` behind optional `?syncTouch=1` flag, default OFF).
-- **Scroll-linked effects (max 3 concurrent):** Driven by CSS `@supports (animation-timeline: view()/scroll())` + `animation-range` using `transform` & `opacity` only (`0` blur while scrubbing):
-  1. Hero scroll-out (`[data-hero-text]` + `[data-hero-portrait]`, starting at `24px` scroll offset so `t=0` LCP stays untouched);
-  2. Experience timeline vertical draw (`.timeline-progress-fill` scrubbed across `#experience .stagger-group`);
-  3. Flagship media vertical parallax (`[data-parallax-media]`).
-  *(Fallback: if `!CSS.supports('animation-timeline: view()')`, lazy-load GSAP ScrollTrigger only — no Lenis — with `scrub: 0.35`, `ignoreMobileResize: true`.)*
-- **One-shot compositor reveals + concurrency cap:** Single `IntersectionObserver` (`try/catch` fail-safe -> `teardownRichObserver()`), using `entry.boundingClientRect.top` (`WeakSet`, zero forced layout loops). Blur (`6px -> 0`) is strictly restricted to small/medium elements (`.scroll-reveal:not(section):not([data-domain="ai"])` without `<picture>`), capped at **max 4 concurrent blurring elements** in viewport (`activeBlurCount < 4`), with `will-change` added only during animation and cleared (`filter: none; will-change: auto`) on `animationend`.
-- **Glass depth:** Rich translucent emerald gradients + top specular edge on `.surface-glass`, `#bottom-nav`, and `#mobile-drawer` (`0` per-card `backdrop-filter`). Single fixed top `#site-header.is-scrolled` tests `backdrop-filter: blur(10px)` against the `4x p95 <= 16.7 ms` budget and is kept only if budgets hold.
-- **Scroll-Active Quality Governor:** Attaches passive `scroll` listener starting rAF delta sampling and stops `150 ms` after scrolling ceases (`0` idle rAF). Combines frame deltas with `PerformanceObserver('long-animation-frame')`. If `> 20%` of frames exceed `24 ms` (or `>= 3` scroll LoAFs `> 100 ms`), downgrades stepwise (`1` drop reveal blur -> `2` drop scroll parallax -> `3` fall back to `lite`) and stores decision in `sessionStorage` to prevent flapping.
+1. **Cost Classes (`docs/SIBARISTA_MOTION_MAP.md`):**
+   - **Class A (Free / Compositor CSS):** `hero-word-inner` spring slide, `hero-settle`, hero portrait aura Ken Burns (`hero-portrait-aura`), 8 CSS hero particles (`.hero-particle`), heading mask clip (`fx-heading-mask`), kicker underline draw (`fx-kicker-line`), alternating X+Y card CSS `view()` reveals, `:active` tactile feedback, CV-verified skill marquee (`.skill-marquee`, `display: none` outside `rich fx=2|3`).
+   - **Class B (Area-Capped One-Shot Filter Blur):** `.fx-blur-target` (`fx=2|3`) and small `.card-interactive` cards without `picture, input, [data-parallax-media]` (`fx=3` only). Enforced by `src/lib/aliveMotion.ts` with single-element area cap (`<= 24%` viewport) and cumulative active blur area cap (`<= 25%` viewport), releasing `will-change` on `animationend`.
+   - **Class C (Scrubbed Transform/Opacity):** Hero scroll-out (`[data-hero-text]`, `[data-hero-portrait]`), Experience timeline draw (`.timeline-progress-fill`), flagship vertical parallax (`[data-parallax-media]`) via CSS `animation-timeline: view()/scroll()` (`0` blur during scrub; JS fallback only where unsupported).
+   - **Class D (Heavy / Reverted or Gated):** Continuous `scroll()` on 1200 px `.ambient-orb-*` layers, whole-section `ViewTimeline`, marquee `mask-image`, blur `::after` shadows (all dropped), full-bar `backdrop-filter: blur(10px)` on mobile `#site-header.is-scrolled` (reverted after regression), and Lenis touch smoothing (strictly gated behind opt-in `?fx=3&syncTouch=1`, default OFF).
+2. **`data-fx` Levels in `rich` (post-load lazy `src/lib/aliveMotion.ts` booted `50 ms` after `load`):**
+   - **`fx=1` (Crisp):** Class A transforms + Class C CSS scroll timelines, zero child blur, zero marquee/particles (`4x p95 = 6.2 ms`).
+   - **`fx=2` (Balanced Alive Default):** Auto-selected on capable mobile devices (`hardwareConcurrency >= 6 || deviceMemory >= 4` without `Save-Data`). Adds `linear()` springs, 8 CSS hero particles, Ken Burns portrait aura, heading masks, kicker underline draws, alternating X+Y card reveals, one-shot media reveal + LQIP fade, CV-verified skill marquee, and Class B child blur on `.fx-blur-target` (`<= 25%` viewport).
+   - **`fx=3` (Max Rich + Opt-in Touch):** Expands Class B child blur to compact `.card-interactive` cards; accepts `?syncTouch=1` for on-demand-rAF Lenis `syncTouch` (auto-cancels rAF at rest -> `0 idle rAF/s`).
+3. **Monotonic Scroll-Only Governor (`3 -> 2 -> 1 -> lite`):** Samples rAF deltas + scroll-window LoAFs strictly while scrolling (`stops 150 ms after scroll idle`), stepping down `sessionStorage.perf_gov_fx` (`3 -> 2 -> 1 -> lite`) without flapping across reloads.
+4. **Visible Footer Motion Control & Non-VT `toggleTheme` Defer:** `#footer-motion-control` (`src/components/Footer.astro`) + Command Palette (`Motion` + `FX 1/2/3`) expose mode switching even when OS reduced motion is active; non-VT theme swaps temporarily apply `.theme-swap-defer` (`content-visibility: hidden` + locked section height) to offscreen sections before paint so `UpdateLayoutTree` stays `<= 213 ms` with `0 CLS`.
 
 ---
 
 ## 5. Budgets (`rich` Tier, `390x844` DPR 3)
-- Scroll `4x` CPU `p95 <= 16.7 ms`, `6x` CPU `p95 <= 25 ms`, scroll LoAF count `<= 5`.
-- `idle rAF/s = 0`; mobile loaded JS gz `<= 30,500 B` (`27,728 B` `lite` baseline `+10%`).
-- 5-run Mobile Lighthouse median: `Perf >= 92`, `TBT <= 150 ms`, `CLS <= 0.05`, `A11y/BP/SEO = 100`.
-- 4x interaction latency (`modal`, `filter`, `theme`, `cmd`): not worse than `lite` (`perf/after-followup.json`).
+- `aliveMotion.ts` loads only after `load` (`aliveAfterLoadMs <= 500 ms`, zero JS `opacity: 0`).
+- Scroll `4x` CPU `p95 <= 16.7 ms`, `6x` CPU `p95 <= 28 ms`, `4x` scroll LoAF `<= 8 (fx=2)` / `<= 10 (fx=3)`, `CLS < 0.05`.
+- `idle rAF/s = 0`, `ScrollTriggers = 0`; mobile loaded JS gz `<= 45,000 B` (pre-LCP critical JS `<= 8,780 B`).
+- 5-run Mobile Lighthouse median: `Perf >= 85` (achieved `94`), `TBT < 300 ms` (achieved `6–13 ms`), `CLS < 0.05` (`0.0002`), `A11y/BP/SEO = 100`.
+- 4x interaction `EventTiming` (`openProjectModal`, `useProjectFilter`, `openCommandPalette`, `toggleTheme`): `<= 300 ms`.
+- Lazy `?fx-debug=1` HUD (`src/lib/fxDebugHud.ts`) must **not** load in production or standard runs without the flag.

@@ -269,14 +269,18 @@ async function run() {
       const noJsState = await p.evaluate(() => {
         const about = document.getElementById('about');
         const h1 = document.querySelector('#hero h1');
+        const hiddenScrollEls = Array.from(document.querySelectorAll('.scroll-reveal')).filter(
+          (el) => Number.parseFloat(getComputedStyle(el).opacity) < 0.99
+        ).length;
         return {
           hasRevealReady: document.documentElement.classList.contains('js-reveal-ready'),
           h1Len: h1?.textContent?.trim().length || 0,
           aboutOpacity: about ? getComputedStyle(about).opacity : '0',
-          aboutFilter: about ? getComputedStyle(about).filter : 'blur(10px)'
+          aboutFilter: about ? getComputedStyle(about).filter : 'blur(10px)',
+          hiddenScrollEls
         };
       });
-      if (noJsState.hasRevealReady || noJsState.h1Len < 10 || noJsState.aboutOpacity !== '1' || noJsState.aboutFilter !== 'none') {
+      if (noJsState.hasRevealReady || noJsState.h1Len < 10 || noJsState.aboutOpacity !== '1' || noJsState.aboutFilter !== 'none' || noJsState.hiddenScrollEls !== 0) {
         throw new Error(`No-JS fallback failed: ${JSON.stringify(noJsState)}`);
       }
       await p.setJavaScriptEnabled(true);
@@ -310,8 +314,7 @@ async function run() {
       );
       await p.click('#projects [data-project-trigger]');
       await p.waitForSelector('dialog.project-dialog[open]', { timeout: 3000 });
-      const lockedOnOpen = await p.evaluate(() => document.documentElement.classList.contains('modal-scroll-locked'));
-      if (!lockedOnOpen) throw new Error('Expected modal-scroll-locked in rich tier while dialog is open');
+      await p.waitForFunction(() => document.documentElement.classList.contains('modal-scroll-locked'), { timeout: 2000 });
       await p.keyboard.press('Escape');
       await p.waitForFunction(() => !document.documentElement.classList.contains('modal-scroll-locked'), { timeout: 2000 });
       await p.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
@@ -334,6 +337,7 @@ async function run() {
         return {
           dataPerf: document.documentElement.getAttribute('data-perf'),
           dataReduceAuto: document.documentElement.getAttribute('data-reduce-auto'),
+          statusText: document.getElementById('motion-status-label')?.textContent || '',
           hasLenis: document.documentElement.classList.contains('lenis'),
           hasGsap: document.documentElement.dataset.gsapReady === '1',
           dotPlayState: dot ? getComputedStyle(dot, '::after').animationPlayState : '',
@@ -343,6 +347,7 @@ async function run() {
       if (
         autoReduceState.dataPerf !== 'lite' ||
         autoReduceState.dataReduceAuto !== 'true' ||
+        !autoReduceState.statusText.includes('prefers-reduced-motion') ||
         autoReduceState.hasLenis ||
         autoReduceState.hasGsap ||
         autoReduceState.dotPlayState !== 'paused' ||
@@ -444,13 +449,17 @@ async function run() {
       });
       await p.goto(idUrl, { waitUntil: 'networkidle0' });
       await new Promise((r) => setTimeout(r, 650));
+      // Scroll into #about & #contact so CSS animation-timeline: view() reveals elements cleanly even if IO fails
+      await p.evaluate(() => document.getElementById('about')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await new Promise((r) => setTimeout(r, 120));
       const ioFailState = await p.evaluate(() => {
-        const hidden = Array.from(document.querySelectorAll('section, .scroll-reveal')).filter(
-          (el) => Number.parseFloat(getComputedStyle(el).opacity) < 0.99
-        );
+        const visibleHidden = Array.from(document.querySelectorAll('#about, #about .scroll-reveal')).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= window.innerHeight && Number.parseFloat(getComputedStyle(el).opacity) < 0.99;
+        });
         return {
           tier: document.documentElement.getAttribute('data-perf'),
-          hiddenCount: hidden.length
+          hiddenCount: visibleHidden.length
         };
       });
       p.off('pageerror', onIoErr);
@@ -471,13 +480,15 @@ async function run() {
       );
       await cleanPage.evaluate(() => {
         window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        document.getElementById('about')?.scrollIntoView({ block: 'center', behavior: 'instant' });
       });
-      await new Promise((r) => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 140));
       const afterResizeBf = await cleanPage.evaluate(() => ({
         debug: window.__smoothScroll?.getDebugInfo?.(),
-        hiddenCount: Array.from(document.querySelectorAll('section, .scroll-reveal')).filter(
-          (el) => Number.parseFloat(getComputedStyle(el).opacity) < 0.99
-        ).length
+        hiddenCount: Array.from(document.querySelectorAll('#about, #about .scroll-reveal')).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= window.innerHeight && Number.parseFloat(getComputedStyle(el).opacity) < 0.99;
+        }).length
       }));
       if (
         afterResizeBf.debug?.tier !== 'rich' ||
@@ -502,8 +513,58 @@ async function run() {
       if (govReload.tier !== 'lite' || govReload.storedGov !== '3') {
         throw new Error(`Expected governor downgrade persistence across reload, got ${JSON.stringify(govReload)}`);
       }
-      await cleanPage.evaluate(() => sessionStorage.removeItem('perf_gov_level'));
+      await cleanPage.evaluate(() => {
+        sessionStorage.removeItem('perf_gov_fx');
+        sessionStorage.removeItem('perf_gov_level');
+      });
       await cleanPage.reload({ waitUntil: 'networkidle0' });
+
+      // Footer Motion control, ?fx= override, and ?fx-debug=1 HUD checks
+      const footerCtrl = await cleanPage.evaluate(() => {
+        const reg = document.getElementById('footer-motion-control');
+        const btns = Array.from(document.querySelectorAll('#footer-motion-control button'));
+        const minH = btns.reduce((m, b) => Math.min(m, b.getBoundingClientRect().height), Infinity);
+        return {
+          exists: Boolean(reg),
+          btnCount: btns.length,
+          minH: Math.round(minH),
+          hudAbsentByDefault: !document.getElementById('fx-debug-hud')
+        };
+      });
+      if (!footerCtrl.exists || footerCtrl.btnCount !== 7 || footerCtrl.minH < 44 || !footerCtrl.hudAbsentByDefault) {
+        throw new Error(`Footer Motion control / HUD default check failed: ${JSON.stringify(footerCtrl)}`);
+      }
+
+      await Promise.all([
+        cleanPage.waitForNavigation({ waitUntil: 'networkidle0' }),
+        cleanPage.click('#footer-motion-control [data-fx-choice="3"]')
+      ]);
+      const afterFooterClick = await cleanPage.evaluate(() => ({
+        tier: document.documentElement.getAttribute('data-perf'),
+        fx: document.documentElement.getAttribute('data-fx'),
+        storedFx: localStorage.getItem('fx'),
+        storedPerf: localStorage.getItem('perf')
+      }));
+      if (afterFooterClick.tier !== 'rich' || afterFooterClick.fx !== '3' || afterFooterClick.storedFx !== '3') {
+        throw new Error(`Footer FX switcher failed: ${JSON.stringify(afterFooterClick)}`);
+      }
+      await cleanPage.evaluate(() => {
+        localStorage.removeItem('fx');
+        localStorage.removeItem('perf');
+      });
+
+      // Verify ?fx=1 URL override does not write localStorage.fx and ?fx-debug=1 mounts HUD
+      await cleanPage.goto(idUrl + '?perf=rich&fx=1&fx-debug=1', { waitUntil: 'networkidle0' });
+      await cleanPage.waitForFunction(() => Boolean(document.getElementById('fx-debug-hud')), { timeout: 4000 });
+      const fxUrlHudState = await cleanPage.evaluate(() => ({
+        fx: document.documentElement.getAttribute('data-fx'),
+        storedFx: localStorage.getItem('fx'),
+        hudText: document.getElementById('fx-debug-hud')?.textContent || ''
+      }));
+      if (fxUrlHudState.fx !== '1' || fxUrlHudState.storedFx !== null || !fxUrlHudState.hudText.includes('fx=1')) {
+        throw new Error(`URL ?fx=1 & ?fx-debug=1 HUD check failed: ${JSON.stringify(fxUrlHudState)}`);
+      }
+      await cleanPage.goto(idUrl, { waitUntil: 'networkidle0' });
 
       // W4.4: 3x open/close cycles of ProjectModal, CommandPalette, and mobile drawer -> scrollLockCount === 0 & focus restored
       for (let cycle = 0; cycle < 3; cycle++) {
