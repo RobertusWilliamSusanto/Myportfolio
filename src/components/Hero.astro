@@ -24,7 +24,7 @@ const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
 <!-- HERO SECTION (Full-Viewport Editorial Layout) -->
 <section
   id="hero"
-  class="relative z-10 w-full max-w-[1280px] mx-auto px-4 md:px-10 min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-4 pb-20 sm:pt-12 sm:pb-10 lg:pt-14 lg:pb-10"
+  class="relative z-10 w-full max-w-[1280px] mx-auto px-[var(--page-gutter)] min-h-[calc(100svh-4rem)] flex flex-col justify-between pt-5 pb-24 sm:pt-12 sm:pb-24 lg:pt-14 lg:pb-10"
   aria-label="Hero Introduction"
 >
   <div class="my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-14 items-center">
@@ -67,10 +67,10 @@ const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
       </p>
 
       <!-- Clean Tactile CTA Row -->
-      <div class="hero-settle flex flex-wrap items-center gap-2.5 sm:gap-3 mt-5 sm:mt-8 w-full" style="--hero-delay: 140ms;">
+      <div class="hero-settle grid grid-cols-2 gap-2.5 sm:gap-3 lg:flex lg:flex-wrap lg:items-center mt-5 sm:mt-8 w-full" style="--hero-delay: 140ms;">
         <a
           data-magnetic
-          class="btn-interactive cta-coral-glow group inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-xl bg-accent text-on-accent text-xs sm:text-sm font-bold min-h-[44px] min-w-[144px] sm:min-w-[160px]"
+          class="btn-interactive cta-coral-glow group w-full lg:w-auto min-w-0 inline-flex items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-7 py-3 sm:py-3.5 rounded-xl bg-accent text-on-accent text-xs sm:text-sm font-bold min-h-[44px] lg:min-w-[160px]"
           href="#projects"
         >
           <span>{viewProjectsText}</span>
@@ -81,7 +81,7 @@ const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
 
         <a
           data-magnetic
-          class="btn-interactive inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/20 text-on-surface text-xs sm:text-sm font-medium min-h-[44px]"
+          class="btn-interactive w-full lg:w-auto min-w-0 inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/20 text-on-surface text-xs sm:text-sm font-medium min-h-[44px]"
           href="/CV.pdf"
           download="CV_Robertus_William_Susanto.pdf"
         >
@@ -93,7 +93,7 @@ const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
 
         <button
           type="button"
-          class="btn-interactive inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl bg-surface-container-low/70 hover:bg-surface-container border border-outline-variant/15 text-on-surface-variant hover:text-primary min-h-[44px] cursor-pointer"
+          class="btn-interactive col-span-2 w-full lg:w-auto min-w-0 inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-surface-container-low/70 hover:bg-surface-container border border-outline-variant/15 text-on-surface-variant hover:text-primary min-h-[44px] cursor-pointer"
           onclick="copyEmailAddress(this)"
           aria-label={copyEmailAria}
           data-copied-text={copiedFeedback}
@@ -104,17 +104,17 @@ const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
           <svg class="copy-icon-done hidden w-4 h-4 fill-current shrink-0 text-secondary" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
           </svg>
-          <span class="copy-label font-mono text-[11px] sm:text-xs">robertuswilliamsusanto@gmail.com</span>
+          <span class="copy-label font-mono text-[clamp(10.5px,3vw,12px)] lg:text-xs min-w-0 truncate">robertuswilliamsusanto@gmail.com</span>
         </button>
       </div>
     </div>
 
     <!-- Right Column: Dimensional Studio Portrait Composition -->
-    <div data-hero-portrait class="lg:col-span-5 flex flex-col items-start lg:items-end justify-center relative">
-      <figure class="hero-settle relative z-10 flex flex-col items-start lg:items-end w-full" style="--hero-delay: 120ms;">
-        <div class="relative w-full max-w-[184px] sm:max-w-[290px] lg:max-w-[330px]">
+    <div data-hero-portrait class="lg:col-span-5 flex flex-col items-center lg:items-end justify-center relative">
+      <figure class="hero-settle relative z-10 flex flex-col items-center lg:items-end w-full" style="--hero-delay: 120ms;">
+        <div class="relative w-full max-w-[min(72vw,320px)] lg:max-w-[330px] mx-auto lg:mx-0">
           <div class="hero-portrait-aura pointer-events-none absolute -inset-20 z-0" aria-hidden="true"></div>
-          <div class="card-interactive hero-portrait-frame relative z-10 w-full aspect-square sm:aspect-[4/5] rounded-2xl overflow-hidden">
+          <div class="card-interactive hero-portrait-frame relative z-10 w-full aspect-[4/5] rounded-2xl overflow-hidden">
           <div data-portrait-layer class="hero-portrait-layer w-full h-full">
             <picture>
               <source srcset="/images/profile-352.avif" type="image/avif" />
@@ -134,7 +134,7 @@ const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
           <div class="hero-portrait-vignette pointer-events-none absolute inset-x-0 bottom-0 h-[44%] z-[1]" aria-hidden="true"></div>
           </div>
         </div>
-        <figcaption class="mt-3.5 flex items-center gap-2.5 font-mono text-[11px] tracking-wide text-outline">
+        <figcaption class="mt-3.5 flex flex-wrap items-center justify-center lg:justify-end gap-x-2.5 gap-y-1 text-center lg:text-right font-mono text-[11px] tracking-wide text-outline">
           <span>Semarang, Indonesia</span>
           <span class="w-1 h-1 rounded-full bg-accent inline-block" aria-hidden="true"></span>
           <span class="text-on-surface-variant">{focusCaption}</span>
