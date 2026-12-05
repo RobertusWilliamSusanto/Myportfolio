@@ -38,6 +38,10 @@ let govLoafObs: PerformanceObserver | null = null;
 let govIdleTimer = 0;
 let govRafId = 0;
 let visibilityHandler: (() => void) | null = null;
+let syncLenis: import('lenis').default | null = null;
+let syncRafId = 0;
+let syncTouching = false;
+let syncTeardown: (() => void) | null = null;
 
 const slidingFrameDeltas: number[] = [];
 let totalScrollLoafs = 0;
@@ -358,6 +362,86 @@ function attachScrollGovernor(): void {
   window.addEventListener('scroll', govScrollHandler, { passive: true });
 }
 
+async function setupOnDemandSyncTouch(): Promise<void> {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (currentFx() !== '3' || params.get('syncTouch') !== '1') return;
+    const { default: Lenis } = await import('lenis');
+    if (destroyed || currentFx() !== '3') return;
+
+    const lenis = new Lenis({
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: false,
+      syncTouch: true,
+      touchInertiaMultiplier: 18,
+      autoRaf: false,
+      respectReducedMotion: false
+    });
+    syncLenis = lenis;
+
+    const stopSyncLoop = () => {
+      if (syncRafId) {
+        cancelAnimationFrame(syncRafId);
+        syncRafId = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      if (destroyed || !syncLenis) {
+        stopSyncLoop();
+        return;
+      }
+      if (document.documentElement.classList.contains('modal-scroll-locked')) {
+        syncLenis.stop();
+        stopSyncLoop();
+        return;
+      }
+      syncLenis.start();
+      syncLenis.raf(now);
+      if (syncTouching || Math.abs(syncLenis.velocity) >= 0.05) {
+        syncRafId = requestAnimationFrame(tick);
+      } else {
+        stopSyncLoop();
+      }
+    };
+
+    const kick = () => {
+      if (!syncRafId && !destroyed && syncLenis) {
+        syncRafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onTouchStart = () => {
+      syncTouching = true;
+      kick();
+    };
+    const onTouchMove = () => kick();
+    const onTouchEnd = () => {
+      syncTouching = false;
+      kick();
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    window.addEventListener('wheel', kick, { passive: true });
+
+    syncTeardown = () => {
+      stopSyncLoop();
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
+      window.removeEventListener('wheel', kick);
+      syncLenis?.destroy();
+      syncLenis = null;
+      syncTouching = false;
+    };
+  } catch {}
+}
+
 export function bootAliveMotion(bridge: AliveBridge): void {
   activeBridge = bridge;
   if (initialized) return;
@@ -372,6 +456,7 @@ export function bootAliveMotion(bridge: AliveBridge): void {
   setupAmbientPauser();
   setupChildBlurObserver();
   attachScrollGovernor();
+  void setupOnDemandSyncTouch();
 
   window.__aliveReadyMs = Math.round(performance.now());
   void ensureDebugHud();
@@ -381,6 +466,8 @@ export function teardownAliveMotion(removeHud = true): void {
   destroyed = true;
   initialized = false;
   activeFilteredAreaPx = 0;
+  syncTeardown?.();
+  syncTeardown = null;
   if (blurObserver) {
     blurObserver.disconnect();
     blurObserver = null;
