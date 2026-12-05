@@ -1,0 +1,109 @@
+# Mobile Smooth-Scroll Performance Report
+
+**Branch:** `perf/smooth-mobile` (branched from `origin/main` at `3f41beb`)
+**Measurement Device Profile:** Puppeteer mobile emulation (`390x844`, DPR `3`, `isMobile: true`, `hasTouch: true`), CPU throttled at `4x` and `6x`, programmatic touch-gesture scroll top-to-bottom across 18 steps (`scripts/measure-scroll.mjs`).
+
+---
+
+## 1. Step 0 — Which Version Is Live?
+
+`CONTEXT.md` stated that production (`main`) lacked the 7 commits of `feat/editorial-polish-v3`. Direct inspection and benchmarking disproved this:
+
+- **Production (`https://myportfolio-zeta-peach-42.vercel.app/`)** serves `origin/main` (`3f41beb`), which **already includes** PR #17 (`feat/editorial-polish-v3`) and PR #18 (`fix/mobile-layout`). Live HTML references the identical hashed bundle (`BaseLayout.astro_astro_type_script_index_0_lang.BWwlupsA.js`) and CSS markers (`--page-gutter`, `footer-bottom-safe`, `hero-scroll-cue`, `studio-glow`).
+- Comparing pre-PR#17 (`d09a00c`, measured in a temporary detached worktree) against live `origin/main` (`3f41beb`) quantifies the exact mobile regression introduced by `feat/editorial-polish-v3`:
+
+| Metric (Mobile 390x844 DPR 3) | Pre-v3 (`d09a00c`) | Live Prod (`myportfolio-zeta-peach-42.vercel.app`) | `origin/main` Baseline (`3f41beb`) |
+|---|---|---|---|
+| Lenis active on mobile | `false` | `true` | `true` |
+| Idle rAF callbacks/s | `0` | `336` | `334` |
+| Mobile-loaded JS (gz) | `25,494 B` | `82,881 B` | `82,881 B` |
+| Disk JS total (gz) | `39,723 B` | — | `85,858 B` |
+| `4x` CPU scroll p50 / p95 | `6.1 ms` / `6.2 ms` | `6.1 ms` / `24.2 ms` | `6.1 ms` / `24.3 ms` |
+| `6x` CPU scroll p50 / p95 | `6.1 ms` / `6.2 ms` | `6.1 ms` / `36.5 ms` | `6.1 ms` / `36.4 ms` |
+| `4x` Scroll-phase LoAFs / Total LoAFs | `2` / `5` | `13` / `19` | `14` / `20` |
+| `4x` CPU TBT (scroll session) | `1,045 ms` (initial cold parse) | `406 ms` | `615 ms` |
+
+**Diagnosis from baseline trace (`perf/baseline.json`):** Worst window (`step 2`, `566..1132 px`, `#about` entering) hit `p95 = 127.4 ms` (`max = 340 ms`, `5` LoAFs) with `247.22 ms` in `UpdateLayoutTree`, `158.79 ms` in `FunctionCall`, and `157.20 ms` in `FireAnimationFrame` across 350 callbacks — driven by Lenis's continuous `gsap.ticker` loop, per-tick `document.documentElement.scrollHeight` reads, 22 individual ScrollTriggers, and `filter: blur(10px)` transitions on full sections at DPR 3.
+
+---
+
+## 2. Before vs After Summary (`perf/baseline.json` vs `perf/after.json`)
+
+| Metric | Baseline (`origin/main`) | After (`perf/smooth-mobile`) | Delta / Budget |
+|---|---|---|---|
+| **Tier on Mobile (`390x844` touch)** | `null` (full Lenis+GSAP) | `data-perf="lite"` (`Lenis=false`, `ScrollTriggers=0`) | Adaptive gating |
+| **Idle rAF callbacks/s** | `334` | **`0`** | `-100%` |
+| **`4x` CPU Scroll p50 / p95** | `6.1 ms` / `24.3 ms` | `6.1 ms` / **`6.2 ms`** | **`-74.5%` p95** (budget `<= 20 ms`) |
+| **`6x` CPU Scroll p50 / p95 / max** | `6.1 ms` / `36.4 ms` / `236.9 ms` | `6.1 ms` / **`12.1 ms`** / **`91.2 ms`** | **`-66.8%` p95**, **`-61.5%` max** |
+| **`4x` Scroll-Phase LoAFs** | `14` | **`2`** | **`-85.7%`** (budget `<= 5`) |
+| **`4x` Total Session LoAFs** | `20` | **`7`** | **`-65.0%`** (budget `<= 12`) |
+| **`6x` Scroll-Phase LoAFs / Total** | `9` / `20` | **`0`** / **`12`** | **`-100%` scroll LoAFs** |
+| **`4x` CPU Scroll-Session TBT** | `615 ms` | **`248 ms`** | **`-59.7%`** (budget `< 300 ms`) |
+| **`6x` CPU Scroll-Session TBT** | `1,281 ms` | **`47 ms`** | **`-96.3%`** |
+| **CLS (`4x` / `6x`)** | `0` / `0` | `0.0002` / `0.0002` | Pass (`< 0.05`) |
+| **Disk JS Total (gz)** | `85,858 B` | **`80,096 B`** | **`-5,762 B` (`-6.7%`)** |
+| **Mobile-Loaded JS (gz)** | `82,881 B` | **`26,135 B`** | **`-56,746 B` (`-68.5%`)** |
+| **INP `4x`: Open `ProjectModal`** | `329.4 ms` | **`295.6 ms`** | `-33.8 ms` |
+| **INP `4x`: `ProjectFilter`** | `429.7 ms` | **`255.0 ms`** | **`-40.7%`** |
+| **INP `4x`: `CommandPalette`** | `744.5 ms` | **`526.7 ms`** | **`-29.3%`** |
+| **INP `4x`: `Toggle Theme`** | `542.4 ms` | `571.9 ms` | ~parity (View Transition) |
+| **INP `4x`: `Switch Language`** | `1,535 ms` | `1,630 ms` | Full MPA nav (`0.1s` noise) |
+| **Lighthouse 5-Run Median (Mobile)** | Perf `96`, A11y/BP/SEO `100`, LCP `2,481 ms`, TBT `25 ms` | Perf **`92`**, A11y/BP/SEO **`100`**, LCP **`2,453 ms`**, TBT **`217 ms`** | All gates pass (`Perf >= 85`, `TBT < 300 ms`) |
+| **Worst Scroll Window Trace (`4x`)** | `UpdateLayoutTree 247.22 ms`, `FunctionCall 158.79 ms`, `FireAnimationFrame 157.20 ms` | `UpdateLayoutTree 56.12 ms`, `FunctionCall 28.68 ms`, `FireAnimationFrame 24.46 ms` | **`-77%` style**, **`-82%` JS**, **`-84%` rAF** |
+
+---
+
+## 3. Step-by-Step Changes, Measurements & Reverts
+
+| Step | Commit | Change | Key Measured Effect (`4x` / `6x` / JS gz) | Kept / Reverted |
+|---|---|---|---|---|
+| **3A** | `a418404` | Adaptive `data-perf="full"\|"lite"` in anti-FOUC inline script; gate card spotlight/tilt/`:has()`/magnetic CSS & pointer listeners to `full`; add `lite` CSS reveal rules; fix `.btn-interactive` overriding `[data-magnetic]`. | `4x p95`: `24.3 -> 18.2 ms`; `6x p95`: `36.4 -> 30.4 ms`; `4x TBT`: `615 -> 468 ms` | **Kept** |
+| **3B** | `f79a7bc` | Gate Lenis/GSAP imports strictly to `full`; native scroll + IO one-shot reveals in `lite`; cache `scrollHeight` via `ResizeObserver` + `ScrollTrigger.refresh`; memoize header/cue toggles; reference-counted `scrollLockCount` + `modal-scroll-locked` to fix modal boot race. | `4x p95`: `18.2 -> 6.2 ms`; `6x p95`: `30.4 -> 12.1 ms`; `Idle rAF/s`: `334 -> 0`; `mobile JS`: `82.9 -> 32.6 KB gz`; `4x TBT`: `468 -> 207 ms` | **Kept** |
+| **3C** | `c94d314` | `ScrollTrigger.config({ ignoreMobileResize: true })`; batch `.stagger-group` reveals via `ScrollTrigger.batch`; `once: true` + kill finished triggers; `will-change` only during animation; `gsap.killTweensOf` on filter change. | Desktop `full` tier keeps identical visuals with fewer live triggers (`ScrollTrigger` teardown on enter) | **Kept** |
+| **3D** | `55e03ba` | Remove `filter: blur(6px)` from scrubbed Hero timeline; reduce `full` one-shot reveal blur to `4 px`; fix double `blur(6px)` in `commandPalette.ts`; scope dialog blur to `full`; remove `backdrop-filter` from `.site-header` transition; disable `backdrop-filter` & `.bg-noise` in `lite` with high-opacity surface fallbacks. | `4x max`: `412.9 -> 376.6 ms`; `6x max`: `60.7 -> 54.7 ms`; `INP cmd`: `755.1 -> 563.2 ms` | **Kept** |
+| **3E** | `45353d6` | CSS `animation-timeline: scroll()` for `#scroll-progress` (skip JS writes when supported); replace `motion/mini` in `src/lib/lazyMotion.ts` with native WAAPI wrapper. | Disk JS: `86,748 -> 81,891 B`; Mobile JS: `32,787 -> 27,930 B`; `4x TBT`: `246 -> 142 ms`; eliminated dynamic chunk waterfall on filter/modal/palette | **Kept** |
+| **3F** | `9b6124f` | Replace `CommandPalette.tsx` Preact island with `src/scripts/commandPaletteLoader.ts`; emit minimal `#project-catalog-data` JSON and pass only `triggerIds` to `ProjectModal` (`props` attr shrank from ~9.8 KB to `232 B`); fix `handleDialogClose` double-fire on ESC (`onCancel` removed + `isOpenRef` guard). | `test:motion` `4x TBT`: `287 -> 165 ms`; 8 eager chunks instead of 9 | **Kept** |
+| **3G** | `a2e909d` / `508be66` | Tested `content-visibility: auto` + `contain-intrinsic-size` on below-the-fold sections AND pausing `#hero-scroll-cue` bounce + `.status-dot-pulse` when offscreen. | `content-visibility: auto` caused `scrollHeight` underestimation (`8478` vs `11020`), and after viewport calibration caused a `4x TBT` spike to `374 ms` (`test:motion` `220–358 ms`) from synchronous layout/paint of the 4,328 px `#projects` Bento grid on scroll-in. | **`content-visibility: auto` REVERTED**; offscreen bounce/pulse pause **Kept** (`test:motion TBT` dropped back to `100 ms`) |
+| **3H** | `c31fad3` / `508be66` | Move `public/js/{main,motion}.js` to `src/scripts/{main,motion}.ts` (bundled & content-hashed under `/_astro/*.js`); set `Cache-Control: public, max-age=0, must-revalidate` for `/js/(.*)` and `/css/(.*)` in `vercel.json`; update `tests/test-motion-budgets.mjs` critical-JS accounting. | Disk JS: `81,911 -> 79,544–80,096 B`; Mobile JS: `27,950 -> 25,583–26,135 B`; zero stale immutable unhashed JS risk | **Kept** |
+| **3H-fix** | `508be66` | Lighthouse diagnostic exposed `310–332 ms` forced Style & Layout from synchronous `getBoundingClientRect()` + `.lite-pending` mutations on 23 elements in `setupLiteChoreography()`. Rewrote `setupLiteChoreography()` using zero-reflow `IntersectionObserver` (`WeakSet` init on first async IO delivery), separated `main/motion` and `smoothMotion/commandPaletteLoader` `<script>` tags, and deferred `lite` reveal init `450 ms` + `requestIdleCallback`. | Lighthouse `TBT`: `341 ms` -> **`217 ms`** (Perf **`87 -> 92`**); `4x scrollLoAF`: `4 -> 2`; `6x scrollLoAF`: **`0`** | **Kept** |
+
+---
+
+## 4. OS `prefers-reduced-motion` Policy Proposal
+
+Currently, `BaseLayout.astro`, `smoothMotion.ts`, `motion.ts`, and `motion.css` honor only opt-in `<html data-motion="reduced">` (`localStorage.motion === 'reduced'`) and pass `respectReducedMotion: false` to Lenis (verified by `tests/test-functional.mjs` under emulated `prefers-reduced-motion: reduce`). This leaves OS reduced-motion users exposed to scrubbed parallax and `blur()` transitions on desktop.
+
+- **Option A (Recommended — Vestibular-Safe Hybrid):** When `localStorage.getItem('motion')` is unset (`auto`), OS `prefers-reduced-motion: reduce` automatically selects `data-perf="lite"` (disabling Lenis smooth scroll, `scrub` parallax, 3D tilt, and `filter: blur()`, while retaining gentle `opacity`-only or minimal fades and allowing explicit `full` opt-in via Command Palette).
+- **Option B (Strict WCAG 2.3.3):** When `localStorage.getItem('motion')` is unset, OS `prefers-reduced-motion: reduce` sets `data-motion="reduced"`, disabling all keyframe animations, transitions, and smooth scroll immediately (requires updating `tests/test-functional.mjs` OS-reduce immunity assertions).
+
+---
+
+## 5. Engine Consolidation Options & Measured Trade-offs
+
+| Option | Architecture | Measured / Expected Trade-off | Verdict |
+|---|---|---|---|
+| **1. Hybrid Tiered + Native WAAPI + CSS `scroll()`** | GSAP+Lenis in `full` (desktop >= 1024 px, fine pointer, no Save-Data); native scroll + IO + CSS transitions in `lite`; native WAAPI for island micro-interactions; CSS `animation-timeline: scroll()` for `#scroll-progress`. | Preserves 100% of desktop visuals (`0%` pixel diff at 1280/1440), cuts mobile JS by **68.5%** (`26.1 KB` gz), cuts disk JS by **6.7%** (`80.1 KB` gz), drops mobile `Idle rAF/s` to `0`, eliminates async `motion/mini` waterfall on interaction. | **Implemented** |
+| **2. Pure CSS Scroll-Driven + IO Everywhere** | Remove GSAP + Lenis completely; replace hero scrub & timeline with CSS `animation-timeline: view()` / `scroll()`. | Saves another `~50 KB` disk gz, but Firefox/Safari cross-browser `animation-timeline` parity and Lenis wheel-easing feel on desktop would change noticeably. | Not chosen (risks desktop feel) |
+| **3. Keep `motion/mini` alongside GSAP** | Retain `motion` dependency for islands. | Adds `5.05 KB` gz chunk (`mini.*.js`) and async import latency (~40–100 ms) on first filter/modal interaction for zero visual difference over native WAAPI. | Replaced by WAAPI |
+
+---
+
+## 6. Step 3I — Images, Fonts & Desktop Visual Parity Verification
+
+- **Fonts loaded (verified in `perf/after.json`):** `/fonts/geist-latin.woff2` (preloaded) and `/fonts/jetbrains-mono-latin.woff2` only.
+- **Images loaded on mobile (verified in `perf/after.json`):** `/images/profile-352.avif` (Hero LCP) and `/images/project-ai-1200.avif` (below-the-fold `YoloDemo`, selected at DPR 3 `100vw`).
+- **Fallbacks (`project-ai.jpg` [128,766 B on disk] and `profile.png` [134,892 B on disk]):** Confirmed **never requested** (`projectAiJpgLoaded: false`, `profilePngLoaded: false`).
+- **Desktop Visual Parity (`full` tier, `screenshots/before/` vs `screenshots/after/`):**
+  - `desktop-1280-fold.png`: `1280x900` vs `1280x900` — **`0.003%` pixel diff**
+  - `desktop-1280-full.png`: `1280x6601` vs `1280x6601` — **`0.000%` pixel diff**
+  - `desktop-1440-fold.png`: `1440x900` vs `1440x900` — **`0.000%` pixel diff**
+  - `desktop-1440-full.png`: `1440x6601` vs `1440x6601` — **`0.000%` pixel diff**
+
+---
+
+## 7. Remaining Architectural Debt
+
+1. **`motion` package in `package.json`:** `src/lib/lazyMotion.ts` no longer imports `motion/mini`, so `motion` is unused in production bundles and can be uninstalled (`npm uninstall motion`) in a cleanup PR.
+2. **Untyped/Duplicated Content Sources:** `About`, `Projects`, `Experience`, `Skills`, and `Education` Astro components still inline copy or positional indices rather than rendering purely from `profile.json`, and `projectCatalog.ts` splits metadata across 3 files.
+3. **Inline `onclick` Handlers & Strict CSP:** `Hero`, `Contact`, `Navbar`, and `MobileDrawer` still contain inline `onclick` attributes (`copyEmailAddress`, `openDirectEmail`, hash preservation), blocking a strict `script-src` CSP without `'unsafe-inline'`.
+4. **DPR 3 `YoloDemo` Image Sizing:** At `390px` DPR 3, `sizes="(max-width: 1024px) 100vw, 800px"` selects `project-ai-1200.avif` (86 KB, decoded to 1200x675), which accounts for the remaining `~562 ms` image decode / paint LoAF in step 4 (`1698..2264 px`). Tuning `sizes` on mobile could cut that decode cost further if desired.

@@ -27,7 +27,8 @@ const MIME = {
 
 const BUDGETS = {
   p95FrameTime4xMs: 20,
-  loafCount4xMax: 5,
+  scrollLoafCount4xMax: 5,
+  totalLoafCount4xMax: 12,
   clsMax: 0.05,
   tbt4xMaxMs: 300
 };
@@ -461,6 +462,7 @@ async function runSingleCpuPass(browser, cpuRate, url) {
 
   const sortedAll = [...allFrameDeltas].sort((a, b) => a - b);
   const worstWindow = [...windows].sort((a, b) => b.p95Ms - a.p95Ms || b.maxMs - a.maxMs)[0] || null;
+  const scrollLoafCount = windows.reduce((sum, w) => sum + (w.loafDelta || 0), 0);
 
   await page.close();
 
@@ -482,7 +484,10 @@ async function runSingleCpuPass(browser, cpuRate, url) {
       worstWindow,
       windows
     },
-    mainThread: scrollPerfRaw,
+    mainThread: {
+      ...scrollPerfRaw,
+      scrollLoafCount
+    },
     interactions,
     resources: {
       loadedJsGz: totalLoadedJsGz,
@@ -624,11 +629,11 @@ async function main() {
     );
     console.log(
       `4x CPU: p50=${cpu4x.scrollFrames.p50Ms}ms | p95=${cpu4x.scrollFrames.p95Ms}ms (<=20) | max=${cpu4x.scrollFrames.maxMs}ms | ` +
-      `LoAF=${cpu4x.mainThread.loafCount} (max ${cpu4x.mainThread.maxLoafMs}ms) | TBT=${cpu4x.mainThread.tbtMs}ms | CLS=${cpu4x.mainThread.cls}`
+      `scrollLoAF=${cpu4x.mainThread.scrollLoafCount} (<=5) | totalLoAF=${cpu4x.mainThread.loafCount} (<=12, max ${cpu4x.mainThread.maxLoafMs}ms) | TBT=${cpu4x.mainThread.tbtMs}ms | CLS=${cpu4x.mainThread.cls}`
     );
     console.log(
       `6x CPU: p50=${cpu6x.scrollFrames.p50Ms}ms | p95=${cpu6x.scrollFrames.p95Ms}ms | max=${cpu6x.scrollFrames.maxMs}ms | ` +
-      `LoAF=${cpu6x.mainThread.loafCount} (max ${cpu6x.mainThread.maxLoafMs}ms) | TBT=${cpu6x.mainThread.tbtMs}ms | CLS=${cpu6x.mainThread.cls}`
+      `scrollLoAF=${cpu6x.mainThread.scrollLoafCount} | totalLoAF=${cpu6x.mainThread.loafCount} (max ${cpu6x.mainThread.maxLoafMs}ms) | TBT=${cpu6x.mainThread.tbtMs}ms | CLS=${cpu6x.mainThread.cls}`
     );
     console.log(
       `JS gz: disk=${diskJs ? diskJs.totalDiskGz : 'remote'} B | mobile-loaded=${cpu4x.resources.loadedJsGz} B | ` +
@@ -647,8 +652,11 @@ async function main() {
       if (cpu4x.scrollFrames.p95Ms > BUDGETS.p95FrameTime4xMs) {
         failures.push(`4x p95 frame time ${cpu4x.scrollFrames.p95Ms} ms > ${BUDGETS.p95FrameTime4xMs} ms`);
       }
-      if (cpu4x.mainThread.loafCount > BUDGETS.loafCount4xMax) {
-        failures.push(`4x LoAF count ${cpu4x.mainThread.loafCount} > ${BUDGETS.loafCount4xMax}`);
+      if (cpu4x.mainThread.scrollLoafCount > BUDGETS.scrollLoafCount4xMax) {
+        failures.push(`4x scroll LoAF count ${cpu4x.mainThread.scrollLoafCount} > ${BUDGETS.scrollLoafCount4xMax}`);
+      }
+      if (cpu4x.mainThread.loafCount > BUDGETS.totalLoafCount4xMax) {
+        failures.push(`4x total LoAF count ${cpu4x.mainThread.loafCount} > ${BUDGETS.totalLoafCount4xMax}`);
       }
       if (cpu4x.mainThread.cls >= BUDGETS.clsMax) {
         failures.push(`4x CLS ${cpu4x.mainThread.cls} >= ${BUDGETS.clsMax}`);

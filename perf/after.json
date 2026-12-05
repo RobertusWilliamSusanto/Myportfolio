@@ -1,0 +1,858 @@
+{
+  "timestamp": "2026-12-05T04:54:44.245Z",
+  "targetUrl": "dist/",
+  "emulation": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 3,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "budgets": {
+    "p95FrameTime4xMs": 20,
+    "scrollLoafCount4xMax": 5,
+    "totalLoafCount4xMax": 12,
+    "clsMax": 0.05,
+    "tbt4xMaxMs": 300
+  },
+  "diskJs": {
+    "astroFiles": {
+      "BaseLayout.astro_astro_type_script_index_0_lang.DfNvgSJd.js": 2814,
+      "BaseLayout.astro_astro_type_script_index_1_lang.BExlZiha.js": 3670,
+      "CipherPreview.BdbNtG2T.js": 1372,
+      "client.DGViTqZx.js": 812,
+      "commandPalette.Bv2tbS6l.js": 2727,
+      "gsap.C2W12wA9.js": 27340,
+      "hooks.DG3_c6yT.js": 1197,
+      "jsxRuntime.BpDnXU2v.js": 279,
+      "lazyMotion.cmUas2Tk.js": 470,
+      "lenis.gsV_eCs-.js": 6200,
+      "preact.wZmifFAu.js": 4580,
+      "preload-helper.C_TS3VOc.js": 935,
+      "ProjectFilter.2tfFBeo4.js": 2143,
+      "ProjectModal.CeOYZXN_.js": 3356,
+      "ScrollTrigger.Dg2oAicK.js": 17444,
+      "signals.module.Cgpnfv4n.js": 2977,
+      "YoloDemo.DY9jR9ic.js": 1780
+    },
+    "publicJsFiles": {},
+    "astroTotalGz": 80096,
+    "publicTotalGz": 0,
+    "totalDiskGz": 80096
+  },
+  "cpu4x": {
+    "cpuRate": 4,
+    "env": {
+      "dataPerf": "lite",
+      "dataMotion": null,
+      "fineHover": false,
+      "hasLenisClass": false,
+      "hasGsapReady": false,
+      "scrollHeight": 11020,
+      "innerHeight": 844,
+      "smoothScrollDebug": {
+        "tier": "lite",
+        "hasLenis": false,
+        "scrollTriggers": 0
+      },
+      "postScrollDebug": {
+        "tier": "lite",
+        "hasLenis": false,
+        "scrollTriggers": 0
+      }
+    },
+    "scrollFrames": {
+      "sampleCount": 3300,
+      "p50Ms": 6.1,
+      "p95Ms": 6.2,
+      "p99Ms": 12.2,
+      "maxMs": 558.1,
+      "framesOver20ms": 9,
+      "framesOver50ms": 4,
+      "idleRafPerSec": 0,
+      "worstWindow": {
+        "step": 4,
+        "startY": 1698,
+        "endY": 2264,
+        "section": "projects",
+        "sampleCount": 184,
+        "p50Ms": 6.1,
+        "p95Ms": 12.2,
+        "maxMs": 558.1,
+        "loafDelta": 2
+      },
+      "windows": [
+        {
+          "step": 1,
+          "startY": 0,
+          "endY": 566,
+          "section": "about",
+          "sampleCount": 181,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 36.4,
+          "loafDelta": 0
+        },
+        {
+          "step": 2,
+          "startY": 566,
+          "endY": 1132,
+          "section": "about",
+          "sampleCount": 177,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 36.4,
+          "loafDelta": 0
+        },
+        {
+          "step": 3,
+          "startY": 1132,
+          "endY": 1698,
+          "section": "projects",
+          "sampleCount": 157,
+          "p50Ms": 6.1,
+          "p95Ms": 6.6,
+          "maxMs": 24.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 4,
+          "startY": 1698,
+          "endY": 2264,
+          "section": "projects",
+          "sampleCount": 184,
+          "p50Ms": 6.1,
+          "p95Ms": 12.2,
+          "maxMs": 558.1,
+          "loafDelta": 2
+        },
+        {
+          "step": 5,
+          "startY": 2264,
+          "endY": 2830,
+          "section": "projects",
+          "sampleCount": 180,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 42.4,
+          "loafDelta": 0
+        },
+        {
+          "step": 6,
+          "startY": 2830,
+          "endY": 3396,
+          "section": "projects",
+          "sampleCount": 186,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 7,
+          "startY": 3396,
+          "endY": 3962,
+          "section": "projects",
+          "sampleCount": 189,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 6.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 8,
+          "startY": 3962,
+          "endY": 4528,
+          "section": "projects",
+          "sampleCount": 187,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12,
+          "loafDelta": 0
+        },
+        {
+          "step": 9,
+          "startY": 4528,
+          "endY": 5094,
+          "section": "projects",
+          "sampleCount": 187,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.1,
+          "loafDelta": 0
+        },
+        {
+          "step": 10,
+          "startY": 5094,
+          "endY": 5660,
+          "section": "experience",
+          "sampleCount": 186,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.1,
+          "loafDelta": 0
+        },
+        {
+          "step": 11,
+          "startY": 5660,
+          "endY": 6226,
+          "section": "experience",
+          "sampleCount": 185,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 12,
+          "startY": 6226,
+          "endY": 6792,
+          "section": "experience",
+          "sampleCount": 187,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.1,
+          "loafDelta": 0
+        },
+        {
+          "step": 13,
+          "startY": 6792,
+          "endY": 7358,
+          "section": "skills",
+          "sampleCount": 185,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 14,
+          "startY": 7358,
+          "endY": 7924,
+          "section": "skills",
+          "sampleCount": 185,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 15,
+          "startY": 7924,
+          "endY": 8490,
+          "section": "skills",
+          "sampleCount": 185,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 16,
+          "startY": 8490,
+          "endY": 9056,
+          "section": "education",
+          "sampleCount": 184,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 17,
+          "startY": 9056,
+          "endY": 9622,
+          "section": "education",
+          "sampleCount": 188,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.1,
+          "loafDelta": 0
+        },
+        {
+          "step": 18,
+          "startY": 9622,
+          "endY": 10176,
+          "section": "contact",
+          "sampleCount": 187,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 6.3,
+          "loafDelta": 0
+        }
+      ]
+    },
+    "mainThread": {
+      "loafCount": 7,
+      "maxLoafMs": 603,
+      "totalLoafBlockingMs": 979,
+      "worstLoafs": [
+        {
+          "startTime": 89,
+          "duration": 603,
+          "blockingDuration": 496,
+          "scripts": [
+            {
+              "invoker": "http://127.0.0.1:53405/",
+              "sourceURL": "http://127.0.0.1:53405/",
+              "duration": 10
+            },
+            {
+              "invoker": "http://127.0.0.1:53405/",
+              "sourceURL": "http://127.0.0.1:53405/",
+              "duration": 7
+            }
+          ]
+        },
+        {
+          "startTime": 6996,
+          "duration": 562,
+          "blockingDuration": 0,
+          "scripts": []
+        },
+        {
+          "startTime": 948,
+          "duration": 383,
+          "blockingDuration": 239,
+          "scripts": []
+        },
+        {
+          "startTime": 712,
+          "duration": 221,
+          "blockingDuration": 169,
+          "scripts": []
+        },
+        {
+          "startTime": 7577,
+          "duration": 105,
+          "blockingDuration": 0,
+          "scripts": []
+        }
+      ],
+      "longTaskCount": 2,
+      "maxLongTaskMs": 283,
+      "tbtMs": 248,
+      "cls": 0.0002,
+      "scrollLoafCount": 2
+    },
+    "interactions": {
+      "useProjectFilter": {
+        "clickToPaintMs": 255,
+        "maxEventObserverMs": 80
+      },
+      "openProjectModal": {
+        "clickToPaintMs": 295.6,
+        "maxEventObserverMs": 32
+      },
+      "openCommandPalette": {
+        "clickToPaintMs": 526.7,
+        "maxEventObserverMs": 72
+      },
+      "toggleTheme": {
+        "clickToPaintMs": 571.9,
+        "maxEventObserverMs": 48
+      },
+      "switchLanguage": {
+        "navigationLoadMs": 1630
+      }
+    },
+    "resources": {
+      "loadedJsGz": 26135,
+      "loadedJsFiles": [
+        {
+          "file": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DfNvgSJd.js",
+          "gzBytes": 2814
+        },
+        {
+          "file": "/_astro/BaseLayout.astro_astro_type_script_index_1_lang.BExlZiha.js",
+          "gzBytes": 3670
+        },
+        {
+          "file": "/_astro/preload-helper.C_TS3VOc.js",
+          "gzBytes": 935
+        },
+        {
+          "file": "/_astro/ProjectModal.CeOYZXN_.js",
+          "gzBytes": 3356
+        },
+        {
+          "file": "/_astro/client.DGViTqZx.js",
+          "gzBytes": 812
+        },
+        {
+          "file": "/_astro/hooks.DG3_c6yT.js",
+          "gzBytes": 1197
+        },
+        {
+          "file": "/_astro/jsxRuntime.BpDnXU2v.js",
+          "gzBytes": 279
+        },
+        {
+          "file": "/_astro/lazyMotion.cmUas2Tk.js",
+          "gzBytes": 470
+        },
+        {
+          "file": "/_astro/preact.wZmifFAu.js",
+          "gzBytes": 4580
+        },
+        {
+          "file": "/_astro/ProjectFilter.2tfFBeo4.js",
+          "gzBytes": 2143
+        },
+        {
+          "file": "/_astro/YoloDemo.DY9jR9ic.js",
+          "gzBytes": 1780
+        },
+        {
+          "file": "/_astro/CipherPreview.BdbNtG2T.js",
+          "gzBytes": 1372
+        },
+        {
+          "file": "/_astro/commandPalette.Bv2tbS6l.js",
+          "gzBytes": 2727
+        }
+      ],
+      "loadedFonts": [
+        "/fonts/geist-latin.woff2",
+        "/fonts/jetbrains-mono-latin.woff2"
+      ],
+      "loadedImages": [
+        "/images/profile-352.avif",
+        "/images/project-ai-1200.avif"
+      ],
+      "projectAiJpgLoaded": false,
+      "profilePngLoaded": false
+    }
+  },
+  "cpu6x": {
+    "cpuRate": 6,
+    "env": {
+      "dataPerf": "lite",
+      "dataMotion": null,
+      "fineHover": false,
+      "hasLenisClass": false,
+      "hasGsapReady": false,
+      "scrollHeight": 11020,
+      "innerHeight": 844,
+      "smoothScrollDebug": {
+        "tier": "lite",
+        "hasLenis": false,
+        "scrollTriggers": 0
+      },
+      "postScrollDebug": {
+        "tier": "lite",
+        "hasLenis": false,
+        "scrollTriggers": 0
+      }
+    },
+    "scrollFrames": {
+      "sampleCount": 3125,
+      "p50Ms": 6.1,
+      "p95Ms": 12.1,
+      "p99Ms": 18.3,
+      "maxMs": 91.2,
+      "framesOver20ms": 25,
+      "framesOver50ms": 3,
+      "idleRafPerSec": 0,
+      "worstWindow": {
+        "step": 2,
+        "startY": 566,
+        "endY": 1132,
+        "section": "about",
+        "sampleCount": 153,
+        "p50Ms": 6.1,
+        "p95Ms": 18.2,
+        "maxMs": 91.2,
+        "loafDelta": 0
+      },
+      "windows": [
+        {
+          "step": 1,
+          "startY": 0,
+          "endY": 566,
+          "section": "about",
+          "sampleCount": 179,
+          "p50Ms": 6.1,
+          "p95Ms": 12.1,
+          "maxMs": 54.6,
+          "loafDelta": 0
+        },
+        {
+          "step": 2,
+          "startY": 566,
+          "endY": 1132,
+          "section": "about",
+          "sampleCount": 153,
+          "p50Ms": 6.1,
+          "p95Ms": 18.2,
+          "maxMs": 91.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 3,
+          "startY": 1132,
+          "endY": 1698,
+          "section": "projects",
+          "sampleCount": 139,
+          "p50Ms": 6.1,
+          "p95Ms": 18.2,
+          "maxMs": 60.8,
+          "loafDelta": 0
+        },
+        {
+          "step": 4,
+          "startY": 1698,
+          "endY": 2264,
+          "section": "projects",
+          "sampleCount": 135,
+          "p50Ms": 6.1,
+          "p95Ms": 18.2,
+          "maxMs": 36.5,
+          "loafDelta": 0
+        },
+        {
+          "step": 5,
+          "startY": 2264,
+          "endY": 2830,
+          "section": "projects",
+          "sampleCount": 184,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 24.3,
+          "loafDelta": 0
+        },
+        {
+          "step": 6,
+          "startY": 2830,
+          "endY": 3396,
+          "section": "projects",
+          "sampleCount": 180,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 24.3,
+          "loafDelta": 0
+        },
+        {
+          "step": 7,
+          "startY": 3396,
+          "endY": 3962,
+          "section": "projects",
+          "sampleCount": 186,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 24.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 8,
+          "startY": 3962,
+          "endY": 4528,
+          "section": "projects",
+          "sampleCount": 185,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 18.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 9,
+          "startY": 4528,
+          "endY": 5094,
+          "section": "projects",
+          "sampleCount": 183,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 18.3,
+          "loafDelta": 0
+        },
+        {
+          "step": 10,
+          "startY": 5094,
+          "endY": 5660,
+          "section": "experience",
+          "sampleCount": 182,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 18.3,
+          "loafDelta": 0
+        },
+        {
+          "step": 11,
+          "startY": 5660,
+          "endY": 6226,
+          "section": "experience",
+          "sampleCount": 175,
+          "p50Ms": 6.1,
+          "p95Ms": 12.1,
+          "maxMs": 24.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 12,
+          "startY": 6226,
+          "endY": 6792,
+          "section": "experience",
+          "sampleCount": 186,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 12.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 13,
+          "startY": 6792,
+          "endY": 7358,
+          "section": "skills",
+          "sampleCount": 183,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 18.2,
+          "loafDelta": 0
+        },
+        {
+          "step": 14,
+          "startY": 7358,
+          "endY": 7924,
+          "section": "skills",
+          "sampleCount": 168,
+          "p50Ms": 6.1,
+          "p95Ms": 12.2,
+          "maxMs": 30.3,
+          "loafDelta": 0
+        },
+        {
+          "step": 15,
+          "startY": 7924,
+          "endY": 8490,
+          "section": "skills",
+          "sampleCount": 176,
+          "p50Ms": 6.1,
+          "p95Ms": 12.1,
+          "maxMs": 30.4,
+          "loafDelta": 0
+        },
+        {
+          "step": 16,
+          "startY": 8490,
+          "endY": 9056,
+          "section": "education",
+          "sampleCount": 170,
+          "p50Ms": 6.1,
+          "p95Ms": 12.1,
+          "maxMs": 24.3,
+          "loafDelta": 0
+        },
+        {
+          "step": 17,
+          "startY": 9056,
+          "endY": 9622,
+          "section": "education",
+          "sampleCount": 182,
+          "p50Ms": 6.1,
+          "p95Ms": 6.2,
+          "maxMs": 18.3,
+          "loafDelta": 0
+        },
+        {
+          "step": 18,
+          "startY": 9622,
+          "endY": 10176,
+          "section": "contact",
+          "sampleCount": 179,
+          "p50Ms": 6.1,
+          "p95Ms": 12.1,
+          "maxMs": 12.2,
+          "loafDelta": 0
+        }
+      ]
+    },
+    "mainThread": {
+      "loafCount": 12,
+      "maxLoafMs": 533,
+      "totalLoafBlockingMs": 1760,
+      "worstLoafs": [
+        {
+          "startTime": 154,
+          "duration": 533,
+          "blockingDuration": 440,
+          "scripts": [
+            {
+              "invoker": "http://127.0.0.1:53405/",
+              "sourceURL": "http://127.0.0.1:53405/",
+              "duration": 15
+            }
+          ]
+        },
+        {
+          "startTime": 1068,
+          "duration": 394,
+          "blockingDuration": 329,
+          "scripts": [
+            {
+              "invoker": "MutationCallback",
+              "sourceURL": "http://127.0.0.1:53405/",
+              "duration": 10
+            }
+          ]
+        },
+        {
+          "startTime": 1918,
+          "duration": 349,
+          "blockingDuration": 297,
+          "scripts": []
+        },
+        {
+          "startTime": 714,
+          "duration": 336,
+          "blockingDuration": 283,
+          "scripts": []
+        },
+        {
+          "startTime": 2886,
+          "duration": 226,
+          "blockingDuration": 176,
+          "scripts": [
+            {
+              "invoker": "IntersectionObserverCallback",
+              "sourceURL": "http://127.0.0.1:53405/_astro/BaseLayout.astro_astro_type_script_index_1_lang.BExlZiha.js",
+              "duration": 9
+            }
+          ]
+        }
+      ],
+      "longTaskCount": 4,
+      "maxLongTaskMs": 79,
+      "tbtMs": 47,
+      "cls": 0.0002,
+      "scrollLoafCount": 0
+    },
+    "interactions": {
+      "useProjectFilter": {
+        "clickToPaintMs": 350.5,
+        "maxEventObserverMs": 136
+      },
+      "openProjectModal": {
+        "clickToPaintMs": 517.5,
+        "maxEventObserverMs": 40
+      },
+      "openCommandPalette": {
+        "clickToPaintMs": 779,
+        "maxEventObserverMs": 120
+      },
+      "toggleTheme": {
+        "clickToPaintMs": 1039.2,
+        "maxEventObserverMs": 88
+      },
+      "switchLanguage": {
+        "navigationLoadMs": 3028
+      }
+    },
+    "resources": {
+      "loadedJsGz": 26135,
+      "loadedJsFiles": [
+        {
+          "file": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DfNvgSJd.js",
+          "gzBytes": 2814
+        },
+        {
+          "file": "/_astro/BaseLayout.astro_astro_type_script_index_1_lang.BExlZiha.js",
+          "gzBytes": 3670
+        },
+        {
+          "file": "/_astro/preload-helper.C_TS3VOc.js",
+          "gzBytes": 935
+        },
+        {
+          "file": "/_astro/ProjectModal.CeOYZXN_.js",
+          "gzBytes": 3356
+        },
+        {
+          "file": "/_astro/client.DGViTqZx.js",
+          "gzBytes": 812
+        },
+        {
+          "file": "/_astro/preact.wZmifFAu.js",
+          "gzBytes": 4580
+        },
+        {
+          "file": "/_astro/hooks.DG3_c6yT.js",
+          "gzBytes": 1197
+        },
+        {
+          "file": "/_astro/lazyMotion.cmUas2Tk.js",
+          "gzBytes": 470
+        },
+        {
+          "file": "/_astro/jsxRuntime.BpDnXU2v.js",
+          "gzBytes": 279
+        },
+        {
+          "file": "/_astro/ProjectFilter.2tfFBeo4.js",
+          "gzBytes": 2143
+        },
+        {
+          "file": "/_astro/YoloDemo.DY9jR9ic.js",
+          "gzBytes": 1780
+        },
+        {
+          "file": "/_astro/CipherPreview.BdbNtG2T.js",
+          "gzBytes": 1372
+        },
+        {
+          "file": "/_astro/commandPalette.Bv2tbS6l.js",
+          "gzBytes": 2727
+        }
+      ],
+      "loadedFonts": [
+        "/fonts/geist-latin.woff2",
+        "/fonts/jetbrains-mono-latin.woff2"
+      ],
+      "loadedImages": [
+        "/images/profile-352.avif",
+        "/images/project-ai-1200.avif"
+      ],
+      "projectAiJpgLoaded": false,
+      "profilePngLoaded": false
+    }
+  },
+  "traceSummary": {
+    "traceFile": "perf/after-worst-scroll.trace.json",
+    "window": {
+      "startY": 1698,
+      "endY": 2264,
+      "section": "projects"
+    },
+    "topCategories": {
+      "FireAnimationFrame": {
+        "count": 46,
+        "totalMs": 24.46,
+        "maxMs": 0.98
+      },
+      "FunctionCall": {
+        "count": 60,
+        "totalMs": 28.68,
+        "maxMs": 3.09
+      },
+      "UpdateLayoutTree": {
+        "count": 46,
+        "totalMs": 56.12,
+        "maxMs": 3.26
+      },
+      "Layout": {
+        "count": 44,
+        "totalMs": 101.93,
+        "maxMs": 3.69
+      },
+      "Paint": {
+        "count": 100,
+        "totalMs": 136.16,
+        "maxMs": 6.25
+      },
+      "HitTest": {
+        "count": 3,
+        "totalMs": 2.87,
+        "maxMs": 1.22
+      }
+    }
+  }
+}
