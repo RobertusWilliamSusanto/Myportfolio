@@ -76,6 +76,7 @@ async function testPage(pageUrl, lang) {
     throw new Error(`[${lang}] Anchor #projects jumped instantly instead of gliding via Lenis (scrollY=${midClickY}, target=${projectsTop})`);
   }
   await page.waitForFunction((targetY) => window.scrollY >= targetY - 120, { timeout: 2500 }, projectsTop);
+  await page.waitForFunction(() => !document.documentElement.classList.contains('lenis-scrolling'), { timeout: 2500 });
   await page.evaluate(() => window.scrollTo(0, 420));
   await page.waitForFunction(
     () => {

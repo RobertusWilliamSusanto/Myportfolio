@@ -41,15 +41,26 @@ function measureStaticSizes() {
   const astroFiles = fs.readdirSync(astroDir).filter((f) => f.endsWith('.js'));
   const astroFileMap = {};
   let totalDeferredGz = 0;
+
+  const hasLegacyPublicJs = fs.existsSync('public/js/main.js') && fs.existsSync('public/js/motion.js');
+  let criticalJsGz = 0;
+
+  if (hasLegacyPublicJs) {
+    const mainGz = gz(fs.readFileSync('public/js/main.js'));
+    const motionGz = gz(fs.readFileSync('public/js/motion.js'));
+    criticalJsGz = mainGz + motionGz;
+  }
+
   for (const f of astroFiles) {
     const g = gz(fs.readFileSync(path.join(astroDir, f)));
     astroFileMap[f] = g;
-    totalDeferredGz += g;
+    if (!hasLegacyPublicJs && /^BaseLayout\.astro_astro_type_script_/i.test(f)) {
+      criticalJsGz += g;
+    } else {
+      totalDeferredGz += g;
+    }
   }
 
-  const mainGz = gz(fs.readFileSync('public/js/main.js'));
-  const motionGz = gz(fs.readFileSync('public/js/motion.js'));
-  const criticalJsGz = mainGz + motionGz;
   const criticalDelta = criticalJsGz - BASE_CRITICAL_JS_GZ;
   const deferredNewDelta = totalDeferredGz - BASE_DEFERRED_TOTAL_GZ;
 
@@ -224,7 +235,12 @@ async function assertNetworkOrderReducedMotionAnd4xCpu(sizes) {
     });
     await pPerf.close();
 
-    const eagerNames = new Set(eagerLoadScripts.map((s) => s.name));
+    const hasLegacyPublicJs = fs.existsSync('public/js/main.js') && fs.existsSync('public/js/motion.js');
+    const eagerNames = new Set(
+      eagerLoadScripts
+        .map((s) => s.name)
+        .filter((n) => hasLegacyPublicJs || !/^BaseLayout\.astro_astro_type_script_/i.test(n || ''))
+    );
     const eagerGz = [...eagerNames].reduce((a, n) => a + (sizes.astroFileMap[n] || 0), 0);
     const onDemandGz = sizes.totalDeferredGz - eagerGz;
     console.log(

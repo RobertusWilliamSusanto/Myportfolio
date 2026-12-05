@@ -133,14 +133,12 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
 
   <slot />
 
-  <!-- Native Buttery Smooth Scroll, GSAP Choreography & Lazy Command Palette -->
+  <!-- Bundled, Hashed Client Runtime (Smooth Scroll, Command Palette, UI & Interactive Motion) -->
   <script>
+    import '../scripts/main';
+    import '../scripts/motion';
     import '../scripts/smoothMotion';
     import '../scripts/commandPaletteLoader';
   </script>
-
-  <!-- Deferred Vanilla JS -->
-  <script src="/js/main.js" defer></script>
-  <script src="/js/motion.js" defer></script>
 </body>
 </html>
