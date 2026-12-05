@@ -274,13 +274,31 @@ async function run() {
         throw new Error(`No-JS fallback failed: ${JSON.stringify(noJsState)}`);
       }
       await p.setJavaScriptEnabled(true);
-      // Verify mobile lite tier assignment
+      // Verify mobile lite tier assignment, zero Lenis/GSAP, and reveal + modal lock behavior
       await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
       await p.goto(idUrl, { waitUntil: 'networkidle0' });
-      const mobilePerfTier = await p.evaluate(() => document.documentElement.getAttribute('data-perf'));
-      if (mobilePerfTier !== 'lite') {
-        throw new Error(`Expected data-perf="lite" on 390x844 touch viewport, got ${mobilePerfTier}`);
+      const mobileInit = await p.evaluate(() => ({
+        dataPerf: document.documentElement.getAttribute('data-perf'),
+        hasLenis: document.documentElement.classList.contains('lenis'),
+        hasGsap: document.documentElement.dataset.gsapReady === '1'
+      }));
+      if (mobileInit.dataPerf !== 'lite' || mobileInit.hasLenis || mobileInit.hasGsap) {
+        throw new Error(`Expected mobile lite tier without Lenis/GSAP, got ${JSON.stringify(mobileInit)}`);
       }
+      await p.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
+      await p.waitForFunction(
+        () => {
+          const el = document.getElementById('projects');
+          return el && el.classList.contains('revealed') && getComputedStyle(el).opacity === '1' && getComputedStyle(el).filter === 'none';
+        },
+        { timeout: 2500 }
+      );
+      await p.click('#projects [data-project-trigger]');
+      await p.waitForSelector('dialog.project-dialog[open]', { timeout: 3000 });
+      const lockedOnOpen = await p.evaluate(() => document.documentElement.classList.contains('modal-scroll-locked'));
+      if (!lockedOnOpen) throw new Error('Expected modal-scroll-locked in lite tier while dialog is open');
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => !document.documentElement.classList.contains('modal-scroll-locked'), { timeout: 2000 });
       await p.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
       await p.goto(idUrl, { waitUntil: 'load' });
       for (const w of [360, 390, 768, 1440]) {

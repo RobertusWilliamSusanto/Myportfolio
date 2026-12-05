@@ -8,6 +8,7 @@ export interface SmoothScrollApi {
   scrollTo: (target: string | HTMLElement | number) => void;
   refresh: () => void;
   setReduced: (reduced: boolean) => void;
+  getDebugInfo?: () => { tier: string; hasLenis: boolean; scrollTriggers: number };
 }
 
 declare global {
@@ -25,10 +26,21 @@ let activeGsap: GsapCore | null = null;
 let activeScrollTrigger: ScrollTriggerClass | null = null;
 let activeTickerFn: ((time: number) => void) | null = null;
 let filterObserver: MutationObserver | null = null;
+let liteRevealObserver: IntersectionObserver | null = null;
+let docResizeObserver: ResizeObserver | null = null;
 let nativeScrollHandler: (() => void) | null = null;
+let nativeScrollRaf = 0;
 let anchorHandlerAttached = false;
 let loadRefreshAttached = false;
+let scrollLockCount = 0;
+let cachedMaxScroll = 0;
+let lastScrolled: boolean | null = null;
+let lastCueHidden: boolean | null = null;
 let isTornDown = false;
+
+function getPerfTier(): 'full' | 'lite' {
+  return document.documentElement.getAttribute('data-perf') === 'full' ? 'full' : 'lite';
+}
 
 function isMotionReduced(): boolean {
   return document.documentElement.getAttribute('data-motion') === 'reduced';
@@ -36,6 +48,36 @@ function isMotionReduced(): boolean {
 
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+
+function updateCachedMaxScroll(): void {
+  cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+}
+
+function ensureMaxScrollTracking(): void {
+  updateCachedMaxScroll();
+  if (!docResizeObserver && typeof ResizeObserver !== 'undefined') {
+    docResizeObserver = new ResizeObserver(updateCachedMaxScroll);
+    docResizeObserver.observe(document.documentElement);
+  }
+  window.addEventListener('resize', updateCachedMaxScroll, { passive: true });
+}
+
+function applyScrollLock(): void {
+  scrollLockCount += 1;
+  if (activeLenis) {
+    activeLenis.stop();
+  } else {
+    document.documentElement.classList.add('modal-scroll-locked');
+  }
+}
+
+function releaseScrollLock(): void {
+  scrollLockCount = Math.max(0, scrollLockCount - 1);
+  if (scrollLockCount === 0) {
+    document.documentElement.classList.remove('modal-scroll-locked');
+    activeLenis?.start();
+  }
 }
 
 async function loadEngines() {
@@ -57,18 +99,20 @@ async function loadEngines() {
 }
 
 function syncScrollIndicators(scrollY: number): void {
-  const header = document.getElementById('site-header');
-  if (header) {
-    header.classList.toggle('is-scrolled', scrollY > 40);
+  const isScrolled = scrollY > 40;
+  if (isScrolled !== lastScrolled) {
+    lastScrolled = isScrolled;
+    document.getElementById('site-header')?.classList.toggle('is-scrolled', isScrolled);
   }
-  const cue = document.getElementById('hero-scroll-cue');
-  if (cue) {
-    cue.classList.toggle('is-hidden', scrollY > 36);
+  const isCueHidden = scrollY > 36;
+  if (isCueHidden !== lastCueHidden) {
+    lastCueHidden = isCueHidden;
+    document.getElementById('hero-scroll-cue')?.classList.toggle('is-hidden', isCueHidden);
   }
   const progressEl = document.getElementById('scroll-progress');
   if (progressEl) {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    if (cachedMaxScroll <= 0) updateCachedMaxScroll();
+    const ratio = cachedMaxScroll > 0 ? Math.min(1, Math.max(0, scrollY / cachedMaxScroll)) : 0;
     progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
   }
 }
@@ -78,26 +122,134 @@ function detachNativeScrollSync(): void {
     window.removeEventListener('scroll', nativeScrollHandler);
     nativeScrollHandler = null;
   }
+  if (nativeScrollRaf) {
+    cancelAnimationFrame(nativeScrollRaf);
+    nativeScrollRaf = 0;
+  }
 }
 
 function attachNativeScrollSync(): void {
   detachNativeScrollSync();
+  ensureMaxScrollTracking();
   nativeScrollHandler = () => {
-    syncScrollIndicators(window.scrollY || 0);
+    if (nativeScrollRaf) return;
+    nativeScrollRaf = requestAnimationFrame(() => {
+      nativeScrollRaf = 0;
+      syncScrollIndicators(window.scrollY || 0);
+    });
   };
   window.addEventListener('scroll', nativeScrollHandler, { passive: true });
   syncScrollIndicators(window.scrollY || 0);
 }
 
-function scrollTargetInstant(target: string | HTMLElement | number): void {
+function scrollTarget(target: string | HTMLElement | number, smooth: boolean): void {
+  const behavior: ScrollBehavior = smooth ? 'smooth' : 'auto';
   if (typeof target === 'number') {
-    window.scrollTo({ top: target, behavior: 'auto' });
+    window.scrollTo({ top: target, behavior });
     return;
   }
   const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
   if (el instanceof HTMLElement) {
     const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 64);
-    window.scrollTo({ top, behavior: 'auto' });
+    window.scrollTo({ top, behavior });
+  }
+}
+
+function teardownLiteObserver(): void {
+  if (liteRevealObserver) {
+    liteRevealObserver.disconnect();
+    liteRevealObserver = null;
+  }
+  document.querySelectorAll<HTMLElement>('.scroll-reveal').forEach((el) => {
+    el.classList.remove('lite-pending');
+    el.classList.add('revealed');
+    el.style.removeProperty('will-change');
+    el.style.removeProperty('--lite-delay');
+  });
+  const timelineFill = document.querySelector<HTMLElement>('.timeline-progress-fill');
+  if (timelineFill) {
+    timelineFill.classList.add('revealed');
+  }
+}
+
+function setupLiteChoreography(): void {
+  if (isMotionReduced()) {
+    teardownLiteObserver();
+    return;
+  }
+
+  const revealEls = Array.from(document.querySelectorAll<HTMLElement>('.scroll-reveal'));
+  const timelineFill = document.querySelector<HTMLElement>('.timeline-progress-fill');
+  const viewportCutoff = window.innerHeight * 0.92;
+  const pendingEls: HTMLElement[] = [];
+
+  // Batch all layout reads before DOM writes to prevent read/write thrashing
+  const revealTops = revealEls.map((el) => el.getBoundingClientRect().top);
+  const timelineTop = timelineFill ? timelineFill.getBoundingClientRect().top : Infinity;
+  const groupIndices = revealEls.map((el) => {
+    const group = el.closest('.stagger-group');
+    if (group && el.tagName !== 'SECTION') {
+      const groupItems = Array.from(group.querySelectorAll<HTMLElement>('.scroll-reveal'));
+      return groupItems.indexOf(el);
+    }
+    return -1;
+  });
+
+  revealEls.forEach((el, i) => {
+    if (revealTops[i] < viewportCutoff) {
+      el.classList.remove('lite-pending');
+      el.classList.add('revealed');
+      return;
+    }
+    const idx = groupIndices[i];
+    if (idx > 0) {
+      el.style.setProperty('--lite-delay', `${Math.min(idx, 3) * 45}ms`);
+    }
+    el.classList.add('lite-pending');
+    pendingEls.push(el);
+  });
+
+  if (!('IntersectionObserver' in window)) {
+    teardownLiteObserver();
+    return;
+  }
+
+  const revealElement = (el: HTMLElement) => {
+    el.style.willChange = 'transform, opacity';
+    requestAnimationFrame(() => {
+      el.classList.remove('lite-pending');
+      el.classList.add('revealed');
+    });
+    const cleanup = () => {
+      el.style.removeProperty('will-change');
+    };
+    el.addEventListener('transitionend', cleanup, { once: true });
+    globalThis.setTimeout(cleanup, 520);
+  };
+
+  liteRevealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const target = entry.target as HTMLElement;
+        observer.unobserve(target);
+        if (target.classList.contains('timeline-progress-fill')) {
+          target.classList.add('revealed');
+        } else {
+          revealElement(target);
+        }
+      }
+    },
+    { threshold: 0.06, rootMargin: '0px 0px -6% 0px' }
+  );
+
+  pendingEls.forEach((el) => liteRevealObserver?.observe(el));
+  if (timelineFill) {
+    if (timelineTop < viewportCutoff) {
+      timelineFill.classList.add('revealed');
+    } else {
+      liteRevealObserver.observe(timelineFill);
+    }
   }
 }
 
@@ -129,10 +281,7 @@ function teardownMotion(): void {
     }
   }
 
-  document.querySelectorAll<HTMLElement>('.scroll-reveal').forEach((el) => {
-    el.classList.add('revealed');
-  });
-
+  teardownLiteObserver();
   document.documentElement.classList.remove('gsap-ready', 'lenis', 'lenis-smooth', 'lenis-stopped');
   delete document.documentElement.dataset.gsapReady;
 }
@@ -266,6 +415,7 @@ function setupScrollChoreography(gsap: GsapCore, ScrollTrigger: ScrollTriggerCla
       });
       window.clearTimeout(refreshTimer);
       refreshTimer = window.setTimeout(() => {
+        updateCachedMaxScroll();
         ScrollTrigger.refresh();
       }, 80);
     });
@@ -283,6 +433,12 @@ async function bootMotion(): Promise<void> {
     return;
   }
 
+  if (getPerfTier() !== 'full') {
+    setupLiteChoreography();
+    attachNativeScrollSync();
+    return;
+  }
+
   if (bootPromise) return bootPromise;
 
   bootPromise = (async () => {
@@ -291,13 +447,15 @@ async function bootMotion(): Promise<void> {
     activeGsap = gsap;
     activeScrollTrigger = ScrollTrigger;
 
-    if (isMotionReduced() || isTornDown) {
+    if (isMotionReduced() || isTornDown || getPerfTier() !== 'full') {
       teardownMotion();
       attachNativeScrollSync();
       return;
     }
 
     detachNativeScrollSync();
+    ensureMaxScrollTracking();
+    ScrollTrigger.addEventListener('refresh', updateCachedMaxScroll);
 
     const lenis = new Lenis({
       duration: 1.35,
@@ -311,6 +469,12 @@ async function bootMotion(): Promise<void> {
       autoRaf: false
     });
     activeLenis = lenis;
+
+    // Preserve any modal lock acquired before Lenis finished booting
+    if (scrollLockCount > 0) {
+      document.documentElement.classList.remove('modal-scroll-locked');
+      lenis.stop();
+    }
 
     lenis.on('scroll', ({ scroll }: { scroll: number }) => {
       ScrollTrigger.update();
@@ -328,9 +492,11 @@ async function bootMotion(): Promise<void> {
     document.documentElement.dataset.gsapReady = '1';
 
     window.__smoothScroll = {
-      stop: () => lenis.stop(),
-      start: () => lenis.start(),
+      stop: applyScrollLock,
+      start: releaseScrollLock,
       scrollTo: (target) => {
+        scrollLockCount = 0;
+        document.documentElement.classList.remove('modal-scroll-locked');
         lenis.start();
         lenis.scrollTo(target, {
           offset: -64,
@@ -338,8 +504,12 @@ async function bootMotion(): Promise<void> {
           easing: BUTTERY_EASING
         });
       },
-      refresh: () => ScrollTrigger.refresh(),
-      setReduced
+      refresh: () => {
+        updateCachedMaxScroll();
+        ScrollTrigger.refresh();
+      },
+      setReduced,
+      getDebugInfo
     };
 
     // Yield one frame so Lenis mount and ScrollTrigger setup never form a single blocking task
@@ -352,10 +522,19 @@ async function bootMotion(): Promise<void> {
 
     setupScrollChoreography(gsap, ScrollTrigger);
     syncScrollIndicators(window.scrollY || 0);
+    updateCachedMaxScroll();
     ScrollTrigger.refresh();
   })();
 
   return bootPromise;
+}
+
+function getDebugInfo() {
+  return {
+    tier: getPerfTier(),
+    hasLenis: Boolean(activeLenis),
+    scrollTriggers: activeScrollTrigger ? activeScrollTrigger.getAll().length : 0
+  };
 }
 
 function setReduced(reduced: boolean): void {
@@ -365,11 +544,12 @@ function setReduced(reduced: boolean): void {
     teardownMotion();
     attachNativeScrollSync();
     window.__smoothScroll = {
-      stop: () => {},
-      start: () => {},
-      scrollTo: scrollTargetInstant,
-      refresh: () => {},
-      setReduced
+      stop: applyScrollLock,
+      start: releaseScrollLock,
+      scrollTo: (target) => scrollTarget(target, false),
+      refresh: updateCachedMaxScroll,
+      setReduced,
+      getDebugInfo
     };
   } else {
     document.documentElement.removeAttribute('data-motion');
@@ -396,7 +576,12 @@ function attachAnchorDelegation(): void {
     }
 
     if (isMotionReduced()) {
-      scrollTargetInstant(targetEl);
+      scrollTarget(targetEl, false);
+      return;
+    }
+
+    if (getPerfTier() !== 'full') {
+      scrollTarget(targetEl, true);
       return;
     }
 
@@ -415,14 +600,20 @@ function initEntry(): void {
   attachNativeScrollSync();
 
   window.__smoothScroll = {
-    stop: () => activeLenis?.stop(),
-    start: () => activeLenis?.start(),
+    stop: applyScrollLock,
+    start: releaseScrollLock,
     scrollTo: (target) => {
       if (isMotionReduced()) {
-        scrollTargetInstant(target);
+        scrollTarget(target, false);
+        return;
+      }
+      if (getPerfTier() !== 'full') {
+        scrollTarget(target, true);
         return;
       }
       if (activeLenis) {
+        scrollLockCount = 0;
+        document.documentElement.classList.remove('modal-scroll-locked');
         activeLenis.start();
         activeLenis.scrollTo(target, {
           offset: -64,
@@ -435,12 +626,21 @@ function initEntry(): void {
         });
       }
     },
-    refresh: () => activeScrollTrigger?.refresh(),
-    setReduced
+    refresh: () => {
+      updateCachedMaxScroll();
+      activeScrollTrigger?.refresh();
+    },
+    setReduced,
+    getDebugInfo
   };
 
   if (isMotionReduced()) {
     teardownMotion();
+    return;
+  }
+
+  if (getPerfTier() !== 'full') {
+    setupLiteChoreography();
     return;
   }
 

@@ -184,6 +184,14 @@ html[data-perf="lite"] .timeline-progress-fill {
   transition: transform 480ms var(--ease-standard);
 }
 
+html[data-perf="lite"] .timeline-progress-fill.revealed {
+  transform: scaleY(1);
+}
+
+html.modal-scroll-locked {
+  overflow: clip;
+}
+
 /* --- E5: Scroll Progress, Timeline, Spotlight & Lift --- */
 .hero-glow {
   position: absolute;
