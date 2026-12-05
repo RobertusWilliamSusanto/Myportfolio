@@ -105,7 +105,6 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   useEffect(() => {
     if (selectedId && dialogRef.current && !dialogRef.current.open) {
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
-      setActiveTab('overview');
       isOpenRef.current = true;
       dialogRef.current.showModal();
       window.__smoothScroll?.stop();
@@ -125,6 +124,7 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
         if (pid && (allowedIds.size === 0 || allowedIds.has(pid))) {
           e.preventDefault();
           lastTriggerRef.current = target;
+          setActiveTab('overview');
           setSelectedId(pid);
         }
       }

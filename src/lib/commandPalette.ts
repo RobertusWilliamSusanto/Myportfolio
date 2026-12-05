@@ -168,140 +168,280 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
   return [...projCmds, ...navCmds, ...actionCmds];
 }
 
+const BTN_BASE =
+  'w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-left text-xs sm:text-sm min-h-[44px] cursor-pointer';
+const BTN_ACTIVE = `${BTN_BASE} bg-secondary-container text-secondary-fixed font-semibold`;
+const BTN_INACTIVE = `${BTN_BASE} text-on-surface hover:bg-surface-container-high`;
+
+interface CachedEntry {
+  cmd: PaletteCommand;
+  searchText: string;
+  btn: HTMLButtonElement;
+  leftEl: HTMLSpanElement;
+  rightEl: HTMLSpanElement;
+}
+
+let cachedLang: 'id' | 'en' | null = null;
+let cachedDialog: HTMLDialogElement | null = null;
+let cachedInput: HTMLInputElement | null = null;
+let cachedList: HTMLElement | null = null;
+let cachedEmpty: HTMLElement | null = null;
+let cachedCloseBtn: HTMLButtonElement | null = null;
+let cachedEntries: CachedEntry[] = [];
+let visibleIndices: number[] = [];
+let activeVisiblePos = 0;
+let currentTriggerEl: HTMLElement | null = null;
+let isPaletteOpen = false;
+let shouldRestoreFocusOnClose = true;
+
+function unlockScroll(): void {
+  if (!isPaletteOpen) return;
+  isPaletteOpen = false;
+  window.__smoothScroll?.start();
+}
+
+function closePalette(restoreFocus: boolean): void {
+  shouldRestoreFocusOnClose = restoreFocus;
+  if (cachedDialog?.open) {
+    cachedDialog.close();
+  } else {
+    unlockScroll();
+    if (restoreFocus && currentTriggerEl && document.contains(currentTriggerEl)) {
+      const el = currentTriggerEl;
+      requestAnimationFrame(() => el.focus());
+    }
+    shouldRestoreFocusOnClose = true;
+  }
+}
+
+function updateActiveVisual(prevPos: number, nextPos: number): void {
+  if (prevPos >= 0 && prevPos < visibleIndices.length) {
+    const prevEntry = cachedEntries[visibleIndices[prevPos]];
+    if (prevEntry) {
+      prevEntry.btn.className = BTN_INACTIVE;
+      prevEntry.btn.setAttribute('aria-selected', 'false');
+    }
+  }
+  if (nextPos >= 0 && nextPos < visibleIndices.length) {
+    const nextEntry = cachedEntries[visibleIndices[nextPos]];
+    if (nextEntry) {
+      nextEntry.btn.className = BTN_ACTIVE;
+      nextEntry.btn.setAttribute('aria-selected', 'true');
+    }
+  }
+}
+
+function applyFilter(rawQuery: string): void {
+  const q = rawQuery.trim().toLowerCase();
+  const prevIdx = visibleIndices[activeVisiblePos] ?? -1;
+  visibleIndices = [];
+  for (let i = 0; i < cachedEntries.length; i += 1) {
+    const entry = cachedEntries[i];
+    const match = !q || entry.searchText.includes(q);
+    entry.btn.hidden = !match;
+    if (match) visibleIndices.push(i);
+  }
+  if (prevIdx >= 0 && cachedEntries[prevIdx]) {
+    cachedEntries[prevIdx].btn.className = BTN_INACTIVE;
+    cachedEntries[prevIdx].btn.setAttribute('aria-selected', 'false');
+  }
+  activeVisiblePos = 0;
+  if (cachedEmpty) {
+    cachedEmpty.classList.toggle('hidden', visibleIndices.length > 0);
+  }
+  if (visibleIndices.length > 0) {
+    updateActiveVisual(-1, 0);
+  }
+}
+
+function refreshDynamicActionLabels(lang: 'id' | 'en'): void {
+  const isId = lang === 'id';
+  const currentlyReduced = document.documentElement.getAttribute('data-motion') === 'reduced';
+  const currentPerfPref = document.documentElement.getAttribute('data-perf-pref') || 'auto';
+  for (const entry of cachedEntries) {
+    const { cmd, leftEl, rightEl } = entry;
+    if (cmd.id === 'act-motion') {
+      cmd.label = isId
+        ? (currentlyReduced ? 'Aktifkan Animasi & Smooth Scroll' : 'Kurangi Gerakan (Reduced Motion)')
+        : (currentlyReduced ? 'Enable Full Motion & Smooth Scroll' : 'Reduce Motion');
+      cmd.hint = currentlyReduced ? 'motion: full' : 'motion: reduced';
+    } else if (cmd.id === 'act-perf-auto') {
+      cmd.hint = currentPerfPref === 'auto' ? 'active' : 'perf: auto';
+    } else if (cmd.id === 'act-perf-full') {
+      cmd.hint = currentPerfPref === 'full' ? 'active' : 'perf: full';
+    } else if (cmd.id === 'act-perf-lite') {
+      cmd.hint = currentPerfPref === 'lite' ? 'active' : 'perf: lite';
+    } else {
+      continue;
+    }
+    leftEl.textContent = cmd.label;
+    rightEl.textContent = `${cmd.group} · ${cmd.hint}`;
+    entry.searchText = `${cmd.label} ${cmd.group} ${cmd.hint}`.toLowerCase();
+  }
+}
+
+function ensurePaletteDom(lang: 'id' | 'en'): void {
+  const isId = lang === 'id';
+  if (!cachedDialog) {
+    const existing = document.getElementById('cmd-palette-dialog') as HTMLDialogElement | null;
+    if (existing) {
+      cachedDialog = existing;
+    } else {
+      const dialog = document.createElement('dialog');
+      dialog.id = 'cmd-palette-dialog';
+      dialog.setAttribute('aria-modal', 'true');
+      dialog.setAttribute('data-lenis-prevent', '');
+      dialog.setAttribute('aria-label', isId ? 'Menu perintah cepat' : 'Quick command palette');
+      dialog.className =
+        'project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/40 rounded-2xl p-0 max-w-lg w-[92vw] text-on-surface shadow-2xl m-auto z-[220] focus:outline-none';
+      dialog.innerHTML = `
+        <div class="flex flex-col max-h-[75vh]">
+          <div class="flex items-center gap-2 px-4 py-3 border-b border-outline-variant/25">
+            <span class="font-mono text-xs text-secondary font-bold" aria-hidden="true">&gt;_</span>
+            <label for="cmd-palette-input" class="sr-only">${isId ? 'Cari proyek, bagian, atau aksi' : 'Search projects, sections, or actions'}</label>
+            <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="${isId ? 'Cari proyek, bagian, atau aksi...' : 'Search projects, sections, or actions...'}" class="w-full bg-transparent text-sm text-primary placeholder:text-outline focus:outline-none" />
+            <button type="button" id="cmd-palette-close" class="px-2 py-1 rounded bg-surface-container-high font-mono text-[11px] text-outline hover:text-primary min-h-[36px] cursor-pointer" aria-label="${isId ? 'Tutup menu perintah' : 'Close command palette'}">ESC</button>
+          </div>
+          <div id="cmd-palette-list" role="listbox" class="p-2 overflow-y-auto flex flex-col gap-1 max-h-[55vh]"></div>
+          <div id="cmd-palette-empty" class="hidden px-3 py-6 text-center font-mono text-xs text-outline">${isId ? 'Tidak ada hasil yang cocok.' : 'No matching commands.'}</div>
+        </div>
+      `;
+      document.body.appendChild(dialog);
+      cachedDialog = dialog;
+    }
+
+    cachedInput = cachedDialog.querySelector<HTMLInputElement>('#cmd-palette-input')!;
+    cachedList = cachedDialog.querySelector<HTMLElement>('#cmd-palette-list')!;
+    cachedEmpty = cachedDialog.querySelector<HTMLElement>('#cmd-palette-empty')!;
+    cachedCloseBtn = cachedDialog.querySelector<HTMLButtonElement>('#cmd-palette-close')!;
+
+    cachedList.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button[data-cmd-idx]');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-cmd-idx'));
+      const entry = cachedEntries[idx];
+      if (!entry) return;
+      closePalette(false);
+      entry.cmd.run();
+    });
+
+    cachedInput.addEventListener('input', () => {
+      applyFilter(cachedInput?.value || '');
+    });
+
+    cachedDialog.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' && visibleIndices.length > 0) {
+        e.preventDefault();
+        const next = (activeVisiblePos + 1) % visibleIndices.length;
+        updateActiveVisual(activeVisiblePos, next);
+        activeVisiblePos = next;
+      } else if (e.key === 'ArrowUp' && visibleIndices.length > 0) {
+        e.preventDefault();
+        const next = (activeVisiblePos - 1 + visibleIndices.length) % visibleIndices.length;
+        updateActiveVisual(activeVisiblePos, next);
+        activeVisiblePos = next;
+      } else if (e.key === 'Enter' && document.activeElement === cachedInput && visibleIndices.length > 0) {
+        e.preventDefault();
+        const chosen = cachedEntries[visibleIndices[activeVisiblePos]];
+        if (chosen) {
+          closePalette(false);
+          chosen.cmd.run();
+        }
+      } else if (e.key === 'Tab' && cachedInput && cachedCloseBtn) {
+        const visibleBtns: HTMLElement[] = [];
+        for (const i of visibleIndices) {
+          const b = cachedEntries[i]?.btn;
+          if (b && !b.hidden) visibleBtns.push(b);
+        }
+        const focusables = [cachedInput, cachedCloseBtn, ...visibleBtns];
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    cachedDialog.addEventListener('close', () => {
+      unlockScroll();
+      const restore = shouldRestoreFocusOnClose;
+      shouldRestoreFocusOnClose = true;
+      if (restore && currentTriggerEl && document.contains(currentTriggerEl)) {
+        const el = currentTriggerEl;
+        requestAnimationFrame(() => el.focus());
+      }
+    });
+    cachedDialog.addEventListener('click', (e: MouseEvent) => {
+      if (e.target === cachedDialog) closePalette(true);
+    });
+    cachedCloseBtn.addEventListener('click', () => closePalette(true));
+  }
+
+  if (cachedLang !== lang && cachedList) {
+    cachedLang = lang;
+    const cmds = buildCommands(lang);
+    const frag = document.createDocumentFragment();
+    cachedEntries = cmds.map((cmd, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = `cmd-opt-${cmd.id}`;
+      btn.setAttribute('data-cmd-idx', String(idx));
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+      btn.className = idx === 0 ? BTN_ACTIVE : BTN_INACTIVE;
+      const leftEl = document.createElement('span');
+      leftEl.className = 'truncate';
+      leftEl.textContent = cmd.label;
+      const rightEl = document.createElement('span');
+      rightEl.className = 'font-mono text-[11px] opacity-75 shrink-0';
+      rightEl.textContent = `${cmd.group} · ${cmd.hint}`;
+      btn.appendChild(leftEl);
+      btn.appendChild(rightEl);
+      frag.appendChild(btn);
+      return {
+        cmd,
+        searchText: `${cmd.label} ${cmd.group} ${cmd.hint}`.toLowerCase(),
+        btn,
+        leftEl,
+        rightEl
+      };
+    });
+    cachedList.replaceChildren(frag);
+  }
+}
+
 export function openCommandPalette(
   lang: 'id' | 'en',
   triggerEl: HTMLElement | null
 ): void {
-  const isId = lang === 'id';
-  const cmds = buildCommands(lang);
-  let dialog = document.getElementById('cmd-palette-dialog') as HTMLDialogElement | null;
+  currentTriggerEl = triggerEl;
+  ensurePaletteDom(lang);
+  refreshDynamicActionLabels(lang);
 
-  if (!dialog) {
-    dialog = document.createElement('dialog');
-    dialog.id = 'cmd-palette-dialog';
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('data-lenis-prevent', '');
-    dialog.setAttribute('aria-label', isId ? 'Menu perintah cepat' : 'Quick command palette');
-    dialog.className =
-      'project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/40 rounded-2xl p-0 max-w-lg w-[92vw] text-on-surface shadow-2xl m-auto z-[220] focus:outline-none';
-    dialog.innerHTML = `
-      <div class="flex flex-col max-h-[75vh]">
-        <div class="flex items-center gap-2 px-4 py-3 border-b border-outline-variant/25">
-          <span class="font-mono text-xs text-secondary font-bold" aria-hidden="true">&gt;_</span>
-          <label for="cmd-palette-input" class="sr-only">${isId ? 'Cari proyek, bagian, atau aksi' : 'Search projects, sections, or actions'}</label>
-          <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="${isId ? 'Cari proyek, bagian, atau aksi...' : 'Search projects, sections, or actions...'}" class="w-full bg-transparent text-sm text-primary placeholder:text-outline focus:outline-none" />
-          <button type="button" id="cmd-palette-close" class="px-2 py-1 rounded bg-surface-container-high font-mono text-[11px] text-outline hover:text-primary min-h-[36px] cursor-pointer" aria-label="${isId ? 'Tutup menu perintah' : 'Close command palette'}">ESC</button>
-        </div>
-        <div id="cmd-palette-list" role="listbox" class="p-2 overflow-y-auto flex flex-col gap-1 max-h-[55vh]"></div>
-      </div>
-    `;
-    document.body.appendChild(dialog);
-  }
+  if (cachedInput) cachedInput.value = '';
+  applyFilter('');
 
-  const input = dialog.querySelector<HTMLInputElement>('#cmd-palette-input')!;
-  const list = dialog.querySelector<HTMLElement>('#cmd-palette-list')!;
-  const closeBtn = dialog.querySelector<HTMLButtonElement>('#cmd-palette-close')!;
-  let activeIndex = 0;
-  let filtered = cmds;
-
-  const renderList = () => {
-    list.innerHTML = '';
-    if (filtered.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'px-3 py-6 text-center font-mono text-xs text-outline';
-      empty.textContent = isId ? 'Tidak ada hasil yang cocok.' : 'No matching commands.';
-      list.appendChild(empty);
-      return;
-    }
-    filtered.forEach((cmd, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = `cmd-opt-${cmd.id}`;
-      btn.setAttribute('role', 'option');
-      btn.setAttribute('aria-selected', String(idx === activeIndex));
-      btn.className = `w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-left text-xs sm:text-sm min-h-[44px] cursor-pointer ${
-        idx === activeIndex
-          ? 'bg-secondary-container text-secondary-fixed font-semibold'
-          : 'text-on-surface hover:bg-surface-container-high'
-      }`;
-      const left = document.createElement('span');
-      left.className = 'truncate';
-      left.textContent = cmd.label;
-      const right = document.createElement('span');
-      right.className = 'font-mono text-[11px] opacity-75 shrink-0';
-      right.textContent = `${cmd.group} · ${cmd.hint}`;
-      btn.appendChild(left);
-      btn.appendChild(right);
-      btn.addEventListener('click', () => {
-        closeDialog(false);
-        cmd.run();
-      });
-      list.appendChild(btn);
-    });
-  };
-
-  const closeDialog = (restoreFocus = true) => {
-    if (dialog && dialog.open) dialog.close();
-    window.__smoothScroll?.start();
-    if (restoreFocus && triggerEl && document.contains(triggerEl)) {
-      requestAnimationFrame(() => triggerEl.focus());
-    }
-  };
-
-  input.oninput = () => {
-    const q = input.value.trim().toLowerCase();
-    filtered = q ? cmds.filter((c) => c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)) : cmds;
-    activeIndex = 0;
-    renderList();
-  };
-
-  dialog.onkeydown = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowDown' && filtered.length > 0) {
-      e.preventDefault();
-      activeIndex = (activeIndex + 1) % filtered.length;
-      renderList();
-    } else if (e.key === 'ArrowUp' && filtered.length > 0) {
-      e.preventDefault();
-      activeIndex = (activeIndex - 1 + filtered.length) % filtered.length;
-      renderList();
-    } else if (e.key === 'Enter' && document.activeElement === input && filtered[activeIndex]) {
-      e.preventDefault();
-      const chosen = filtered[activeIndex];
-      closeDialog(false);
-      chosen.run();
-    } else if (e.key === 'Tab') {
-      const focusables = [input, closeBtn, ...Array.from(list.querySelectorAll<HTMLElement>('button'))];
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-  };
-
-  dialog.onclose = () => {
-    window.__smoothScroll?.start();
-  };
-  dialog.onclick = (e: MouseEvent) => {
-    if (e.target === dialog) closeDialog(true);
-  };
-  closeBtn.onclick = () => closeDialog(true);
-
-  input.value = '';
-  filtered = cmds;
-  activeIndex = 0;
-  renderList();
-  if (!dialog.open) {
-    dialog.showModal();
+  if (cachedDialog && !cachedDialog.open) {
+    isPaletteOpen = true;
+    cachedDialog.showModal();
     window.__smoothScroll?.stop();
-    input.focus();
-    const panel = dialog.firstElementChild;
-    if (panel) {
-      void lazyAnimate(panel, { opacity: [0.3, 1], transform: ['translateY(8px) scale(0.985)', 'translateY(0) scale(1)'] }, { duration: 0.22 });
+    requestAnimationFrame(() => cachedInput?.focus({ preventScroll: true }));
+
+    const isFullTier = document.documentElement.getAttribute('data-perf') === 'full';
+    const isReduced =
+      document.documentElement.getAttribute('data-motion') === 'reduced' ||
+      document.documentElement.getAttribute('data-reduce-auto') === 'true';
+    const panel = cachedDialog.firstElementChild;
+    if (isFullTier && !isReduced && panel) {
+      void lazyAnimate(
+        panel,
+        { opacity: [0.3, 1], transform: ['translateY(8px) scale(0.985)', 'translateY(0) scale(1)'] },
+        { duration: 0.22 }
+      );
     }
   }
 }

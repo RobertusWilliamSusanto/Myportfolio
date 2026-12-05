@@ -132,7 +132,8 @@ function initMainUi(): void {
   themeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
-      if (!isReducedMotion() && typeof doc.startViewTransition === 'function') {
+      const isFullTier = document.documentElement.getAttribute('data-perf') === 'full';
+      if (isFullTier && !isReducedMotion() && typeof doc.startViewTransition === 'function') {
         doc.startViewTransition(applyThemeToggle);
       } else {
         applyThemeToggle();
