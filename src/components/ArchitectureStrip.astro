@@ -11,7 +11,7 @@ const { title, nodes } = Astro.props;
   <div class="flex flex-wrap items-center gap-1.5">
     {nodes.map((node, idx) => (
       <>
-        <code class="arch-node px-2 py-0.5 rounded bg-surface-container text-[11px] font-mono text-on-surface border border-outline-variant/30">{node}</code>
+        <code class="arch-node px-2 py-0.5 rounded bg-surface-container text-[11px] font-mono text-on-surface border border-outline-variant/30 max-w-full break-words">{node}</code>
         {idx < nodes.length - 1 && (
           <span class="text-secondary text-xs font-mono" aria-hidden="true">→</span>
         )}

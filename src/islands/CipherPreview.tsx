@@ -48,7 +48,7 @@ export default function CipherPreview({ lang = 'id' }: { lang?: 'id' | 'en' }) {
       id="cipher-preview-widget"
       class="mt-3 p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/30 flex flex-col gap-2.5"
     >
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="font-mono text-[10px] uppercase tracking-wider text-outline font-semibold">{titleLabel}</span>
         <span class="font-mono text-[10px] text-secondary">{paramsNote}</span>
       </div>
@@ -81,7 +81,7 @@ export default function CipherPreview({ lang = 'id' }: { lang?: 'id' | 'en' }) {
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center min-w-0">
         {editing ? (
           <>
             <label for="cipher-preview-input" class="sr-only">{inputLabel}</label>
