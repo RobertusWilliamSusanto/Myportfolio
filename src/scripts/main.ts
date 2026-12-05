@@ -113,20 +113,67 @@ function initMainUi(): void {
   const isReducedMotion = () =>
     document.documentElement.getAttribute('data-motion') === 'reduced' ||
     document.documentElement.getAttribute('data-reduce-auto') === 'true';
-  const applyThemeToggle = () => {
-    const isDark = document.documentElement.classList.contains('dark');
-    if (isDark) {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.classList.add('light');
+  let themeSwapTimer = 0;
+  let deferRestoreTimer = 0;
+  let deferredSections: HTMLElement[] = [];
+  const restoreDeferredSections = () => {
+    if (deferRestoreTimer) {
+      globalThis.clearTimeout(deferRestoreTimer);
+      deferRestoreTimer = 0;
+    }
+    if (!deferredSections.length) return;
+    for (const el of deferredSections) {
+      el.classList.remove('theme-swap-defer');
+      el.style.height = '';
+    }
+    deferredSections = [];
+  };
+  const applyThemeToggle = (suppressTransitions = false) => {
+    const docEl = document.documentElement;
+    if (suppressTransitions) {
+      if (themeSwapTimer) globalThis.clearTimeout(themeSwapTimer);
+      if (deferRestoreTimer) {
+        globalThis.clearTimeout(deferRestoreTimer);
+        deferRestoreTimer = 0;
+      }
+      const pendingDefer: Array<[HTMLElement, number]> = [];
+      if (deferredSections.length === 0) {
+        const vh = window.innerHeight;
+        for (const el of document.querySelectorAll<HTMLElement>('main section, footer')) {
+          const r = el.getBoundingClientRect();
+          if (r.height > 0 && (r.bottom < -120 || r.top > vh + 120)) {
+            pendingDefer.push([el, r.height]);
+          }
+        }
+      }
+      docEl.classList.add('theme-switching');
+      if (pendingDefer.length > 0) {
+        for (const [el, h] of pendingDefer) {
+          el.style.height = `${h}px`;
+          el.classList.add('theme-swap-defer');
+          deferredSections.push(el);
+        }
+      }
+    }
+    const isDark = docEl.classList.contains('dark');
+    const nextTheme = isDark ? 'light' : 'dark';
+    if (!docEl.classList.replace(isDark ? 'dark' : 'light', nextTheme)) {
+      docEl.classList.add(nextTheme);
+    }
+    globalThis.setTimeout(() => {
       try {
-        localStorage.setItem('theme', 'light');
+        localStorage.setItem('theme', nextTheme);
       } catch {}
-    } else {
-      document.documentElement.classList.remove('light');
-      document.documentElement.classList.add('dark');
-      try {
-        localStorage.setItem('theme', 'dark');
-      } catch {}
+    }, 0);
+    if (suppressTransitions) {
+      window.requestAnimationFrame(() => {
+        deferRestoreTimer = window.setTimeout(restoreDeferredSections, 50);
+      });
+      themeSwapTimer = window.setTimeout(() => {
+        themeSwapTimer = 0;
+        restoreDeferredSections();
+        docEl.classList.remove('theme-switching');
+      }, 320);
     }
   };
   themeBtns.forEach((btn) => {
@@ -134,9 +181,9 @@ function initMainUi(): void {
       const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
       const isFullTier = document.documentElement.getAttribute('data-perf') === 'full';
       if (isFullTier && !isReducedMotion() && typeof doc.startViewTransition === 'function') {
-        doc.startViewTransition(applyThemeToggle);
+        doc.startViewTransition(() => applyThemeToggle(false));
       } else {
-        applyThemeToggle();
+        applyThemeToggle(true);
       }
     });
   });
@@ -294,6 +341,7 @@ function initMainUi(): void {
   window.addEventListener(
     'resize',
     () => {
+      if (!hasMeasured) return;
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(measureAllNavs);
     },
@@ -322,6 +370,77 @@ function initMainUi(): void {
       });
     } catch {}
   }
+
+  // 4. Footer Motion Control (Tier & FX Level Switcher + OS Reduced-Motion Status)
+  const syncMotionUi = () => {
+    const d = document.documentElement;
+    const pref = d.getAttribute('data-perf-pref') || 'auto';
+    const activeTier = d.getAttribute('data-perf') || 'lite';
+    const activeFx = d.getAttribute('data-fx') || '';
+    const reduceAuto = d.getAttribute('data-reduce-auto') === 'true';
+    const isId = (d.lang || 'id') === 'id';
+
+    document.querySelectorAll<HTMLButtonElement>('[data-perf-choice]').forEach((b) => {
+      const active = b.getAttribute('data-perf-choice') === pref;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      b.classList.toggle('bg-secondary-container', active);
+      b.classList.toggle('text-secondary-fixed', active);
+      b.classList.toggle('border-secondary', active);
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-fx-choice]').forEach((b) => {
+      const active = activeTier === 'rich' && b.getAttribute('data-fx-choice') === activeFx;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      b.classList.toggle('bg-secondary-container', active);
+      b.classList.toggle('text-secondary-fixed', active);
+      b.classList.toggle('border-secondary', active);
+    });
+
+    const statusEl = document.getElementById('motion-status-label');
+    if (statusEl) {
+      if (reduceAuto) {
+        statusEl.textContent = isId
+          ? 'Aktif: Lite (OS prefers-reduced-motion; pilih Rich/Full untuk override)'
+          : 'Active: Lite (OS prefers-reduced-motion; choose Rich/Full to override)';
+      } else if (activeTier === 'rich') {
+        statusEl.textContent = `${isId ? 'Aktif' : 'Active'}: ${pref === 'auto' ? 'Auto → ' : ''}Rich (FX ${activeFx || '1'})`;
+      } else {
+        statusEl.textContent = `${isId ? 'Aktif' : 'Active'}: ${pref === 'auto' ? 'Auto → ' : ''}${activeTier}`;
+      }
+    }
+  };
+  syncMotionUi();
+
+  const applyMotionPrefAndReload = (nextPerf: string | null, nextFx: string | null) => {
+    try {
+      if (nextPerf) {
+        localStorage.setItem('perf', nextPerf);
+        if (nextPerf !== 'lite') localStorage.removeItem('motion');
+      }
+      if (nextFx) {
+        localStorage.setItem('fx', nextFx);
+        localStorage.removeItem('motion');
+      }
+      sessionStorage.removeItem('perf_gov_fx');
+      sessionStorage.removeItem('perf_gov_level');
+    } catch {}
+    const url = new URL(window.location.href);
+    url.searchParams.delete('perf');
+    url.searchParams.delete('fx');
+    window.location.replace(url.toString());
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-perf-choice]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const choice = b.getAttribute('data-perf-choice');
+      if (choice) applyMotionPrefAndReload(choice, null);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-fx-choice]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const fxChoice = b.getAttribute('data-fx-choice');
+      if (fxChoice) applyMotionPrefAndReload('rich', fxChoice);
+    });
+  });
 }
 
 if (typeof window !== 'undefined') {

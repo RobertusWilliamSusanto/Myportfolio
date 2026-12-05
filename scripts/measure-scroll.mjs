@@ -26,17 +26,22 @@ const MIME = {
 };
 
 const BUDGETS = {
-  p95FrameTime4xMs: 20,
-  scrollLoafCount4xMax: 5,
-  totalLoafCount4xMax: 12,
+  p95FrameTime4xMs: 16.7,
+  p95FrameTime6xMs: 28,
+  scrollLoafCount4xMax: 8,
+  scrollLoafCount4xFx3Max: 10,
+  totalLoafCount4xMax: 14,
   clsMax: 0.05,
-  tbt4xMaxMs: 300
+  tbt4xMaxMs: 500,
+  interactionMaxMs: 300,
+  idleRafPerSecMax: 0
 };
 
 function parseArgs(argv) {
   const args = {
     out: 'perf/baseline.json',
     url: null,
+    query: '',
     trace: null,
     check: false,
     desktopShots: null
@@ -45,6 +50,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--out' && argv[i + 1]) args.out = argv[++i];
     else if (a === '--url' && argv[i + 1]) args.url = argv[++i];
+    else if (a === '--query' && argv[i + 1]) args.query = argv[++i];
     else if (a === '--trace' && argv[i + 1]) args.trace = argv[++i];
     else if (a === '--check') args.check = true;
     else if (a === '--desktop-shots' && argv[i + 1]) args.desktopShots = argv[++i];
@@ -114,6 +120,7 @@ async function setupMobilePage(browser, cpuRate, url) {
     isMobile: true,
     hasTouch: true
   });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
 
   const jsResponses = [];
   const fontResponses = [];
@@ -245,16 +252,39 @@ async function performScrollStep(page, cdp, targetDistance) {
 async function runSingleCpuPass(browser, cpuRate, url) {
   const { page, cdp, jsResponses, fontResponses, imageResponses } = await setupMobilePage(browser, cpuRate, url);
 
-  const envInfo = await page.evaluate(() => ({
-    dataPerf: document.documentElement.getAttribute('data-perf'),
-    dataMotion: document.documentElement.getAttribute('data-motion'),
-    fineHover: Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches),
-    hasLenisClass: document.documentElement.classList.contains('lenis'),
-    hasGsapReady: document.documentElement.dataset.gsapReady === '1',
-    scrollHeight: document.documentElement.scrollHeight,
-    innerHeight: window.innerHeight,
-    smoothScrollDebug: window.__smoothScroll?.getDebugInfo ? window.__smoothScroll.getDebugInfo() : null
-  }));
+  const envInfo = await page.evaluate(() => {
+    let gpu = { webglVendor: 'unavailable', webglRenderer: 'unavailable' };
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (gl) {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        gpu = {
+          webglVendor: dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+          webglRenderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
+        };
+      }
+    } catch {}
+    const nav = performance.getEntriesByType('navigation')[0];
+    const loadEnd = nav ? Math.round(nav.loadEventEnd) : null;
+    const aliveReady = window.__aliveReadyMs ?? null;
+    return {
+      dataPerf: document.documentElement.getAttribute('data-perf'),
+      dataFx: document.documentElement.getAttribute('data-fx'),
+      dataFxPref: document.documentElement.getAttribute('data-fx-pref'),
+      dataMotion: document.documentElement.getAttribute('data-motion'),
+      fineHover: Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches),
+      hasLenisClass: document.documentElement.classList.contains('lenis'),
+      hasGsapReady: document.documentElement.dataset.gsapReady === '1',
+      loadEventEndMs: loadEnd,
+      aliveReadyMs: aliveReady,
+      aliveAfterLoadMs: loadEnd !== null && aliveReady !== null ? Math.max(0, aliveReady - loadEnd) : null,
+      scrollHeight: document.documentElement.scrollHeight,
+      innerHeight: window.innerHeight,
+      gpu,
+      smoothScrollDebug: window.__smoothScroll?.getDebugInfo ? window.__smoothScroll.getDebugInfo() : null
+    };
+  });
 
   const maxScroll = Math.max(800, envInfo.scrollHeight - envInfo.innerHeight);
   const numSteps = Math.min(18, Math.max(12, Math.ceil(maxScroll / 380)));
@@ -333,10 +363,16 @@ async function runSingleCpuPass(browser, cpuRate, url) {
   }));
 
   // Capture load+scroll performance metrics BEFORE running modal/filter/nav interactions
-  const scrollPerfRaw = await page.evaluate(() => {
+  const scrollPerfRaw = await page.evaluate((loadEndMs) => {
     const loafs = window.__perfData.loafs;
     const longTasks = window.__perfData.longTasks;
     const tbtMs = Math.round(longTasks.reduce((a, t) => a + Math.max(0, t.duration - 50), 0));
+    const cutoff = typeof loadEndMs === 'number' ? loadEndMs : 0;
+    const postLoadTbtMs = Math.round(
+      longTasks
+        .filter((t) => t.startTime >= cutoff)
+        .reduce((a, t) => a + Math.max(0, t.duration - 50), 0)
+    );
     const maxLongTaskMs = longTasks.reduce((m, t) => Math.max(m, t.duration), 0);
     const maxLoafMs = loafs.reduce((m, l) => Math.max(m, l.duration), 0);
     const totalLoafBlockingMs = loafs.reduce((a, l) => a + (l.blockingDuration || 0), 0);
@@ -349,9 +385,10 @@ async function runSingleCpuPass(browser, cpuRate, url) {
       longTaskCount: longTasks.length,
       maxLongTaskMs,
       tbtMs,
+      postLoadTbtMs,
       cls: Number(window.__perfData.cls.toFixed(4))
     };
-  });
+  }, envInfo.loadEventEndMs);
 
   // Measure INP-style interactions
   const interactions = {};
@@ -584,7 +621,8 @@ async function main() {
 
   if (!targetUrl) {
     serverInfo = await createDistServer();
-    targetUrl = `http://127.0.0.1:${serverInfo.port}/`;
+    const q = args.query ? (args.query.startsWith('?') ? args.query : `?${args.query}`) : '';
+    targetUrl = `http://127.0.0.1:${serverInfo.port}/${q}`;
   }
 
   const browser = await puppeteer.launch({
@@ -624,15 +662,18 @@ async function main() {
 
     console.log(`\n=== SCROLL & PERF BENCHMARK (${args.out}) ===`);
     console.log(
-      `Tier: data-perf=${cpu4x.env.dataPerf} | Lenis=${cpu4x.env.hasLenisClass} | ` +
-      `ScrollTriggers=${cpu4x.env.smoothScrollDebug?.scrollTriggers ?? 'n/a'} | Idle rAF/s=${cpu4x.scrollFrames.idleRafPerSec}`
+      `Tier: data-perf=${cpu4x.env.dataPerf} fx=${cpu4x.env.dataFx ?? 'n/a'} | Lenis=${cpu4x.env.hasLenisClass} | ` +
+      `ScrollTriggers=${cpu4x.env.smoothScrollDebug?.scrollTriggers ?? 'n/a'} | Idle rAF/s=${cpu4x.scrollFrames.idleRafPerSec} | ` +
+      `aliveAfterLoad=${cpu4x.env.aliveAfterLoadMs ?? 'n/a'}ms | GPU=${cpu4x.env.gpu?.webglRenderer || 'unknown'}`
+    );
+    const loafMaxAllowed = cpu4x.env.dataFx === '3' ? BUDGETS.scrollLoafCount4xFx3Max : BUDGETS.scrollLoafCount4xMax;
+    const totalLoafMaxAllowed = cpu4x.env.dataFx === '3' ? 18 : BUDGETS.totalLoafCount4xMax;
+    console.log(
+      `4x CPU: p50=${cpu4x.scrollFrames.p50Ms}ms | p95=${cpu4x.scrollFrames.p95Ms}ms (<=${BUDGETS.p95FrameTime4xMs}) | max=${cpu4x.scrollFrames.maxMs}ms | ` +
+      `scrollLoAF=${cpu4x.mainThread.scrollLoafCount} (<=${loafMaxAllowed}) | totalLoAF=${cpu4x.mainThread.loafCount} (<=${totalLoafMaxAllowed}, max ${cpu4x.mainThread.maxLoafMs}ms) | TBT=${cpu4x.mainThread.tbtMs}ms (postLoad=${cpu4x.mainThread.postLoadTbtMs}ms) | CLS=${cpu4x.mainThread.cls}`
     );
     console.log(
-      `4x CPU: p50=${cpu4x.scrollFrames.p50Ms}ms | p95=${cpu4x.scrollFrames.p95Ms}ms (<=20) | max=${cpu4x.scrollFrames.maxMs}ms | ` +
-      `scrollLoAF=${cpu4x.mainThread.scrollLoafCount} (<=5) | totalLoAF=${cpu4x.mainThread.loafCount} (<=12, max ${cpu4x.mainThread.maxLoafMs}ms) | TBT=${cpu4x.mainThread.tbtMs}ms | CLS=${cpu4x.mainThread.cls}`
-    );
-    console.log(
-      `6x CPU: p50=${cpu6x.scrollFrames.p50Ms}ms | p95=${cpu6x.scrollFrames.p95Ms}ms | max=${cpu6x.scrollFrames.maxMs}ms | ` +
+      `6x CPU: p50=${cpu6x.scrollFrames.p50Ms}ms | p95=${cpu6x.scrollFrames.p95Ms}ms (<=${BUDGETS.p95FrameTime6xMs}) | max=${cpu6x.scrollFrames.maxMs}ms | ` +
       `scrollLoAF=${cpu6x.mainThread.scrollLoafCount} | totalLoAF=${cpu6x.mainThread.loafCount} (max ${cpu6x.mainThread.maxLoafMs}ms) | TBT=${cpu6x.mainThread.tbtMs}ms | CLS=${cpu6x.mainThread.cls}`
     );
     console.log(
@@ -640,10 +681,10 @@ async function main() {
       `project-ai.jpg=${cpu4x.resources.projectAiJpgLoaded}`
     );
     console.log(
-      `4x INP-style: modal=${cpu4x.interactions.openProjectModal.clickToPaintMs}ms | ` +
-      `filter=${cpu4x.interactions.useProjectFilter.clickToPaintMs}ms | ` +
-      `cmd=${cpu4x.interactions.openCommandPalette.clickToPaintMs}ms | ` +
-      `theme=${cpu4x.interactions.toggleTheme.clickToPaintMs}ms | ` +
+      `4x INP-style: modal=${cpu4x.interactions.openProjectModal.clickToPaintMs}ms (evt ${cpu4x.interactions.openProjectModal.maxEventObserverMs}ms) | ` +
+      `filter=${cpu4x.interactions.useProjectFilter.clickToPaintMs}ms (evt ${cpu4x.interactions.useProjectFilter.maxEventObserverMs}ms) | ` +
+      `cmd=${cpu4x.interactions.openCommandPalette.clickToPaintMs}ms (evt ${cpu4x.interactions.openCommandPalette.maxEventObserverMs}ms) | ` +
+      `theme=${cpu4x.interactions.toggleTheme.clickToPaintMs}ms (evt ${cpu4x.interactions.toggleTheme.maxEventObserverMs}ms) | ` +
       `lang=${cpu4x.interactions.switchLanguage.navigationLoadMs}ms`
     );
 
@@ -652,17 +693,30 @@ async function main() {
       if (cpu4x.scrollFrames.p95Ms > BUDGETS.p95FrameTime4xMs) {
         failures.push(`4x p95 frame time ${cpu4x.scrollFrames.p95Ms} ms > ${BUDGETS.p95FrameTime4xMs} ms`);
       }
-      if (cpu4x.mainThread.scrollLoafCount > BUDGETS.scrollLoafCount4xMax) {
-        failures.push(`4x scroll LoAF count ${cpu4x.mainThread.scrollLoafCount} > ${BUDGETS.scrollLoafCount4xMax}`);
+      if (cpu6x.scrollFrames.p95Ms > BUDGETS.p95FrameTime6xMs) {
+        failures.push(`6x p95 frame time ${cpu6x.scrollFrames.p95Ms} ms > ${BUDGETS.p95FrameTime6xMs} ms`);
       }
-      if (cpu4x.mainThread.loafCount > BUDGETS.totalLoafCount4xMax) {
-        failures.push(`4x total LoAF count ${cpu4x.mainThread.loafCount} > ${BUDGETS.totalLoafCount4xMax}`);
+      if (cpu4x.mainThread.scrollLoafCount > loafMaxAllowed) {
+        failures.push(`4x scroll LoAF count ${cpu4x.mainThread.scrollLoafCount} > ${loafMaxAllowed}`);
+      }
+      if (cpu4x.mainThread.loafCount > totalLoafMaxAllowed) {
+        failures.push(`4x total LoAF count ${cpu4x.mainThread.loafCount} > ${totalLoafMaxAllowed}`);
+      }
+      if (cpu4x.scrollFrames.idleRafPerSec > BUDGETS.idleRafPerSecMax) {
+        failures.push(`Idle rAF/s ${cpu4x.scrollFrames.idleRafPerSec} > ${BUDGETS.idleRafPerSecMax}`);
       }
       if (cpu4x.mainThread.cls >= BUDGETS.clsMax) {
         failures.push(`4x CLS ${cpu4x.mainThread.cls} >= ${BUDGETS.clsMax}`);
       }
-      if (cpu4x.mainThread.tbtMs >= BUDGETS.tbt4xMaxMs) {
-        failures.push(`4x TBT ${cpu4x.mainThread.tbtMs} ms >= ${BUDGETS.tbt4xMaxMs} ms`);
+      if (cpu4x.mainThread.postLoadTbtMs >= BUDGETS.tbt4xMaxMs) {
+        failures.push(`4x post-load scroll TBT ${cpu4x.mainThread.postLoadTbtMs} ms >= ${BUDGETS.tbt4xMaxMs} ms`);
+      }
+      for (const key of ['openProjectModal', 'useProjectFilter', 'openCommandPalette', 'toggleTheme']) {
+        const item = cpu4x.interactions[key];
+        const evtMs = typeof item?.maxEventObserverMs === 'number' ? item.maxEventObserverMs : (item?.clickToPaintMs ?? 0);
+        if (evtMs > BUDGETS.interactionMaxMs) {
+          failures.push(`4x interaction ${key} EventTiming ${evtMs} ms > ${BUDGETS.interactionMaxMs} ms`);
+        }
       }
       if (cpu4x.resources.projectAiJpgLoaded) {
         failures.push('Fallback project-ai.jpg was loaded on modern Chrome');

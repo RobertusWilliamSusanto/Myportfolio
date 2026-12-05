@@ -5,9 +5,11 @@ import puppeteer from 'puppeteer-core';
 import * as chromeLauncher from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 
-const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const CHROME_PATH = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 4175;
 const DIST_DIR = path.resolve('dist');
+const queryIdx = process.argv.indexOf('--query');
+const PAGE_QUERY = queryIdx !== -1 && process.argv[queryIdx + 1] ? process.argv[queryIdx + 1] : '';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=UTF-8',
@@ -59,10 +61,10 @@ async function checkConsoleAndA11y() {
   });
 
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
-  await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle0' });
+  await page.goto(`http://localhost:${PORT}/${PAGE_QUERY}`, { waitUntil: 'networkidle0' });
 
   // Test interactive filter clicks
-  const filterBtns = await page.$$('button[aria-pressed]');
+  const filterBtns = await page.$$('#projects button[aria-pressed]');
   console.log(`Found ${filterBtns.length} filter buttons.`);
   for (const btn of filterBtns) {
     await btn.click();
@@ -91,7 +93,7 @@ async function runLighthouse5Runs(chromePort) {
   const runs = [];
   for (let i = 1; i <= 5; i++) {
     process.stdout.write(`  Run ${i}/5... `);
-    const runnerResult = await lighthouse(`http://localhost:${PORT}/`, options);
+    const runnerResult = await lighthouse(`http://localhost:${PORT}/${PAGE_QUERY}`, options);
     const cr = runnerResult.lhr;
 
     const scores = {

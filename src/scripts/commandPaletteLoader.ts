@@ -36,7 +36,9 @@ function initCommandPaletteLoader(): void {
   });
 
   const prefetch = () => {
-    void loadPalette();
+    void loadPalette().then((mod) => {
+      mod.warmCommandPalette?.(getLang());
+    });
   };
   document.querySelectorAll<HTMLElement>('[data-cmd-open]').forEach((btn) => {
     btn.addEventListener('pointerenter', prefetch, { once: true, passive: true });

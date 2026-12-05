@@ -9,13 +9,27 @@ const { lang = 'id' } = Astro.props;
 
 const sectionTag = lang === 'id' ? 'KEAHLIAN TEKNIS' : 'SKILLS MATRIX';
 const sectionTitle = lang === 'id' ? 'Kompetensi & Perkakas' : 'Technical Capabilities';
+const marqueeTokens = [
+  'Python', 'C++', 'TypeScript', 'CNN', 'YOLO', 'Image Processing',
+  'NumPy', 'Matplotlib', 'Figma', 'Canva', 'Microcontroller',
+  'Digital Logic', 'Circuit Simulation', 'Wokwi', 'Tinkercad',
+  'NestJS', 'Prisma ORM', 'PostgreSQL', 'Cloudinary'
+];
 ---
 <!-- SKILLS MATRIX (STRICTLY FROM CV) -->
 <section id="skills" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-[var(--page-gutter)] py-14 lg:py-20 border-t border-outline-variant/10" aria-label={sectionTitle}>
   <div class="flex flex-col gap-10">
     <div>
-      <span class="font-mono text-xs uppercase tracking-widest text-outline font-semibold">{sectionTag}</span>
-      <h2 class="text-2xl sm:text-3xl font-semibold text-primary mt-1">{sectionTitle}</h2>
+      <span class="fx-kicker-line font-mono text-xs uppercase tracking-widest text-outline font-semibold">{sectionTag}</span>
+      <h2 class="text-2xl sm:text-3xl font-semibold text-primary mt-1"><span class="fx-heading-mask"><span class="fx-heading-inner">{sectionTitle}</span></span></h2>
+    </div>
+
+    <div class="skill-marquee hidden overflow-hidden rounded-xl border border-outline-variant/15 bg-surface-container-low/60 py-2" aria-hidden="true">
+      <div class="skill-marquee-track flex w-max items-center gap-2.5">
+        {marqueeTokens.concat(marqueeTokens).map((tok) => (
+          <span class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-mono text-[11px] whitespace-nowrap">{tok}</span>
+        ))}
+      </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-group">

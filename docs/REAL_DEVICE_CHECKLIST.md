@@ -1,27 +1,23 @@
-# Real-Device Android QA Checklist (`perf/followup-polish`)
+# Real-Device Android QA Checklist (`feat/alive-motion`)
 
 Target hardware: mid-range Android phone (Chromium/Chrome 115+, DPR 2.75–3, touch screen).
 
-## 1. Default Tier & Scroll Feel (`auto` -> `lite`)
-- [ ] Load `/` cleanly in Chrome Android: page opens directly with zero flicker and readable hero copy + portrait immediately.
-- [ ] Scroll fast top-to-bottom and bottom-to-top through `#projects`, `#experience`, and `#skills`: native momentum scrolling feels crisp with zero rubber-band stalls or sticky scroll locks.
-- [ ] Verify section headers and cards reveal smoothly as they enter viewport (`animation-timeline: view()`) and never stay stuck invisible (`opacity: 0`).
-- [ ] Confirm in DevTools console (optional USB remote inspect): `window.__smoothScroll.getDebugInfo()` reports `{ tier: "lite", hasLenis: false, scrollTriggers: 0, scrollLockCount: 0 }`.
+## 1. Alive FX Matrix (`?perf=rich&fx=1|2|3`, `?perf=lite`, `?fx-debug=1`)
+- [ ] **Default `/` (`auto` -> `rich` `fx=2` on capable Android phone):** Confirm Hero Ken Burns portrait aura, 8 floating emerald/coral particles, heading mask clips, kicker underline draws, springy `560 ms` card reveals, compact Class B blur pops, CV-verified skill marquee, Experience timeline draw, Flagship YOLO parallax, and translucent gradient glass cards without stutter or rubber-band stalls.
+- [ ] **Compare FX levels (`/?perf=rich&fx=1`, `fx=2`, `fx=3`, plus `/?perf=rich&fx=3&syncTouch=1`):**
+  - `fx=1`: crisp transforms + scroll timelines, zero blur/particles/marquee.
+  - `fx=3`: expands soft Class B blur onto compact text-only `.card-interactive` cards; test `&syncTouch=1` to judge whether touch Lenis glide feels smoother than native momentum without scroll-lag.
+- [ ] **On-Screen Telemetry (`?fx-debug=1`):** Open `/?fx-debug=1` to confirm the compact HUD reports live `tier`, `fx`, `fps`, `worst`, `loaf`, `mem`, `govFx`, and `renderer`. Verify HUD is completely absent when `?fx-debug=1` is omitted.
+- [ ] **Compare `/?perf=lite`:** Confirm ultra-minimal `animation-timeline: view()` fades (`0` blur, `0` marquee/particles, solid bar colors). Verify URL overrides (`?perf=...`, `?fx=...`) do NOT overwrite `localStorage`.
 
-## 2. DPR-3 Sharpness & Layout
-- [ ] Drag the `YoloDemo` comparison slider horizontally via touch swipe and keyboard arrows: smooth `clipPath` scrub with sharp crop details and no broken fallback `/project-ai.jpg` load.
-- [ ] Check hero portrait, bento cards, monospace timeline line, and bottom sticky nav (`BottomNav`) fit cleanly without horizontal overflow.
+## 2. Footer Motion Control & OS Reduced-Motion Discovery
+- [ ] Scroll to footer (`#footer-motion-control`): verify **Auto / Rich / Full / Lite** + **FX 1 / 2 / 3** buttons meet `>= 44 px` touch height, update `aria-pressed` cleanly, and persist `localStorage.perf` / `localStorage.fx`.
+- [ ] Turn ON Android **Remove animations** (or Battery Saver reducing motion) with mode **Auto**: verify `#motion-status-label` explains OS reduced-motion is active (`Lite`), infinite dot pulse & scroll cue pause, and selecting **Rich** + FX `2/3` cleanly overrides OS reduce if desired.
 
-## 3. Interactions & Scroll-Lock Safety
-- [ ] Tap theme toggle button 3x rapidly: dark/light switch applies cleanly without visual flash or lingering lock.
-- [ ] Tap search icon (`CommandPalette`) -> filter `"yolo"` -> press Escape -> reopen -> choose `Motion: Lite` / `Auto`: focus returns to trigger, page scrolls normally after close, zero stuck `overflow: hidden`.
-- [ ] Tap two different project cards (`ProjectModal`) -> switch `Overview / Architecture / Stack` tabs -> close -> immediately tap the same project card again within < 300 ms: modal opens reliably on the first tap and unlocks scroll on close.
-- [ ] Open and close the mobile hamburger drawer (`MobileDrawer`) twice, plus tap an anchor link inside it: drawer closes, page scrolls cleanly to section, `scrollLockCount` returns to `0`.
-
-## 4. QA Overrides, OS Reduced Motion & Edge Cases
-- [ ] Visit `/?perf=full`: desktop-style Lenis + GSAP choreography boots temporarily without saving `"full"` into `localStorage.perf`; reload `/` without query param and confirm tier returns to `"lite"`.
-- [ ] Enable Android **Remove animations** (`prefers-reduced-motion: reduce`) under default `auto` mode: infinite status-dot pulse and hero scroll-cue bounce stay paused; no entrance slide animations play.
-- [ ] Switch Command Palette -> **`Motion: Full`**: reload keeps full motion even with OS Remove animations still enabled; reset cleanly via **`Motion: Auto`**.
-- [ ] Navigate to `/en`, tap Android **Back** button (`bfcache` restore): previous `/` page restores visible with working taps/scroll and unlocked body.
-- [ ] Check on foldable / tablet crossing 1024 px width or external pointer attach: rotating or resizing between narrow touch and wide desktop viewports cleanly destroys Lenis on downgrade without hidden sections.
-- [ ] Toggle Chrome **Lite mode / Data Saver** (`Save-Data: on`) on a wide viewport: stays on `lite` tier without loading GSAP/Lenis chunks.
+## 3. DPR-3 Sharpness, Interactions & Hardware GPU Tiebreaker
+- [ ] Drag `YoloDemo` slider via touch swipe and keyboard arrows: smooth `clipPath` scrub with zero `/project-ai.jpg` load.
+- [ ] Tap theme toggle 3x rapidly (top, middle `#projects`, bottom `#footer`): crisp dark/light swap (`0` visible flicker on visible screen, `0` scroll jump, instant return of scroll position).
+- [ ] Tap search icon (`CommandPalette`) -> verify `Motion: Auto/Rich/Full/Lite` + `FX: 1/2/3`, filter `"yolo"`, Escape -> no lingering scroll lock.
+- [ ] Tap two project cards (`ProjectModal`) -> switch tabs -> close -> reopen rapidly within `< 300 ms`: opens on first tap, `scrollLockCount` returns to `0`.
+- [ ] Check `?fx-debug=1` FPS & LoAF on real Android GPU (`Adreno`/`Mali`) to decide whether to promote `fx=3` / `&syncTouch=1` or re-test a translucent header `backdrop-filter` (software-rasterized Lighthouse penalized `backdrop-filter`).
+- [ ] Stress-scroll rapidly up & down + navigate `/en` and hit **Back** (`bfcache` restore): monotonic governor (`3 -> 2 -> 1 -> lite`) never flaps back up in `sessionStorage`, and `/en` Back restores all elements visible.
