@@ -10,8 +10,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', function() {
-    // 1. Desktop-Only Cursor Spotlight, Elevated 3D Tilt & Portrait Layer Parallax
-    var isDesktopPointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // 1. Full-Tier Desktop-Only Cursor Spotlight, Elevated 3D Tilt & Portrait Layer Parallax
+    var isFullTier = document.documentElement.getAttribute('data-perf') === 'full';
+    var isDesktopPointer = isFullTier && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (isDesktopPointer) {
       var cards = document.querySelectorAll('.card-interactive');
       for (var c = 0; c < cards.length; c++) {

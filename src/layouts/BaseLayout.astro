@@ -105,6 +105,15 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
       } catch (e) {
         document.documentElement.classList.add('dark');
       }
+      try {
+        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        var saveData = Boolean(conn && conn.saveData);
+        var fineHover = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+        var wide = window.innerWidth >= 1024;
+        document.documentElement.setAttribute('data-perf', (fineHover && wide && !saveData) ? 'full' : 'lite');
+      } catch (e) {
+        document.documentElement.setAttribute('data-perf', 'lite');
+      }
       document.documentElement.classList.add('js');
     })();
   </script>

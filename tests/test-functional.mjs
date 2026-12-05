@@ -37,6 +37,7 @@ async function testPage(pageUrl, lang) {
   });
 
   const page = await browser.newPage();
+  await page.setViewport({ width: 1440, height: 900 });
   // Explicitly emulate Windows OS default prefers-reduced-motion: reduce to prove opt-in motion works on Windows Brave/Chrome
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.goto(pageUrl, { waitUntil: 'networkidle0' });
@@ -61,7 +62,6 @@ async function testPage(pageUrl, lang) {
   if (!heroCue) {
     throw new Error(`[${lang}] Editorial #hero-scroll-cue missing`);
   }
-  await page.setViewport({ width: 1440, height: 900 });
   const aboutTopDesktop = await page.$eval('#about', (el) => Math.round(el.getBoundingClientRect().top));
   if (aboutTopDesktop < 880) {
     throw new Error(`[${lang}] Expected #about below first 1440x900 fold (top >= 880), got ${aboutTopDesktop}`);
@@ -274,6 +274,15 @@ async function run() {
         throw new Error(`No-JS fallback failed: ${JSON.stringify(noJsState)}`);
       }
       await p.setJavaScriptEnabled(true);
+      // Verify mobile lite tier assignment
+      await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+      await p.goto(idUrl, { waitUntil: 'networkidle0' });
+      const mobilePerfTier = await p.evaluate(() => document.documentElement.getAttribute('data-perf'));
+      if (mobilePerfTier !== 'lite') {
+        throw new Error(`Expected data-perf="lite" on 390x844 touch viewport, got ${mobilePerfTier}`);
+      }
+      await p.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
+      await p.goto(idUrl, { waitUntil: 'load' });
       for (const w of [360, 390, 768, 1440]) {
         await p.setViewport({ width: w, height: 844 });
         await p.goto(idUrl, { waitUntil: 'load' });

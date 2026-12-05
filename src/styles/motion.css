@@ -165,8 +165,24 @@ html.lenis body {
   }
 }
 
-/* --- Below-the-fold reveals are owned solely by GSAP ScrollTrigger in src/scripts/smoothMotion.ts --- */
+/* --- Below-the-fold reveals: GSAP ScrollTrigger in full tier; lightweight CSS+IO in lite tier --- */
 /* Static HTML stays visible & sharp (opacity: 1; filter: none) without JS or with data-motion="reduced". */
+html[data-perf="lite"]:not([data-motion="reduced"]) .scroll-reveal.lite-pending {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+
+html[data-perf="lite"]:not([data-motion="reduced"]) .scroll-reveal.revealed {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 380ms var(--ease-standard) var(--lite-delay, 0ms),
+    transform 380ms var(--ease-standard) var(--lite-delay, 0ms);
+}
+
+html[data-perf="lite"] .timeline-progress-fill {
+  transition: transform 480ms var(--ease-standard);
+}
 
 /* --- E5: Scroll Progress, Timeline, Spotlight & Lift --- */
 .hero-glow {
@@ -204,7 +220,7 @@ html.lenis body {
   transition: transform var(--duration-base) var(--ease-standard), border-color var(--duration-fast) ease;
 }
 
-.card-interactive::after {
+html[data-perf="full"] .card-interactive::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -216,21 +232,21 @@ html.lenis body {
   z-index: 2;
 }
 
-.card-interactive:focus-within,
-.hover-lift:focus-within {
+html[data-perf="full"] .card-interactive:focus-within,
+html[data-perf="full"] .hover-lift:focus-within {
   transform: translateY(-4px);
   border-color: var(--accent);
   transition: transform var(--duration-base) var(--ease-standard), border-color var(--duration-fast) ease;
   will-change: transform;
 }
 
-.card-interactive:focus-within::after {
+html[data-perf="full"] .card-interactive:focus-within::after {
   opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .card-interactive:hover,
-  .hover-lift:hover {
+  html[data-perf="full"] .card-interactive:hover,
+  html[data-perf="full"] .hover-lift:hover {
     transform: perspective(920px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-5px) scale(1.012);
     border-color: var(--border-hover);
     transition: transform 180ms var(--ease-standard), border-color var(--duration-fast) ease;
@@ -238,25 +254,25 @@ html.lenis body {
     will-change: transform;
   }
 
-  .hero-portrait-layer {
+  html[data-perf="full"] .hero-portrait-layer {
     transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.025);
     transition: transform 220ms var(--ease-standard);
   }
 
-  .card-interactive:hover::after {
+  html[data-perf="full"] .card-interactive:hover::after {
     opacity: 1;
   }
 
-  .group:hover .img-zoom {
+  html[data-perf="full"] .group:hover .img-zoom {
     transform: scale(1.035);
   }
 
   /* Desktop sibling spotlight via :has() [UNVERIFIED on Safari/Firefox] */
-  html:not([data-motion="reduced"]) #projects-grid .card-interactive > * {
+  html[data-perf="full"]:not([data-motion="reduced"]) #projects-grid .card-interactive > * {
     transition: opacity var(--duration-base) ease;
   }
 
-  html:not([data-motion="reduced"]) #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
+  html[data-perf="full"]:not([data-motion="reduced"]) #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
     opacity: 0.72;
   }
 }
@@ -290,6 +306,15 @@ html.lenis body {
 .btn-interactive {
   transition:
     transform var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
+}
+
+html[data-perf="full"] .btn-interactive[data-magnetic] {
+  transition:
+    transform 260ms var(--ease-standard),
     background-color var(--duration-fast) ease,
     color var(--duration-fast) ease,
     border-color var(--duration-fast) ease,
