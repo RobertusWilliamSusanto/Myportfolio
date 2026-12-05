@@ -20,6 +20,8 @@ declare global {
 const BUTTERY_EASING = (t: number): number => Math.min(1, 1.001 - Math.pow(2, -10 * t));
 const supportsCssScrollTimeline =
   typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline: scroll()');
+const supportsCssViewTimeline =
+  typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline: view()');
 
 let enginePromise: Promise<{ Lenis: typeof import('lenis').default; gsap: GsapCore; ScrollTrigger: ScrollTriggerClass }> | null = null;
 let bootPromise: Promise<void> | null = null;
@@ -147,7 +149,9 @@ function attachNativeScrollSync(): void {
     });
   };
   window.addEventListener('scroll', nativeScrollHandler, { passive: true });
-  syncScrollIndicators(window.scrollY || 0);
+  if (window.location.hash && window.location.hash.length > 1) {
+    requestAnimationFrame(() => syncScrollIndicators(window.scrollY || 0));
+  }
 }
 
 function scrollTarget(target: string | HTMLElement | number, smooth: boolean): void {
@@ -472,7 +476,9 @@ async function bootMotion(): Promise<void> {
   if (getPerfTier() !== 'full') {
     if (!liteBooted) {
       liteBooted = true;
-      setupLiteChoreography();
+      if (!supportsCssViewTimeline) {
+        setupLiteChoreography();
+      }
       attachNativeScrollSync();
     }
     return;

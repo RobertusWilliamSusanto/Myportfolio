@@ -298,7 +298,7 @@ async function run() {
           const modal = document.querySelector('dialog.project-dialog')?.closest('astro-island');
           return (
             el &&
-            el.classList.contains('revealed') &&
+            (el.classList.contains('revealed') || CSS.supports('animation-timeline: view()')) &&
             getComputedStyle(el).opacity === '1' &&
             getComputedStyle(el).filter === 'none' &&
             modal &&

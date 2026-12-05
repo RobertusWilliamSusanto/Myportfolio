@@ -224,8 +224,9 @@ function initMainUi(): void {
   function measureAllNavs(): void {
     hasMeasured = true;
     measureScheduled = false;
-    navCache.desktop = measureNavGroup(desktopNav, desktopNavLinks);
-    navCache.bottom = measureNavGroup(bottomTrack, bottomNavLinks);
+    const isDesktop = window.innerWidth >= 1024;
+    navCache.desktop = isDesktop ? measureNavGroup(desktopNav, desktopNavLinks) : {};
+    navCache.bottom = isDesktop ? {} : measureNavGroup(bottomTrack, bottomNavLinks);
     if (currentActiveId) {
       applyIndicator(desktopIndicator, navCache.desktop['#' + currentActiveId]);
       applyIndicator(bottomIndicator, navCache.bottom['#' + currentActiveId]);
@@ -250,6 +251,7 @@ function initMainUi(): void {
   }
 
   function setActive(id: string): void {
+    if (id === currentActiveId) return;
     currentActiveId = id;
     if (!hasMeasured) scheduleMeasure();
     desktopNavLinks.forEach((a) => {
@@ -282,11 +284,6 @@ function initMainUi(): void {
     }
   }
 
-  if (document.readyState === 'complete') {
-    scheduleMeasure();
-  } else {
-    window.addEventListener('load', scheduleMeasure, { once: true });
-  }
   if (document.fonts && document.fonts.ready) {
     void document.fonts.ready.then(() => {
       if (hasMeasured) scheduleMeasure();
