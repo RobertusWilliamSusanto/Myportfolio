@@ -108,51 +108,91 @@ async function main() {
           hasTouch: vp.hasTouch
         });
 
-        await page.goto(`${url}${locale}`, { waitUntil: 'networkidle0' });
-        await page.waitForFunction(() => Boolean(window.__motion && window.__smoothScroll), { timeout: 5000 });
+        let step = 'goto';
+        try {
+          await page.goto(`${url}${locale}`, { waitUntil: 'networkidle0' });
+          step = 'hydrate-init';
+          await page.waitForFunction(() => {
+            const modalIsland = document.querySelector('#project-dialog-title, dialog.project-dialog')?.closest('astro-island');
+            return Boolean(window.__motion && window.__smoothScroll && modalIsland && !modalIsland.hasAttribute('ssr'));
+          }, { timeout: 10000 });
 
-        // Filter projects
-        await page.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
-        const filterBtn = await page.$('#projects button[aria-pressed="false"]');
-        if (filterBtn) await filterBtn.click();
+          // Filter projects
+          step = 'filter-scroll';
+          await page.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
+          await page.waitForFunction(() => {
+            const filterIsland = document.querySelector('#projects button[aria-pressed]')?.closest('astro-island');
+            return Boolean(filterIsland && !filterIsland.hasAttribute('ssr'));
+          }, { timeout: 10000 });
+          step = 'filter-click';
+          const filterBtn = await page.$('#projects button[aria-pressed="false"]');
+          if (filterBtn) {
+            await filterBtn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+            await filterBtn.click();
+          }
 
-        // Open & close ProjectModal
-        await page.click('#projects [data-project-trigger]');
-        await page.waitForSelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)', { timeout: 4000 });
-        await page.keyboard.press('Escape');
-        await page.waitForFunction(() => !document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)'), { timeout: 3000 });
+          // Open & close ProjectModal
+          step = 'project-modal';
+          const projectTrigger = await page.$('#projects [data-project-trigger]');
+          assert.ok(projectTrigger, `[${vp.name} ${locale}] #projects [data-project-trigger] missing`);
+          await projectTrigger.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          await projectTrigger.click();
+          await page.waitForSelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)', { timeout: 6000 });
+          await page.keyboard.press('Escape');
+          await page.waitForFunction(() => !document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)'), { timeout: 5000 });
 
-        // Open & close Command Palette
-        await page.click('#cmd-palette-open');
-        await page.waitForSelector('#cmd-palette-dialog[open]', { timeout: 4000 });
-        await page.keyboard.press('Escape');
-        await page.waitForFunction(() => !document.getElementById('cmd-palette-dialog')?.hasAttribute('open'), { timeout: 3000 });
+          // Open & close Command Palette
+          step = 'cmd-palette';
+          await page.click('#cmd-palette-open');
+          await page.waitForSelector('#cmd-palette-dialog[open]', { timeout: 6000 });
+          await page.keyboard.press('Escape');
+          await page.waitForFunction(() => !document.getElementById('cmd-palette-dialog')?.hasAttribute('open'), { timeout: 5000 });
 
-        // Toggle theme
-        await page.click('.theme-toggle-btn');
-        await new Promise((r) => setTimeout(r, 100));
+          // Toggle theme
+          step = 'theme-toggle';
+          await page.click('.theme-toggle-btn');
+          await new Promise((r) => setTimeout(r, 100));
 
-        // Toggle Footer motion switch twice (back to normal)
-        await page.click('#motion-reduce-switch');
-        await new Promise((r) => setTimeout(r, 80));
-        await page.click('#motion-reduce-switch');
+          // Toggle Footer motion switch twice (back to normal)
+          step = 'motion-switch';
+          const motionSwitch = await page.$('#motion-reduce-switch');
+          assert.ok(motionSwitch, `[${vp.name} ${locale}] #motion-reduce-switch missing`);
+          await motionSwitch.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          await motionSwitch.click();
+          await new Promise((r) => setTimeout(r, 80));
+          await motionSwitch.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          await motionSwitch.click();
 
-        // Copy email
-        const copyBtn = await page.$('button[data-action="copy-email"]');
-        assert.ok(copyBtn, `[${vp.name} ${locale}] copy-email button missing`);
-        await copyBtn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-        await copyBtn.click();
-        await page.waitForFunction(
-          () => Boolean(document.getElementById('clipboard-live')?.textContent?.includes('robertuswilliamsusanto@gmail.com')),
-          { timeout: 3000 }
-        );
+          // Copy email
+          step = 'copy-email';
+          const copyBtn = await page.$('button[data-action="copy-email"]');
+          assert.ok(copyBtn, `[${vp.name} ${locale}] copy-email button missing`);
+          await copyBtn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          await copyBtn.click();
+          await page.waitForFunction(
+            () => Boolean(document.getElementById('clipboard-live')?.textContent?.includes('robertuswilliamsusanto@gmail.com')),
+            { timeout: 5000 }
+          );
 
-        // Language switch navigation preserves zero CSP violations on destination
-        const switchHref = await page.$eval('[data-action="lang-switch"]', (a) => a.getAttribute('href'));
-        if (switchHref) {
-          await page.click('[data-action="lang-switch"]');
-          await page.waitForNavigation({ waitUntil: 'networkidle0', timeout: 5000 }).catch(() => {});
+          // Language switch navigation preserves zero CSP violations on destination
+          step = 'lang-switch';
+          const langLink = await page.$('header [data-action="lang-switch"]');
+          if (langLink) {
+            await Promise.all([
+              page.waitForNavigation({ waitUntil: 'networkidle0', timeout: 8000 }).catch(() => {}),
+              langLink.click()
+            ]);
+          }
+        } catch (err) {
+          throw new Error(
+            `[${vp.name} ${locale} @ ${step}] ${err instanceof Error ? err.message : String(err)} | violations=${JSON.stringify(violations)} | consoleErrors=${JSON.stringify(consoleErrors)}`,
+            { cause: err }
+          );
         }
 
         assert.equal(violations.length, 0, `[${vp.name} ${locale}] CSP violation(s): ${JSON.stringify(violations)}`);
