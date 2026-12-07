@@ -62,104 +62,26 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     });
   });
 
-  const currentlyReduced = document.documentElement.getAttribute('data-motion') === 'reduced';
-  const currentPerfPref = document.documentElement.getAttribute('data-perf-pref') || 'auto';
-  const currentFx = document.documentElement.getAttribute('data-fx') || '';
-  const setPerfAndReload = (mode: 'auto' | 'full' | 'rich' | 'lite') => {
-    try {
-      localStorage.setItem('perf', mode);
-      sessionStorage.removeItem('perf_gov_fx');
-      sessionStorage.removeItem('perf_gov_level');
-      if (mode !== 'lite') {
-        localStorage.removeItem('motion');
-      }
-    } catch {}
-    const url = new URL(window.location.href);
-    url.searchParams.delete('perf');
-    url.searchParams.delete('fx');
-    window.location.replace(url.toString());
+  const isMotionReducedNow = () => {
+    const st = window.__motion?.getState();
+    if (st) return st.userPref === 'reduced' || st.reduceAuto || st.saveDataAuto;
+    return document.documentElement.getAttribute('data-motion') === 'reduced';
   };
-  const setFxAndReload = (fxVal: '1' | '2' | '3') => {
-    try {
-      localStorage.setItem('perf', 'rich');
-      localStorage.setItem('fx', fxVal);
-      localStorage.removeItem('motion');
-      sessionStorage.removeItem('perf_gov_fx');
-      sessionStorage.removeItem('perf_gov_level');
-    } catch {}
-    const url = new URL(window.location.href);
-    url.searchParams.delete('perf');
-    url.searchParams.delete('fx');
-    window.location.replace(url.toString());
-  };
+  const currentlyReduced = isMotionReducedNow();
   const actionCmds: PaletteCommand[] = [
-    {
-      id: 'act-perf-auto',
-      group: actGroup,
-      label: isId ? 'Motion: Auto (Deteksi Perangkat & OS)' : 'Motion: Auto (Device & OS Aware)',
-      hint: currentPerfPref === 'auto' ? 'active' : 'perf: auto',
-      run: () => setPerfAndReload('auto')
-    },
-    {
-      id: 'act-perf-rich',
-      group: actGroup,
-      label: isId ? 'Motion: Rich (Sinematik Mobile)' : 'Motion: Rich (Mobile Cinematic)',
-      hint: currentPerfPref === 'rich' ? 'active' : 'perf: rich',
-      run: () => setPerfAndReload('rich')
-    },
-    {
-      id: 'act-perf-full',
-      group: actGroup,
-      label: isId ? 'Motion: Full (Lenis & GSAP Penuh)' : 'Motion: Full (Lenis & GSAP)',
-      hint: currentPerfPref === 'full' ? 'active' : 'perf: full',
-      run: () => setPerfAndReload('full')
-    },
-    {
-      id: 'act-perf-lite',
-      group: actGroup,
-      label: isId ? 'Motion: Lite (Scroll Native Ringan)' : 'Motion: Lite (Native Light Scroll)',
-      hint: currentPerfPref === 'lite' ? 'active' : 'perf: lite',
-      run: () => setPerfAndReload('lite')
-    },
-    {
-      id: 'act-fx-1',
-      group: actGroup,
-      label: isId ? 'FX Level 1: Dasar Seimbang' : 'FX Level 1: Balanced Rich',
-      hint: currentFx === '1' ? 'active' : 'fx: 1',
-      run: () => setFxAndReload('1')
-    },
-    {
-      id: 'act-fx-2',
-      group: actGroup,
-      label: isId ? 'FX Level 2: Gerak Hidup (Default)' : 'FX Level 2: Alive Motion (Default)',
-      hint: currentFx === '2' ? 'active' : 'fx: 2',
-      run: () => setFxAndReload('2')
-    },
-    {
-      id: 'act-fx-3',
-      group: actGroup,
-      label: isId ? 'FX Level 3: Efek Maksimal' : 'FX Level 3: Maximum Effects',
-      hint: currentFx === '3' ? 'active' : 'fx: 3',
-      run: () => setFxAndReload('3')
-    },
     {
       id: 'act-motion',
       group: actGroup,
       label: isId
-        ? (currentlyReduced ? 'Aktifkan Animasi & Smooth Scroll' : 'Kurangi Gerakan (Reduced Motion)')
-        : (currentlyReduced ? 'Enable Full Motion & Smooth Scroll' : 'Reduce Motion'),
-      hint: currentlyReduced ? 'motion: full' : 'motion: reduced',
+        ? (currentlyReduced ? 'Aktifkan animasi' : 'Kurangi animasi')
+        : (currentlyReduced ? 'Enable animations' : 'Reduce motion'),
+      hint: currentlyReduced ? 'motion: normal' : 'motion: reduced',
       run: () => {
-        const nextReduced = document.documentElement.getAttribute('data-motion') !== 'reduced';
-        try {
-          localStorage.setItem('motion', nextReduced ? 'reduced' : 'full');
-        } catch {}
-        if (window.__smoothScroll?.setReduced) {
+        const nextReduced = !isMotionReducedNow();
+        if (window.__motion) {
+          window.__motion.setUserReduced(nextReduced);
+        } else if (window.__smoothScroll?.setReduced) {
           window.__smoothScroll.setReduced(nextReduced);
-        } else if (nextReduced) {
-          document.documentElement.setAttribute('data-motion', 'reduced');
-        } else {
-          document.documentElement.removeAttribute('data-motion');
         }
       }
     },
@@ -296,30 +218,17 @@ function applyFilter(rawQuery: string): void {
 
 function refreshDynamicActionLabels(lang: 'id' | 'en'): void {
   const isId = lang === 'id';
-  const currentlyReduced = document.documentElement.getAttribute('data-motion') === 'reduced';
-  const currentPerfPref = document.documentElement.getAttribute('data-perf-pref') || 'auto';
-  const currentFx = document.documentElement.getAttribute('data-fx') || '';
+  const st = window.__motion?.getState();
+  const currentlyReduced = st
+    ? st.userPref === 'reduced' || st.reduceAuto || st.saveDataAuto
+    : document.documentElement.getAttribute('data-motion') === 'reduced';
   for (const entry of cachedEntries) {
     const { cmd, leftEl, rightEl } = entry;
     if (cmd.id === 'act-motion') {
       cmd.label = isId
-        ? (currentlyReduced ? 'Aktifkan Animasi & Smooth Scroll' : 'Kurangi Gerakan (Reduced Motion)')
-        : (currentlyReduced ? 'Enable Full Motion & Smooth Scroll' : 'Reduce Motion');
-      cmd.hint = currentlyReduced ? 'motion: full' : 'motion: reduced';
-    } else if (cmd.id === 'act-perf-auto') {
-      cmd.hint = currentPerfPref === 'auto' ? 'active' : 'perf: auto';
-    } else if (cmd.id === 'act-perf-rich') {
-      cmd.hint = currentPerfPref === 'rich' ? 'active' : 'perf: rich';
-    } else if (cmd.id === 'act-perf-full') {
-      cmd.hint = currentPerfPref === 'full' ? 'active' : 'perf: full';
-    } else if (cmd.id === 'act-perf-lite') {
-      cmd.hint = currentPerfPref === 'lite' ? 'active' : 'perf: lite';
-    } else if (cmd.id === 'act-fx-1') {
-      cmd.hint = currentFx === '1' ? 'active' : 'fx: 1';
-    } else if (cmd.id === 'act-fx-2') {
-      cmd.hint = currentFx === '2' ? 'active' : 'fx: 2';
-    } else if (cmd.id === 'act-fx-3') {
-      cmd.hint = currentFx === '3' ? 'active' : 'fx: 3';
+        ? (currentlyReduced ? 'Aktifkan animasi' : 'Kurangi animasi')
+        : (currentlyReduced ? 'Enable animations' : 'Reduce motion');
+      cmd.hint = currentlyReduced ? 'motion: normal' : 'motion: reduced';
     } else {
       continue;
     }

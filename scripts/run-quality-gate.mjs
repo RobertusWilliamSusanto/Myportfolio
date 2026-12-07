@@ -62,6 +62,12 @@ async function checkConsoleAndA11y() {
 
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
   await page.goto(`http://localhost:${PORT}/${PAGE_QUERY}`, { waitUntil: 'networkidle0' });
+  const detectedTier = await page.evaluate(() => ({
+    tier: document.documentElement.getAttribute('data-perf'),
+    fx: document.documentElement.getAttribute('data-fx'),
+    osReduce: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false
+  }));
+  console.log(`Active default tier on /${PAGE_QUERY}: data-perf=${detectedTier.tier} data-fx=${detectedTier.fx || '-'} (osReduce=${detectedTier.osReduce})`);
 
   // Test interactive filter clicks
   const filterBtns = await page.$$('#projects button[aria-pressed]');

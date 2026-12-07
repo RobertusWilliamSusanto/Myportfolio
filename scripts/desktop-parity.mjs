@@ -170,9 +170,11 @@ function startDistServer() {
 
 async function main() {
   const updateBaseline = process.argv.includes('--update-baseline');
+  const queryIdx = process.argv.indexOf('--query');
+  const pageQuery = queryIdx !== -1 && process.argv[queryIdx + 1] ? process.argv[queryIdx + 1] : '';
   const beforeDir = path.resolve('screenshots/before');
   const { srv, port } = await startDistServer();
-  const url = `http://127.0.0.1:${port}/`;
+  const url = `http://127.0.0.1:${port}/${pageQuery}`;
 
   const browser = await puppeteer.launch({
     executablePath: CHROME_PATH,

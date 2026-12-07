@@ -250,3 +250,31 @@ Branched from `feat/rich-mobile-motion` (`e9227da`). Replaces flat conservative 
 ### Needs owner decision
 1. **Default `fx=2` vs promoting `fx=3` (card blur) or `?fx=3&syncTouch=1`:** Test the Vercel preview link on your Android phone with and without `?fx=3` and `?fx=3&syncTouch=1` (plus `?fx-debug=1` for live FPS/LoAF). `fx=2` is currently default because it holds lower `4x` max scroll frame (`710 ms` vs `893 ms`), while `fx=3` passes all automated budgets too.
 2. **Real `#site-header` `backdrop-filter: blur(10px)`:** Software-rasterized checks penalized it (`6x scrollLoAF` `2 -> 6`, `toggleTheme` `368 ms`), so gradient translucent bars remain active unless real-device GPU feedback justifies a `fx=3`-only override.
+
+---
+
+## Unified Adaptive Motion (`fix/heading-clip` + `feat/adaptive-motion`)
+
+Consolidates desktop and mobile onto a single adaptive `rich` `fx=2` default via `window.__motion` (`ADR-008`), fixes `.fx-heading-mask` descender clipping via `clip-path: inset(...)` + `--ease-decelerate` on `view()`, gates pointer effects & desktop View Transitions by capability, and replaces the 7-button footer bar with a single `role="switch"` (`#motion-reduce-switch`).
+
+### Before (`main` @ `8eff169`) vs After (`feat/adaptive-motion`)
+
+| Metric | `main` Baseline (`8eff169`) | `feat/adaptive-motion` | Budget / Notes |
+| --- | --- | --- | --- |
+| **Critical JS (`test:motion`)** | `8,780 B` | **`8,692 B`** (`-88 B`) | `<= +5,120 B` (`<= 8,780 B` net goal) |
+| **4x-CPU TBT (`test:motion`)** | `104 ms` | **`46 ms`** | `< 320 ms` |
+| **Mobile Loaded JS (gz, `fx=2`)** | `32,353 B` | **`31,689 B`** (`-664 B`) | `<= 45,000 B` |
+| **Mobile Lighthouse 5-Run Median (`/`)** | `94` (`--query ?perf=rich`, `TBT 13 ms`, `LCP 2654 ms`) | **`93`** (`[94,93,93,94,93]` on `/`, `TBT 0 ms`, `LCP 2707 ms`, `CLS 0.0002`, `100/100/100`) | Hard floor `>= 92`, `TBT <= 150 ms` |
+| **Mobile Lighthouse 5-Run Median (`/?perf=rich`)** | `94` | **`93`** (`[93,93,94,93,93]`, `TBT 0 ms`, `LCP 2706 ms`, `CLS 0.0002`, `100/100/100`) | Verifies `rich fx=2` explicitly when host OS has `osReduce=true` |
+| **4x CPU Scroll (`fx=2`) p50 / p95 / LoAF / TBT** | `6.1 / 12.1 ms` / `4` / `38 ms` (165Hz host) | **`16.6 / 17.8 ms` / `3` / `0 ms`** (60Hz host) | 60Hz `about:blank` baseline = `p50 16.5 ms / p95 17.5 ms` (`<= 18.2 ms` VSync cap) |
+| **6x CPU Scroll (`fx=2`) p50 / p95 / LoAF** | `6.1 / 24.2 ms` / `6` | **`10.4 / 20.1 ms` / `4`** | `p95 <= 28 ms` |
+| **4x INP `EventTiming` (Mobile `fx=2`)** | `modal 56, filter 144, cmd 104, theme 0` | **`modal 64, filter 104, cmd 120, theme 176 ms`** | All `<= 300 ms` |
+| **4x INP `EventTiming` (Desktop `rich` VT `toggleTheme`)** | N/A (instant swap outside `full`) | **`72 / 88 / 104 ms`** (3 toggles, `proc <= 2 ms`) | `<= 300 ms` |
+| **Desktop Parity (`?perf=full` vs `screenshots/before/`)** | `0.0028%–0.0034%` | **`0.0021%–0.0027%`** | `<= 0.01%` |
+
+*(Note on historical Lighthouse medians: `96` in `perf/followup-polish` was on `lite`, `94` in `feat/alive-motion` had `LCP 2654 ms / TBT 13 ms`, and `93` here has `LCP 2706–2707 ms / TBT 0 ms` with `100/100/100` A11y/BP/SEO.)*
+
+### Verification & Visual Approval Paths
+- Heading clip regression (168 matrix cases + `g j p q y` descender probe): `tests/test-heading-clip.mjs` + `screenshots/heading-clip/{contact,descender}-{390,1280}-fx2.png`
+- Unified tier matrix (14 cases + live `matchMedia`): `tests/test-motion-matrix.mjs`
+- Desktop visual comparison (`?perf=full` vs adaptive `rich`): `screenshots/after-adaptive/desktop-{1280,1440}-{fold,full}-{full,rich}.png`

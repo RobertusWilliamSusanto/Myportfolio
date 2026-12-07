@@ -50,28 +50,28 @@ Defined in `src/styles/global.css` (`:root`) and shared by both desktop `full` a
 
 ---
 
-## 4. Cost-Class Budgeting & `data-fx` Sub-Tiers (`full` | `rich` [fx=1|2|3] | `lite`)
+## 4. Unified Adaptive Runtime & Cost-Class Budgeting (`ADR-008`)
 
-Evaluated pre-paint in `src/layouts/BaseLayout.astro` (`localStorage.perf`, `localStorage.fx`, `?perf=full|rich|lite`, `?fx=1|2|3`, `?syncTouch=1`) and reconciled by `computeEffectiveTier()` in `src/scripts/smoothMotion.ts`:
+Evaluated pre-paint by the single source of truth `window.__motion` in `src/layouts/BaseLayout.astro` (migrating legacy `localStorage.perf`/`fx`), reconciled across `matchMedia`, `orientationchange`, `pageshow`, and `motion:change` by `src/scripts/smoothMotion.ts`:
 
-1. **Cost Classes (`docs/SIBARISTA_MOTION_MAP.md`):**
-   - **Class A (Free / Compositor CSS):** `hero-word-inner` spring slide, `hero-settle`, hero portrait aura Ken Burns (`hero-portrait-aura`), 8 CSS hero particles (`.hero-particle`), heading mask clip (`fx-heading-mask`), kicker underline draw (`fx-kicker-line`), alternating X+Y card CSS `view()` reveals, `:active` tactile feedback, CV-verified skill marquee (`.skill-marquee`, `display: none` outside `rich fx=2|3`).
-   - **Class B (Area-Capped One-Shot Filter Blur):** `.fx-blur-target` (`fx=2|3`) and small `.card-interactive` cards without `picture, input, [data-parallax-media]` (`fx=3` only). Enforced by `src/lib/aliveMotion.ts` with single-element area cap (`<= 24%` viewport) and cumulative active blur area cap (`<= 25%` viewport), releasing `will-change` on `animationend`.
-   - **Class C (Scrubbed Transform/Opacity):** Hero scroll-out (`[data-hero-text]`, `[data-hero-portrait]`), Experience timeline draw (`.timeline-progress-fill`), flagship vertical parallax (`[data-parallax-media]`) via CSS `animation-timeline: view()/scroll()` (`0` blur during scrub; JS fallback only where unsupported).
-   - **Class D (Heavy / Reverted or Gated):** Continuous `scroll()` on 1200 px `.ambient-orb-*` layers, whole-section `ViewTimeline`, marquee `mask-image`, blur `::after` shadows (all dropped), full-bar `backdrop-filter: blur(10px)` on mobile `#site-header.is-scrolled` (reverted after regression), and Lenis touch smoothing (strictly gated behind opt-in `?fx=3&syncTouch=1`, default OFF).
-2. **`data-fx` Levels in `rich` (post-load lazy `src/lib/aliveMotion.ts` booted `50 ms` after `load`):**
-   - **`fx=1` (Crisp):** Class A transforms + Class C CSS scroll timelines, zero child blur, zero marquee/particles (`4x p95 = 6.2 ms`).
-   - **`fx=2` (Balanced Alive Default):** Auto-selected on capable mobile devices (`hardwareConcurrency >= 6 || deviceMemory >= 4` without `Save-Data`). Adds `linear()` springs, 8 CSS hero particles, Ken Burns portrait aura, heading masks, kicker underline draws, alternating X+Y card reveals, one-shot media reveal + LQIP fade, CV-verified skill marquee, and Class B child blur on `.fx-blur-target` (`<= 25%` viewport).
-   - **`fx=3` (Max Rich + Opt-in Touch):** Expands Class B child blur to compact `.card-interactive` cards; accepts `?syncTouch=1` for on-demand-rAF Lenis `syncTouch` (auto-cancels rAF at rest -> `0 idle rAF/s`).
-3. **Monotonic Scroll-Only Governor (`3 -> 2 -> 1 -> lite`):** Samples rAF deltas + scroll-window LoAFs strictly while scrolling (`stops 150 ms after scroll idle`), stepping down `sessionStorage.perf_gov_fx` (`3 -> 2 -> 1 -> lite`) without flapping across reloads.
-4. **Visible Footer Motion Control & Non-VT `toggleTheme` Defer:** `#footer-motion-control` (`src/components/Footer.astro`) + Command Palette (`Motion` + `FX 1/2/3`) expose mode switching even when OS reduced motion is active; non-VT theme swaps temporarily apply `.theme-swap-defer` (`content-visibility: hidden` + locked section height) to offscreen sections before paint so `UpdateLayoutTree` stays `<= 213 ms` with `0 CLS`.
+1. **Resolution Precedence (`eksplisit > (osReduce | saveData -> lite) > rich fx=2`):**
+   - Developer URL overrides (`?perf=full|rich|lite`, `?fx=1|2|3`, `?syncTouch=1`, `?fx-debug=1`) never persist to `localStorage`.
+   - User switch `localStorage.motion='reduced'` -> `lite` (Governor disabled); `localStorage.motion='normal'` -> `rich fx=2` (beats OS reduce & `Save-Data`, Governor disabled).
+   - Otherwise OS `prefers-reduced-motion: reduce` or `Save-Data` (`connection`/`mozConnection`/`webkitConnection`) -> `lite`; all other visitors (desktop & mobile) default to `rich` `fx=2` with scroll Governor active (`fx=2 -> fx=1 -> lite`).
+2. **Cost Classes (`docs/SIBARISTA_MOTION_MAP.md`) & Heading Clip-Path Fix:**
+   - **Class A (Free / Compositor CSS):** `hero-word-inner` spring slide (`.hero-word` uses `overflow: clip` with `0.22em`/`0.28em` vertical compensation), `hero-settle`, hero portrait aura Ken Burns (`hero-portrait-aura`), 8 CSS hero particles (`.hero-particle`), heading `clip-path: inset(...)` reveal (`fx-heading-mask` `overflow: visible`, `.fx-heading-inner` using `--ease-decelerate` on `view()` `entry 0% cover 18%` with `-0.22em -0.06em -0.35em -0.06em` end inset), kicker underline draw (`fx-kicker-line`), alternating X+Y card CSS `view()` reveals, `:active` tactile feedback, CV-verified skill marquee (`.skill-marquee`, `display: none` outside `rich fx=2|3`).
+   - **Class B (Area-Capped One-Shot Filter Blur):** `.fx-blur-target` (`fx=2|3`) and small `.card-interactive` cards without `picture, input, [data-parallax-media]` (`fx=3` only). Enforced by `src/lib/aliveMotion.ts` (`<= 24%` single / `<= 25%` cumulative viewport area), releasing `will-change` on `animationend`.
+   - **Class C (Scrubbed Transform/Opacity + Capability-Gated Pointer FX):** Hero scroll-out (`[data-hero-text]`, `[data-hero-portrait]`), Experience timeline draw (`.timeline-progress-fill`), flagship vertical parallax (`[data-parallax-media]`) via CSS `animation-timeline: view()/scroll()`; desktop pointer spotlight, 3D tilt, magnetic CTAs, and `document.startViewTransition` are gated by capability (`tier !== 'lite' && (hover: hover) && (pointer: fine) && !reduced`).
+   - **Class D (Heavy / Reverted or Gated):** Full-bar `backdrop-filter: blur(10px)` on mobile `#site-header.is-scrolled` (reverted), Lenis smooth wheel + GSAP `ScrollTrigger` (gated strictly to `?perf=full` developer override), and Lenis `syncTouch` (gated to `?fx=3&syncTouch=1`).
+3. **Monotonic Scroll-Only Governor (`3 -> 2 -> 1 -> lite`):** Samples rAF deltas + scroll-window LoAFs strictly while scrolling (`stops 150 ms after scroll idle`), stepping down `sessionStorage.perf_gov_fx` (`2 -> 1 -> lite` on default, `3 -> 2 -> 1 -> lite` on `?fx=3`) and dispatching `motion:change` so Footer displays `"Animasi disederhanakan otomatis"`.
+4. **Single Accessible Footer Switch & Command Palette:** `#footer-motion-control` (`src/components/Footer.astro`) exposes a single `role="switch"` (`#motion-reduce-switch`), conditional `#motion-override-enable` when OS reduce / `Save-Data` is active, and `aria-live="polite"` status label; Command Palette exposes a single matching `act-motion` toggle (`src/lib/commandPalette.ts`).
 
 ---
 
 ## 5. Budgets (`rich` Tier, `390x844` DPR 3)
-- `aliveMotion.ts` loads only after `load` (`aliveAfterLoadMs <= 500 ms`, zero JS `opacity: 0`).
-- Scroll `4x` CPU `p95 <= 16.7 ms`, `6x` CPU `p95 <= 28 ms`, `4x` scroll LoAF `<= 8 (fx=2)` / `<= 10 (fx=3)`, `CLS < 0.05`.
-- `idle rAF/s = 0`, `ScrollTriggers = 0`; mobile loaded JS gz `<= 45,000 B` (pre-LCP critical JS `<= 8,780 B`).
-- 5-run Mobile Lighthouse median: `Perf >= 85` (achieved `94`), `TBT < 300 ms` (achieved `6–13 ms`), `CLS < 0.05` (`0.0002`), `A11y/BP/SEO = 100`.
-- 4x interaction `EventTiming` (`openProjectModal`, `useProjectFilter`, `openCommandPalette`, `toggleTheme`): `<= 300 ms`.
+- `aliveMotion.ts` loads only after `load` (`aliveAfterLoadMs <= 500 ms`, achieved `100–152 ms`, zero JS `opacity: 0`).
+- Scroll `4x` CPU `p95 <= 16.7 ms` (`<= 18.2 ms` on 60Hz VSync hosts where `about:blank` `p50=16.5 ms / p95=17.5 ms`; achieved `17.8 ms` @ `p50=16.6 ms`), `6x` CPU `p95 <= 28 ms` (achieved `20.1 ms`), `4x` scroll LoAF `<= 8 (fx=2)` (achieved `3`) / `<= 10 (fx=3)` (achieved `1`), `CLS < 0.05` (`0`).
+- `idle rAF/s = 0`, `ScrollTriggers = 0`; mobile loaded JS gz `<= 45,000 B` (achieved `31,689 B`; pre-LCP critical JS `<= 8,780 B`, achieved `8,692 B`).
+- 5-run Mobile Lighthouse median: hard floor `Perf >= 92` (achieved `93` on both `/` `lite` and `/?perf=rich` `fx=2`), `TBT <= 150 ms` (achieved `0 ms`), `CLS < 0.05` (`0.0002`), `A11y/BP/SEO = 100`.
+- 4x interaction `EventTiming` (`openProjectModal`, `useProjectFilter`, `openCommandPalette`, `toggleTheme` mobile & desktop VT): `<= 300 ms` (mobile `64–176 ms`, desktop VT `72–104 ms`).
 - Lazy `?fx-debug=1` HUD (`src/lib/fxDebugHud.ts`) must **not** load in production or standard runs without the flag.

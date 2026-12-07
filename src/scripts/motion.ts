@@ -1,6 +1,6 @@
 /**
  * Antigravity Interactive Motion v3 - Pointer Spotlight, 3D Tilt, Portrait Parallax & Magnetic CTAs
- * Gated to data-perf="full" for pointer effects; pauses infinite hero animations offscreen.
+ * Capability-gated (tier !== 'lite' && (hover: hover) && (pointer: fine)); pauses infinite hero animations offscreen.
  */
 function isMotionReduced(): boolean {
   return (
@@ -9,121 +9,153 @@ function isMotionReduced(): boolean {
   );
 }
 
-function initInteractiveMotion(): void {
-  // 1. Full-Tier Desktop-Only Cursor Spotlight, Elevated 3D Tilt & Portrait Layer Parallax
-  const isFullTier = document.documentElement.getAttribute('data-perf') === 'full';
-  const isDesktopPointer =
-    isFullTier &&
-    Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+function canUsePointerFx(): boolean {
+  const tier = document.documentElement.getAttribute('data-perf') || 'lite';
+  return (
+    tier !== 'lite' &&
+    !isMotionReduced() &&
+    Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)
+  );
+}
 
-  if (isDesktopPointer) {
-    document.querySelectorAll<HTMLElement>('.card-interactive').forEach((card) => {
-      let ticking = false;
-      let mouseX = 0;
-      let mouseY = 0;
-      const portraitLayer = card.querySelector<HTMLElement>('[data-portrait-layer]');
+let pointerBound = false;
 
-      const updateCardEffect = () => {
-        if (isMotionReduced()) {
-          ticking = false;
-          return;
-        }
-        const rect = card.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          const relX = mouseX - rect.left;
-          const relY = mouseY - rect.top;
-          const nx = (relX / rect.width - 0.5) * 2;
-          const ny = (relY / rect.height - 0.5) * 2;
-          const tiltY = (nx * 3.8).toFixed(2) + 'deg';
-          const tiltX = (-ny * 3.2).toFixed(2) + 'deg';
-          card.style.setProperty('--mouse-x', relX.toFixed(1) + 'px');
-          card.style.setProperty('--mouse-y', relY.toFixed(1) + 'px');
-          card.style.setProperty('--tilt-x', tiltX);
-          card.style.setProperty('--tilt-y', tiltY);
-          if (portraitLayer) {
-            portraitLayer.style.setProperty('--px', (-nx * 8).toFixed(1) + 'px');
-            portraitLayer.style.setProperty('--py', (-ny * 7).toFixed(1) + 'px');
-          }
-        }
+function clearPointerStyles(): void {
+  document.querySelectorAll<HTMLElement>('.card-interactive').forEach((card) => {
+    card.style.removeProperty('--mouse-x');
+    card.style.removeProperty('--mouse-y');
+    card.style.removeProperty('--tilt-x');
+    card.style.removeProperty('--tilt-y');
+    const portraitLayer = card.querySelector<HTMLElement>('[data-portrait-layer]');
+    if (portraitLayer) {
+      portraitLayer.style.removeProperty('--px');
+      portraitLayer.style.removeProperty('--py');
+    }
+  });
+  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+    el.style.transform = '';
+  });
+}
+
+function bindPointerEffects(): void {
+  if (pointerBound || !canUsePointerFx()) return;
+  pointerBound = true;
+
+  document.querySelectorAll<HTMLElement>('.card-interactive').forEach((card) => {
+    let ticking = false;
+    let mouseX = 0;
+    let mouseY = 0;
+    const portraitLayer = card.querySelector<HTMLElement>('[data-portrait-layer]');
+
+    const updateCardEffect = () => {
+      if (!canUsePointerFx()) {
         ticking = false;
-      };
-
-      card.addEventListener(
-        'pointermove',
-        (e) => {
-          if (isMotionReduced()) return;
-          mouseX = e.clientX;
-          mouseY = e.clientY;
-          if (!ticking) {
-            requestAnimationFrame(updateCardEffect);
-            ticking = true;
-          }
-        },
-        { passive: true }
-      );
-
-      card.addEventListener(
-        'pointerleave',
-        () => {
-          card.style.removeProperty('--mouse-x');
-          card.style.removeProperty('--mouse-y');
-          card.style.removeProperty('--tilt-x');
-          card.style.removeProperty('--tilt-y');
-          if (portraitLayer) {
-            portraitLayer.style.removeProperty('--px');
-            portraitLayer.style.removeProperty('--py');
-          }
-        },
-        { passive: true }
-      );
-    });
-
-    // 2. Tactile Magnetic Pull (+-6px) on Key CTAs
-    document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
-      let magTicking = false;
-      let ptrX = 0;
-      let ptrY = 0;
-
-      const updateMagnetic = () => {
-        if (isMotionReduced()) {
-          el.style.transform = '';
-          magTicking = false;
-          return;
+        return;
+      }
+      const rect = card.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const relX = mouseX - rect.left;
+        const relY = mouseY - rect.top;
+        const nx = (relX / rect.width - 0.5) * 2;
+        const ny = (relY / rect.height - 0.5) * 2;
+        const tiltY = (nx * 3.8).toFixed(2) + 'deg';
+        const tiltX = (-ny * 3.2).toFixed(2) + 'deg';
+        card.style.setProperty('--mouse-x', relX.toFixed(1) + 'px');
+        card.style.setProperty('--mouse-y', relY.toFixed(1) + 'px');
+        card.style.setProperty('--tilt-x', tiltX);
+        card.style.setProperty('--tilt-y', tiltY);
+        if (portraitLayer) {
+          portraitLayer.style.setProperty('--px', (-nx * 8).toFixed(1) + 'px');
+          portraitLayer.style.setProperty('--py', (-ny * 7).toFixed(1) + 'px');
         }
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
-          const dx = ((ptrX - (r.left + r.width / 2)) / (r.width / 2)) * 6;
-          const dy = ((ptrY - (r.top + r.height / 2)) / (r.height / 2)) * 5;
-          const clampedX = Math.max(-6, Math.min(6, dx)).toFixed(2);
-          const clampedY = Math.max(-5, Math.min(5, dy)).toFixed(2);
-          el.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0)`;
+      }
+      ticking = false;
+    };
+
+    card.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!canUsePointerFx()) return;
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (!ticking) {
+          requestAnimationFrame(updateCardEffect);
+          ticking = true;
         }
+      },
+      { passive: true }
+    );
+
+    card.addEventListener(
+      'pointerleave',
+      () => {
+        card.style.removeProperty('--mouse-x');
+        card.style.removeProperty('--mouse-y');
+        card.style.removeProperty('--tilt-x');
+        card.style.removeProperty('--tilt-y');
+        if (portraitLayer) {
+          portraitLayer.style.removeProperty('--px');
+          portraitLayer.style.removeProperty('--py');
+        }
+      },
+      { passive: true }
+    );
+  });
+
+  // 2. Tactile Magnetic Pull (+-6px) on Key CTAs
+  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+    let magTicking = false;
+    let ptrX = 0;
+    let ptrY = 0;
+
+    const updateMagnetic = () => {
+      if (!canUsePointerFx()) {
+        el.style.transform = '';
         magTicking = false;
-      };
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        const dx = ((ptrX - (r.left + r.width / 2)) / (r.width / 2)) * 6;
+        const dy = ((ptrY - (r.top + r.height / 2)) / (r.height / 2)) * 5;
+        const clampedX = Math.max(-6, Math.min(6, dx)).toFixed(2);
+        const clampedY = Math.max(-5, Math.min(5, dy)).toFixed(2);
+        el.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0)`;
+      }
+      magTicking = false;
+    };
 
-      el.addEventListener(
-        'pointermove',
-        (e) => {
-          if (isMotionReduced()) return;
-          ptrX = e.clientX;
-          ptrY = e.clientY;
-          if (!magTicking) {
-            requestAnimationFrame(updateMagnetic);
-            magTicking = true;
-          }
-        },
-        { passive: true }
-      );
+    el.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!canUsePointerFx()) return;
+        ptrX = e.clientX;
+        ptrY = e.clientY;
+        if (!magTicking) {
+          requestAnimationFrame(updateMagnetic);
+          magTicking = true;
+        }
+      },
+      { passive: true }
+    );
 
-      el.addEventListener(
-        'pointerleave',
-        () => {
-          el.style.transform = '';
-        },
-        { passive: true }
-      );
-    });
-  }
+    el.addEventListener(
+      'pointerleave',
+      () => {
+        el.style.transform = '';
+      },
+      { passive: true }
+    );
+  });
+}
+
+function initInteractiveMotion(): void {
+  // 1. Capability-gated Cursor Spotlight, Elevated 3D Tilt, Portrait Parallax & Magnetic CTAs
+  bindPointerEffects();
+  document.addEventListener('motion:change', () => {
+    if (canUsePointerFx()) bindPointerEffects();
+    else clearPointerStyles();
+  });
 
   // 3. Optional Counter for YOLO Metric (>90% Evaluation)
   const metricCounter = document.getElementById('yolo-precision-counter');

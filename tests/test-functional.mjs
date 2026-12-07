@@ -38,12 +38,10 @@ async function testPage(pageUrl, lang) {
 
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
-  // Explicit perf=full must retain full motion even when OS prefers-reduced-motion: reduce is active
-  await page.evaluateOnNewDocument(() => {
-    localStorage.setItem('perf', 'full');
-  });
+  // Explicit ?perf=full developer override must retain full motion even when OS prefers-reduced-motion: reduce is active
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  await page.goto(pageUrl, { waitUntil: 'networkidle0' });
+  const fullUrl = pageUrl + (pageUrl.includes('?') ? '&' : '?') + 'perf=full';
+  await page.goto(fullUrl, { waitUntil: 'networkidle0' });
   await page.waitForFunction(
     () => {
       const modal = document.querySelector('#project-dialog-title, dialog.project-dialog')?.closest('astro-island');
@@ -327,17 +325,20 @@ async function run() {
         const brandHeight = await p.$eval('header a[href="#about"] span', (el) => el.getBoundingClientRect().height);
         if (brandHeight > 26) throw new Error(`Navbar brand wrapped onto multiple lines at width ${w}px (${brandHeight}px)`);
       }
-      // Verify auto + OS prefers-reduced-motion: reduce => lite + paused infinite animations, and ?perf= URL overrides do not persist
+      // Verify adaptive default + OS prefers-reduced-motion: reduce => lite + paused infinite animations, single Command Palette toggle, and ?perf= URL overrides
       await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
       await p.setViewport({ width: 1440, height: 844 });
       await p.goto(idUrl, { waitUntil: 'networkidle0' });
       const autoReduceState = await p.evaluate(() => {
         const dot = document.querySelector('.status-dot-pulse');
         const cueSvg = document.querySelector('#hero-scroll-cue svg');
+        const ovBtn = document.getElementById('motion-override-enable');
         return {
           dataPerf: document.documentElement.getAttribute('data-perf'),
           dataReduceAuto: document.documentElement.getAttribute('data-reduce-auto'),
           statusText: document.getElementById('motion-status-label')?.textContent || '',
+          switchChecked: document.getElementById('motion-reduce-switch')?.getAttribute('aria-checked'),
+          overrideVisible: Boolean(ovBtn && !ovBtn.classList.contains('hidden')),
           hasLenis: document.documentElement.classList.contains('lenis'),
           hasGsap: document.documentElement.dataset.gsapReady === '1',
           dotPlayState: dot ? getComputedStyle(dot, '::after').animationPlayState : '',
@@ -347,56 +348,74 @@ async function run() {
       if (
         autoReduceState.dataPerf !== 'lite' ||
         autoReduceState.dataReduceAuto !== 'true' ||
-        !autoReduceState.statusText.includes('prefers-reduced-motion') ||
+        !autoReduceState.statusText.includes('preferensi sistem') ||
+        autoReduceState.switchChecked !== 'true' ||
+        !autoReduceState.overrideVisible ||
         autoReduceState.hasLenis ||
         autoReduceState.hasGsap ||
         autoReduceState.dotPlayState !== 'paused' ||
         autoReduceState.cuePlayState !== 'paused'
       ) {
-        throw new Error(`Expected auto + OS reduce => lite & paused infinite animations, got ${JSON.stringify(autoReduceState)}`);
+        throw new Error(`Expected adaptive + OS reduce => lite & paused infinite animations, got ${JSON.stringify(autoReduceState)}`);
       }
       await p.click('#cmd-palette-open');
-      await p.waitForSelector('#cmd-opt-act-perf-auto', { timeout: 3000 });
-      const hasPerfCmds = await p.evaluate(() => Boolean(
-        document.getElementById('cmd-opt-act-perf-auto') &&
-        document.getElementById('cmd-opt-act-perf-rich') &&
-        document.getElementById('cmd-opt-act-perf-full') &&
-        document.getElementById('cmd-opt-act-perf-lite')
-      ));
-      if (!hasPerfCmds) throw new Error('Expected Motion: Auto / Rich / Full / Lite entries in Command Palette');
+      await p.waitForSelector('#cmd-opt-act-motion', { timeout: 3000 });
+      const cmdPerfState = await p.evaluate(() => ({
+        hasMotionToggle: Boolean(document.getElementById('cmd-opt-act-motion')),
+        hasOldPerfCmds: Boolean(
+          document.getElementById('cmd-opt-act-perf-auto') ||
+          document.getElementById('cmd-opt-act-perf-rich') ||
+          document.getElementById('cmd-opt-act-perf-full') ||
+          document.getElementById('cmd-opt-act-perf-lite') ||
+          document.getElementById('cmd-opt-act-fx-1') ||
+          document.getElementById('cmd-opt-act-fx-2') ||
+          document.getElementById('cmd-opt-act-fx-3')
+        )
+      }));
+      if (!cmdPerfState.hasMotionToggle || cmdPerfState.hasOldPerfCmds) {
+        throw new Error(`Expected single Motion toggle without legacy perf/fx entries in Command Palette, got ${JSON.stringify(cmdPerfState)}`);
+      }
       await p.keyboard.press('Escape');
 
       // Verify ?perf=full / rich / lite overrides work without persisting to localStorage
       await p.goto(idUrl + '?perf=rich', { waitUntil: 'networkidle0' });
       const urlRichStored = await p.evaluate(() => ({
         perfAttr: document.documentElement.getAttribute('data-perf'),
-        stored: localStorage.getItem('perf')
+        storedPerf: localStorage.getItem('perf'),
+        storedMotion: localStorage.getItem('motion')
       }));
-      if (urlRichStored.perfAttr !== 'rich' || urlRichStored.stored !== null) {
+      if (urlRichStored.perfAttr !== 'rich' || urlRichStored.storedPerf !== null || urlRichStored.storedMotion !== null) {
         throw new Error(`Expected ?perf=rich override without persisting localStorage, got ${JSON.stringify(urlRichStored)}`);
       }
       await p.goto(idUrl + '?perf=lite', { waitUntil: 'networkidle0' });
       const urlLiteStored = await p.evaluate(() => ({
         perfAttr: document.documentElement.getAttribute('data-perf'),
-        stored: localStorage.getItem('perf')
+        storedPerf: localStorage.getItem('perf')
       }));
-      if (urlLiteStored.perfAttr !== 'lite' || urlLiteStored.stored !== null) {
+      if (urlLiteStored.perfAttr !== 'lite' || urlLiteStored.storedPerf !== null) {
         throw new Error(`Expected ?perf=lite override without persisting localStorage, got ${JSON.stringify(urlLiteStored)}`);
       }
       await p.goto(idUrl + '?perf=full', { waitUntil: 'networkidle0' });
       await p.waitForFunction(() => document.documentElement.classList.contains('lenis'), { timeout: 4000 });
       const urlOverrideStored = await p.evaluate(() => ({
         perfAttr: document.documentElement.getAttribute('data-perf'),
-        stored: localStorage.getItem('perf')
+        storedPerf: localStorage.getItem('perf')
       }));
-      if (urlOverrideStored.perfAttr !== 'full' || urlOverrideStored.stored !== null) {
+      if (urlOverrideStored.perfAttr !== 'full' || urlOverrideStored.storedPerf !== null) {
         throw new Error(`Expected ?perf=full override without persisting localStorage, got ${JSON.stringify(urlOverrideStored)}`);
       }
 
-      // Verify explicit localStorage perf=full retains desktop sibling spotlight (:has()) under OS reduce and resets via opt-in Command Palette motion toggle
-      await p.evaluate(() => localStorage.setItem('perf', 'full'));
+      // Verify desktop rich (explicit normal over OS reduce) enables capability-gated sibling spotlight (:has()) without Lenis, and toggles cleanly via Command Palette
+      await p.evaluate(() => localStorage.setItem('motion', 'normal'));
       await p.goto(idUrl, { waitUntil: 'networkidle0' });
-      await p.waitForFunction(() => Boolean(window.__smoothScroll), { timeout: 5000 });
+      const richDesktop = await p.evaluate(() => ({
+        tier: document.documentElement.getAttribute('data-perf'),
+        fx: document.documentElement.getAttribute('data-fx'),
+        hasLenis: document.documentElement.classList.contains('lenis')
+      }));
+      if (richDesktop.tier !== 'rich' || richDesktop.fx !== '2' || richDesktop.hasLenis) {
+        throw new Error(`Expected desktop rich fx=2 without Lenis, got ${JSON.stringify(richDesktop)}`);
+      }
       const cards = await p.$$('#projects-grid .card-interactive');
       if (cards.length < 2) throw new Error('Expected at least 2 project cards for sibling spotlight check');
       await p.evaluate(() => document.querySelectorAll('#projects-grid .card-interactive')[0].scrollIntoView({ block: 'center' }));
@@ -418,21 +437,22 @@ async function run() {
         const list = document.querySelectorAll('#projects-grid .card-interactive');
         const target = list[1]?.firstElementChild || list[1];
         return {
+          dataPerf: document.documentElement.getAttribute('data-perf'),
           dataMotion: document.documentElement.getAttribute('data-motion'),
           hasLenis: document.documentElement.classList.contains('lenis'),
           stored: localStorage.getItem('motion'),
           siblingOpacity: target ? Number.parseFloat(getComputedStyle(target).opacity) : 0
         };
       });
-      if (optInState.dataMotion !== 'reduced' || optInState.hasLenis || optInState.stored !== 'reduced' || optInState.siblingOpacity < 0.99) {
+      if (optInState.dataPerf !== 'lite' || optInState.dataMotion !== 'reduced' || optInState.hasLenis || optInState.stored !== 'reduced' || optInState.siblingOpacity < 0.99) {
         throw new Error(`Expected opt-in reduced motion via Command Palette, got ${JSON.stringify(optInState)}`);
       }
-      // Restore full motion cleanly via Command Palette
+      // Restore adaptive rich motion cleanly via Command Palette
       await p.click('#cmd-palette-open');
       await p.waitForSelector('#cmd-opt-act-motion', { timeout: 3000 });
       await p.click('#cmd-opt-act-motion');
-      await p.waitForFunction(() => document.documentElement.classList.contains('lenis') && document.documentElement.getAttribute('data-motion') !== 'reduced', { timeout: 3000 });
-      console.log('  ✓ No-JS SSR fallback, 360/390/768/1440 responsive checks, sibling spotlight & opt-in motion toggle passed');
+      await p.waitForFunction(() => document.documentElement.getAttribute('data-perf') === 'rich' && document.documentElement.getAttribute('data-motion') !== 'reduced', { timeout: 3000 });
+      console.log('  ✓ No-JS SSR fallback, 360/390/768/1440 responsive checks, sibling spotlight & single motion toggle passed');
 
       // W4.1: IO throwing on mobile lite -> 0 hidden sections and 0 uncaught errors
       const ioPageErrors = [];
@@ -467,17 +487,20 @@ async function run() {
         throw new Error(`W4 IO fallback failed: state=${JSON.stringify(ioFailState)} errors=${JSON.stringify(ioPageErrors)}`);
       }
 
-      // W4.2 + W4.3: Dynamic resize 1440 (full) -> 390 (rich) tears down Lenis/ScrollTriggers cleanly + pageshow bfcache restore
+      // W4.2 + W4.3: Adaptive 1440->390 + ?perf=full teardown on reduced-motion toggle + pageshow bfcache restore
       const cleanPage = await browser.newPage();
       await cleanPage.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
       await cleanPage.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
-      await cleanPage.goto(idUrl, { waitUntil: 'networkidle0' });
+      await cleanPage.goto(idUrl + '?perf=full', { waitUntil: 'networkidle0' });
       await cleanPage.waitForFunction(() => Boolean(window.__smoothScroll?.getDebugInfo?.().hasLenis), { timeout: 5000 });
-      await cleanPage.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+      await cleanPage.click('#motion-reduce-switch');
       await cleanPage.waitForFunction(
-        () => document.documentElement.getAttribute('data-perf') === 'rich' && !window.__smoothScroll?.getDebugInfo?.().hasLenis,
+        () => document.documentElement.getAttribute('data-perf') === 'lite' && !window.__smoothScroll?.getDebugInfo?.().hasLenis,
         { timeout: 3000 }
       );
+      await cleanPage.evaluate(() => localStorage.removeItem('motion'));
+      await cleanPage.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+      await cleanPage.goto(idUrl, { waitUntil: 'networkidle0' });
       await cleanPage.evaluate(() => {
         window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
         document.getElementById('about')?.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -499,18 +522,24 @@ async function run() {
         throw new Error(`W4 resize/bfcache failed: ${JSON.stringify(afterResizeBf)}`);
       }
 
-      // Verify governor downgrade persistence (1 -> 2 -> 3) in sessionStorage without flapping
+      // Verify governor downgrade persistence (1 -> 2 -> 3) in sessionStorage + live Footer status label
+      await cleanPage.waitForFunction(() => Boolean(window.__smoothScroll?.applyGovernorLevel && window.__aliveReadyMs), { timeout: 5000 });
       await cleanPage.evaluate(() => {
         window.__smoothScroll?.applyGovernorLevel?.(1);
         window.__smoothScroll?.applyGovernorLevel?.(2);
         window.__smoothScroll?.applyGovernorLevel?.(3);
       });
+      const govLiveText = await cleanPage.$eval('#motion-status-label', (el) => el.textContent || '');
+      if (!govLiveText.includes('disederhanakan otomatis')) {
+        throw new Error(`Expected live Governor status label, got "${govLiveText}"`);
+      }
       await cleanPage.reload({ waitUntil: 'networkidle0' });
       const govReload = await cleanPage.evaluate(() => ({
         tier: document.documentElement.getAttribute('data-perf'),
-        storedGov: sessionStorage.getItem('perf_gov_level')
+        storedGov: sessionStorage.getItem('perf_gov_level'),
+        statusText: document.getElementById('motion-status-label')?.textContent || ''
       }));
-      if (govReload.tier !== 'lite' || govReload.storedGov !== '3') {
+      if (govReload.tier !== 'lite' || govReload.storedGov !== '3' || !govReload.statusText.includes('disederhanakan otomatis')) {
         throw new Error(`Expected governor downgrade persistence across reload, got ${JSON.stringify(govReload)}`);
       }
       await cleanPage.evaluate(() => {
@@ -519,39 +548,118 @@ async function run() {
       });
       await cleanPage.reload({ waitUntil: 'networkidle0' });
 
-      // Footer Motion control, ?fx= override, and ?fx-debug=1 HUD checks
+      // Footer single reduced-motion switch, aria-live, contrast, OS-reduce override, and ?fx-debug=1 HUD checks
       const footerCtrl = await cleanPage.evaluate(() => {
         const reg = document.getElementById('footer-motion-control');
+        const sw = document.getElementById('motion-reduce-switch');
+        const st = document.getElementById('motion-status-label');
         const btns = Array.from(document.querySelectorAll('#footer-motion-control button'));
-        const minH = btns.reduce((m, b) => Math.min(m, b.getBoundingClientRect().height), Infinity);
+        const minH = sw ? sw.getBoundingClientRect().height : 0;
+
+        const parseRgb = (s) => {
+          const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
+        };
+        const lum = ([r, g, b]) => {
+          const f = (c) => {
+            const v = c / 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+        };
+        const ratio = (c1, c2) => {
+          const l1 = lum(c1);
+          const l2 = lum(c2);
+          return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        };
+        const swCs = sw ? getComputedStyle(sw) : null;
+        const stCs = st ? getComputedStyle(st) : null;
+        const footerCs = reg?.closest('footer') ? getComputedStyle(reg.closest('footer')) : null;
         return {
           exists: Boolean(reg),
+          hasSwitch: Boolean(sw && sw.getAttribute('role') === 'switch'),
+          ariaChecked: sw?.getAttribute('aria-checked'),
+          ariaLive: st?.getAttribute('aria-live'),
           btnCount: btns.length,
           minH: Math.round(minH),
-          hudAbsentByDefault: !document.getElementById('fx-debug-hud')
+          hudAbsentByDefault: !document.getElementById('fx-debug-hud'),
+          swContrast: swCs ? Number(ratio(parseRgb(swCs.color), parseRgb(swCs.backgroundColor)).toFixed(2)) : 0,
+          stContrast: stCs && footerCs ? Number(ratio(parseRgb(stCs.color), parseRgb(footerCs.backgroundColor)).toFixed(2)) : 0
         };
       });
-      if (!footerCtrl.exists || footerCtrl.btnCount !== 7 || footerCtrl.minH < 44 || !footerCtrl.hudAbsentByDefault) {
-        throw new Error(`Footer Motion control / HUD default check failed: ${JSON.stringify(footerCtrl)}`);
+      if (
+        !footerCtrl.exists ||
+        !footerCtrl.hasSwitch ||
+        footerCtrl.ariaChecked !== 'false' ||
+        footerCtrl.ariaLive !== 'polite' ||
+        footerCtrl.btnCount !== 2 ||
+        footerCtrl.minH < 44 ||
+        !footerCtrl.hudAbsentByDefault ||
+        footerCtrl.swContrast < 4.5 ||
+        footerCtrl.stContrast < 4.5
+      ) {
+        throw new Error(`Footer single switch / contrast / HUD default check failed: ${JSON.stringify(footerCtrl)}`);
       }
 
-      await Promise.all([
-        cleanPage.waitForNavigation({ waitUntil: 'networkidle0' }),
-        cleanPage.click('#footer-motion-control [data-fx-choice="3"]')
-      ]);
-      const afterFooterClick = await cleanPage.evaluate(() => ({
+      // Live toggle OFF -> ON -> OFF without reload
+      await cleanPage.click('#motion-reduce-switch');
+      const afterSwitchOn = await cleanPage.evaluate(() => ({
+        ariaChecked: document.getElementById('motion-reduce-switch')?.getAttribute('aria-checked'),
         tier: document.documentElement.getAttribute('data-perf'),
-        fx: document.documentElement.getAttribute('data-fx'),
-        storedFx: localStorage.getItem('fx'),
-        storedPerf: localStorage.getItem('perf')
+        motion: document.documentElement.getAttribute('data-motion'),
+        status: document.getElementById('motion-status-label')?.textContent,
+        storedMotion: localStorage.getItem('motion')
       }));
-      if (afterFooterClick.tier !== 'rich' || afterFooterClick.fx !== '3' || afterFooterClick.storedFx !== '3') {
-        throw new Error(`Footer FX switcher failed: ${JSON.stringify(afterFooterClick)}`);
+      if (
+        afterSwitchOn.ariaChecked !== 'true' ||
+        afterSwitchOn.tier !== 'lite' ||
+        afterSwitchOn.motion !== 'reduced' ||
+        afterSwitchOn.storedMotion !== 'reduced' ||
+        !afterSwitchOn.status?.includes('dikurangi')
+      ) {
+        throw new Error(`Footer switch ON failed: ${JSON.stringify(afterSwitchOn)}`);
       }
-      await cleanPage.evaluate(() => {
-        localStorage.removeItem('fx');
-        localStorage.removeItem('perf');
-      });
+
+      await cleanPage.click('#motion-reduce-switch');
+      const afterSwitchOff = await cleanPage.evaluate(() => ({
+        ariaChecked: document.getElementById('motion-reduce-switch')?.getAttribute('aria-checked'),
+        tier: document.documentElement.getAttribute('data-perf'),
+        motion: document.documentElement.getAttribute('data-motion'),
+        status: document.getElementById('motion-status-label')?.textContent,
+        storedMotion: localStorage.getItem('motion')
+      }));
+      if (
+        afterSwitchOff.ariaChecked !== 'false' ||
+        afterSwitchOff.tier !== 'rich' ||
+        afterSwitchOff.motion !== null ||
+        afterSwitchOff.storedMotion !== 'normal' ||
+        !afterSwitchOff.status?.includes('adaptif')
+      ) {
+        throw new Error(`Footer switch OFF failed: ${JSON.stringify(afterSwitchOff)}`);
+      }
+
+      // Verify OS reduce override button ("Aktifkan animasi") in Footer
+      await cleanPage.evaluate(() => localStorage.removeItem('motion'));
+      await cleanPage.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+      await cleanPage.goto(idUrl, { waitUntil: 'networkidle0' });
+      const osOverridePre = await cleanPage.evaluate(() => ({
+        tier: document.documentElement.getAttribute('data-perf'),
+        overrideVisible: !document.getElementById('motion-override-enable')?.classList.contains('hidden')
+      }));
+      if (osOverridePre.tier !== 'lite' || !osOverridePre.overrideVisible) {
+        throw new Error(`Expected OS reduce override button visible, got ${JSON.stringify(osOverridePre)}`);
+      }
+      await cleanPage.click('#motion-override-enable');
+      const osOverridePost = await cleanPage.evaluate(() => ({
+        tier: document.documentElement.getAttribute('data-perf'),
+        overrideVisible: !document.getElementById('motion-override-enable')?.classList.contains('hidden'),
+        storedMotion: localStorage.getItem('motion')
+      }));
+      if (osOverridePost.tier !== 'rich' || osOverridePost.overrideVisible || osOverridePost.storedMotion !== 'normal') {
+        throw new Error(`OS reduce override button failed: ${JSON.stringify(osOverridePost)}`);
+      }
+      await cleanPage.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+      await cleanPage.evaluate(() => localStorage.removeItem('motion'));
 
       // Verify ?fx=1 URL override does not write localStorage.fx and ?fx-debug=1 mounts HUD
       await cleanPage.goto(idUrl + '?perf=rich&fx=1&fx-debug=1', { waitUntil: 'networkidle0' });
@@ -559,9 +667,10 @@ async function run() {
       const fxUrlHudState = await cleanPage.evaluate(() => ({
         fx: document.documentElement.getAttribute('data-fx'),
         storedFx: localStorage.getItem('fx'),
+        storedPerf: localStorage.getItem('perf'),
         hudText: document.getElementById('fx-debug-hud')?.textContent || ''
       }));
-      if (fxUrlHudState.fx !== '1' || fxUrlHudState.storedFx !== null || !fxUrlHudState.hudText.includes('fx=1')) {
+      if (fxUrlHudState.fx !== '1' || fxUrlHudState.storedFx !== null || fxUrlHudState.storedPerf !== null || !fxUrlHudState.hudText.includes('fx=1')) {
         throw new Error(`URL ?fx=1 & ?fx-debug=1 HUD check failed: ${JSON.stringify(fxUrlHudState)}`);
       }
       await cleanPage.goto(idUrl, { waitUntil: 'networkidle0' });

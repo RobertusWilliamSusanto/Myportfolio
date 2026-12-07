@@ -2,7 +2,7 @@ import type { FxDebugState } from './fxDebugHud';
 
 export interface AliveBridge {
   getPerfTier: () => 'full' | 'rich' | 'lite';
-  getPerfPref: () => string;
+  isGovActive: () => boolean;
   isMotionReduced: () => boolean;
   onDowngradeToLite: () => void;
 }
@@ -111,6 +111,10 @@ export function getAliveSummary(): AliveStateSummary {
 }
 
 function persistGovFx(val: '2' | '1' | 'lite', numericLevel: number): void {
+  if (window.__motion) {
+    window.__motion.setGovernor(val, numericLevel, true);
+    return;
+  }
   try {
     sessionStorage.setItem('perf_gov_fx', val);
     sessionStorage.setItem('perf_gov_level', String(numericLevel));
@@ -123,20 +127,32 @@ export function stepGovernorDowngrade(persist = true): void {
   const fx = currentFx();
   if (fx === '3') {
     currentGovLevel = Math.max(currentGovLevel, 1);
-    document.documentElement.setAttribute('data-fx', '2');
-    if (persist) persistGovFx('2', 1);
+    if (persist) {
+      persistGovFx('2', 1);
+    } else {
+      document.documentElement.setAttribute('data-fx', '2');
+      document.documentElement.setAttribute('data-gov-downgraded', '1');
+    }
   } else if (fx === '2') {
     currentGovLevel = Math.max(currentGovLevel, 2);
-    document.documentElement.setAttribute('data-fx', '1');
-    document.documentElement.setAttribute('data-rich-noblur', '1');
-    if (persist) persistGovFx('1', 2);
+    if (persist) {
+      persistGovFx('1', 2);
+    } else {
+      document.documentElement.setAttribute('data-fx', '1');
+      document.documentElement.setAttribute('data-rich-noblur', '1');
+      document.documentElement.setAttribute('data-gov-downgraded', '1');
+    }
   } else {
     currentGovLevel = 3;
-    document.documentElement.setAttribute('data-perf', 'lite');
-    document.documentElement.removeAttribute('data-fx');
-    document.documentElement.setAttribute('data-rich-noblur', '1');
-    document.documentElement.setAttribute('data-rich-noparallax', '1');
-    if (persist) persistGovFx('lite', 3);
+    if (persist) {
+      persistGovFx('lite', 3);
+    } else {
+      document.documentElement.setAttribute('data-perf', 'lite');
+      document.documentElement.removeAttribute('data-fx');
+      document.documentElement.setAttribute('data-rich-noblur', '1');
+      document.documentElement.setAttribute('data-rich-noparallax', '1');
+      document.documentElement.setAttribute('data-gov-downgraded', '1');
+    }
     teardownAliveMotion(false);
     activeBridge?.onDowngradeToLite();
   }
@@ -146,12 +162,17 @@ export function stepGovernorDowngrade(persist = true): void {
 export function applyExplicitGovernorLevel(level: 0 | 1 | 2 | 3): void {
   if (level === 0) {
     currentGovLevel = 0;
-    try {
-      sessionStorage.removeItem('perf_gov_fx');
-      sessionStorage.removeItem('perf_gov_level');
-    } catch {}
-    document.documentElement.removeAttribute('data-rich-noblur');
-    document.documentElement.removeAttribute('data-rich-noparallax');
+    if (window.__motion) {
+      window.__motion.setGovernor(null, 0, true);
+    } else {
+      try {
+        sessionStorage.removeItem('perf_gov_fx');
+        sessionStorage.removeItem('perf_gov_level');
+      } catch {}
+      document.documentElement.removeAttribute('data-rich-noblur');
+      document.documentElement.removeAttribute('data-rich-noparallax');
+      document.documentElement.removeAttribute('data-gov-downgraded');
+    }
     emitHud();
     return;
   }
@@ -161,18 +182,11 @@ export function applyExplicitGovernorLevel(level: 0 | 1 | 2 | 3): void {
   }
   if (level === 1 || level === 2) {
     currentGovLevel = level;
-    document.documentElement.setAttribute('data-fx', '1');
-    document.documentElement.setAttribute('data-rich-noblur', '1');
-    if (level >= 2) document.documentElement.setAttribute('data-rich-noparallax', '1');
     persistGovFx('1', level);
     emitHud();
     return;
   }
   currentGovLevel = 3;
-  document.documentElement.setAttribute('data-perf', 'lite');
-  document.documentElement.removeAttribute('data-fx');
-  document.documentElement.setAttribute('data-rich-noblur', '1');
-  document.documentElement.setAttribute('data-rich-noparallax', '1');
   persistGovFx('lite', 3);
   teardownAliveMotion(false);
   activeBridge?.onDowngradeToLite();
@@ -292,9 +306,7 @@ function attachScrollGovernor(): void {
   let lastTs = 0;
   let burstDeltas: number[] = [];
 
-  const params = new URLSearchParams(window.location.search);
-  const hasUrlOverride = params.has('perf') || params.has('fx');
-  const autoMode = activeBridge?.getPerfPref() === 'auto' && !hasUrlOverride;
+  const autoMode = Boolean(activeBridge?.isGovActive());
 
   const evaluateBurst = () => {
     if (!autoMode || currentGovLevel >= 3) return;
