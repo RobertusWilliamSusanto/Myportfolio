@@ -135,28 +135,6 @@ html[data-reduce-auto="true"] #hero-scroll-cue svg {
   }
 }
 
-/* --- Lenis Smooth Scroll Core (official lenis/dist/lenis.css rules) --- */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-.lenis [data-lenis-prevent],
-.lenis [data-lenis-prevent-wheel],
-.lenis [data-lenis-prevent-touch],
-.lenis [data-lenis-prevent-vertical],
-.lenis [data-lenis-prevent-horizontal] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
-
 /* --- Minimalist Hero Scroll Cue & Magnetic CTA Arrow --- */
 #hero-scroll-cue {
   transition: opacity 320ms var(--ease-standard), transform 320ms var(--ease-standard);
@@ -186,7 +164,7 @@ html.lenis body {
   }
 }
 
-/* --- Below-the-fold reveals: GSAP ScrollTrigger in full tier; CSS animation-timeline in rich; lightweight CSS/IO in lite --- */
+/* --- Below-the-fold reveals: CSS animation-timeline in rich; lightweight CSS/IO in lite --- */
 /* Static HTML stays visible & sharp (opacity: 1; filter: none) without JS or with data-motion="reduced". */
 @keyframes lite-view-reveal {
   from { opacity: 0; transform: translate3d(0, 14px, 0); }
@@ -755,26 +733,6 @@ dialog.project-dialog[open] {
   dialog.project-dialog[open] {
     opacity: 0;
     transform: translateY(var(--motion-distance-sm)) scale(0.98);
-  }
-}
-
-html[data-perf="full"] dialog.project-dialog {
-  filter: blur(4px);
-  transition:
-    opacity var(--duration-base) var(--ease-standard),
-    filter var(--duration-base) var(--ease-standard),
-    transform var(--duration-base) var(--ease-standard),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
-}
-
-html[data-perf="full"] dialog.project-dialog[open] {
-  filter: blur(0px);
-}
-
-@starting-style {
-  html[data-perf="full"] dialog.project-dialog[open] {
-    filter: blur(4px);
   }
 }
 

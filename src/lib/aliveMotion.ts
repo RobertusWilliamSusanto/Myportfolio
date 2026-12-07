@@ -1,7 +1,7 @@
 import type { FxDebugState } from './fxDebugHud';
 
 export interface AliveBridge {
-  getPerfTier: () => 'full' | 'rich' | 'lite';
+  getPerfTier: () => 'rich' | 'lite';
   isGovActive: () => boolean;
   isMotionReduced: () => boolean;
   onDowngradeToLite: () => void;

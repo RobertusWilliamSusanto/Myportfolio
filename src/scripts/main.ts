@@ -181,7 +181,7 @@ function initMainUi(): void {
       const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
       const tier = document.documentElement.getAttribute('data-perf') || 'lite';
       const finePointer = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
-      if ((tier === 'rich' || tier === 'full') && finePointer && !isReducedMotion() && typeof doc.startViewTransition === 'function') {
+      if (tier === 'rich' && finePointer && !isReducedMotion() && typeof doc.startViewTransition === 'function') {
         doc.startViewTransition(() => applyThemeToggle(false));
       } else {
         applyThemeToggle(true);
