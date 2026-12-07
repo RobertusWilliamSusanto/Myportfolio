@@ -84,99 +84,252 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
   <!-- Preload Critical Hero Font -->
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 
-  <!-- Critical Theme & Anti-FOUC Script -->
+  <!-- Critical Theme, Anti-FOUC & Unified Adaptive Motion Resolver (window.__motion) -->
   <script is:inline>
     (function() {
+      var d = document.documentElement;
       try {
         var saved = localStorage.getItem('theme');
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (saved === 'light') {
-          document.documentElement.classList.add('light');
-          document.documentElement.classList.remove('dark');
+          d.classList.add('light');
+          d.classList.remove('dark');
         } else if (saved === 'dark' || prefersDark) {
-          document.documentElement.classList.add('dark');
-          document.documentElement.classList.remove('light');
+          d.classList.add('dark');
+          d.classList.remove('light');
         } else {
-          document.documentElement.classList.add('dark');
-        }
-        if (localStorage.getItem('motion') === 'reduced') {
-          document.documentElement.setAttribute('data-motion', 'reduced');
+          d.classList.add('dark');
         }
       } catch (e) {
-        document.documentElement.classList.add('dark');
+        d.classList.add('dark');
       }
+
+      // One-time storage migration: legacy localStorage.perf="lite" -> motion="reduced"; drop perf & fx
       try {
-        var d = document.documentElement;
+        var m0 = localStorage.getItem('motion');
+        var p0 = localStorage.getItem('perf');
+        if (!m0 && p0 === 'lite') {
+          localStorage.setItem('motion', 'reduced');
+        } else if (m0 === 'full') {
+          localStorage.setItem('motion', 'normal');
+        }
+        if (p0 !== null) localStorage.removeItem('perf');
+        if (localStorage.getItem('fx') !== null) localStorage.removeItem('fx');
+      } catch (eMig) {}
+
+      var currentState = null;
+
+      function resolve() {
         var params = new URLSearchParams(window.location.search);
         var urlPerf = params.get('perf');
         var urlFx = params.get('fx');
-        var storedPerf = null;
-        var storedFx = null;
-        try {
-          storedPerf = localStorage.getItem('perf');
-          storedFx = localStorage.getItem('fx');
-        } catch (err) {}
-        var isUrlOverride = urlPerf === 'full' || urlPerf === 'rich' || urlPerf === 'lite';
+        var isUrlPerf = urlPerf === 'full' || urlPerf === 'rich' || urlPerf === 'lite';
         var isUrlFx = urlFx === '1' || urlFx === '2' || urlFx === '3';
-        var pref = isUrlOverride
-          ? urlPerf
-          : ((storedPerf === 'full' || storedPerf === 'rich' || storedPerf === 'lite') ? storedPerf : 'auto');
-        var storedFxPref = (storedFx === '1' || storedFx === '2' || storedFx === '3') ? storedFx : 'auto';
-        var fxPref = isUrlFx ? urlFx : storedFxPref;
+
+        var storedMotion = null;
+        try {
+          storedMotion = localStorage.getItem('motion');
+        } catch (eLs) {}
+        var userPref = storedMotion === 'reduced' ? 'reduced' : (storedMotion === 'normal' || storedMotion === 'full' ? 'normal' : 'auto');
+
         var osReduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        d.setAttribute('data-perf-pref', isUrlOverride ? (storedPerf === 'full' || storedPerf === 'rich' || storedPerf === 'lite' ? storedPerf : 'auto') : pref);
-        d.setAttribute('data-fx-pref', storedFxPref);
-        var tier = 'lite';
-        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        var saveData = Boolean(conn && conn.saveData);
-        if (pref === 'full' || pref === 'rich' || pref === 'lite') {
-          tier = pref;
+        var saveData = Boolean(
+          (navigator.connection && navigator.connection.saveData) ||
+          (navigator.mozConnection && navigator.mozConnection.saveData) ||
+          (navigator.webkitConnection && navigator.webkitConnection.saveData)
+        );
+        var finePointer = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+        var tier = 'rich';
+        var fx = '';
+        var reduceAuto = false;
+        var saveDataAuto = false;
+        var noblur = false;
+        var noparallax = false;
+        var govActive = false;
+        var govLevel = 0;
+        var govDowngraded = false;
+        var reason = 'default';
+
+        if (isUrlPerf) {
+          tier = urlPerf;
+          fx = tier === 'rich' ? (isUrlFx ? urlFx : '2') : '';
+          reason = 'url';
+        } else if (userPref === 'reduced') {
+          tier = 'lite';
+          reason = 'user-reduced';
+        } else if (userPref === 'normal') {
+          tier = 'rich';
+          fx = isUrlFx ? urlFx : '2';
+          reason = 'user-normal';
         } else if (osReduce) {
           tier = 'lite';
-          d.setAttribute('data-reduce-auto', 'true');
+          reduceAuto = true;
+          reason = 'os-reduce';
+        } else if (saveData) {
+          tier = 'lite';
+          saveDataAuto = true;
+          reason = 'save-data';
         } else {
-          var lowMem = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2;
-          var fineHover = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
-          var wide = window.innerWidth >= 1024;
-          tier = (fineHover && wide && !saveData) ? 'full' : ((saveData || lowMem) ? 'lite' : 'rich');
-        }
-        if (tier === 'rich') {
-          var cores = navigator.hardwareConcurrency || 0;
-          var mem = navigator.deviceMemory || 0;
-          var autoFx = ((cores >= 6 || mem >= 4) && !saveData) ? '2' : '1';
-          var fx = (fxPref === '1' || fxPref === '2' || fxPref === '3') ? fxPref : autoFx;
-          if (!isUrlOverride && !isUrlFx && pref === 'auto' && fxPref === 'auto') {
+          tier = 'rich';
+          fx = isUrlFx ? urlFx : '2';
+          govActive = !isUrlFx;
+          if (!isUrlFx) {
             var govFx = null;
-            var govLevel = 0;
+            var rawGov = 0;
             try {
               govFx = sessionStorage.getItem('perf_gov_fx');
-              govLevel = parseInt(sessionStorage.getItem('perf_gov_level') || '0', 10) || 0;
+              rawGov = parseInt(sessionStorage.getItem('perf_gov_level') || '0', 10) || 0;
             } catch (eGov) {}
-            if (govFx === 'lite' || govLevel >= 3) {
+            if (govFx === 'lite' || rawGov >= 3) {
               tier = 'lite';
-              d.setAttribute('data-rich-noblur', '1');
-              d.setAttribute('data-rich-noparallax', '1');
-            } else if (govFx === '1' || govLevel >= 2) {
+              fx = '';
+              noblur = true;
+              noparallax = true;
+              govLevel = 3;
+              govDowngraded = true;
+              reason = 'governor';
+            } else if (govFx === '1' || rawGov >= 2) {
               fx = '1';
-              d.setAttribute('data-rich-noblur', '1');
-              if (govLevel >= 2) d.setAttribute('data-rich-noparallax', '1');
-            } else if (govFx === '2' && fx === '3') {
-              fx = '2';
+              noblur = true;
+              noparallax = rawGov >= 2;
+              govLevel = Math.max(1, rawGov);
+              govDowngraded = true;
+              reason = 'governor';
+            } else if (govFx === '2' || rawGov === 1) {
+              if (fx === '3') fx = '2';
+              govLevel = 1;
+              govDowngraded = true;
+              reason = 'governor';
             }
           }
-          if (tier === 'rich') {
-            d.setAttribute('data-fx', fx);
-          } else {
-            d.removeAttribute('data-fx');
-          }
-        } else {
-          d.removeAttribute('data-fx');
         }
-        d.setAttribute('data-perf', tier);
-      } catch (e) {
-        document.documentElement.setAttribute('data-perf', 'lite');
+
+        return {
+          tier: tier,
+          fx: fx,
+          userPref: userPref,
+          osReduce: osReduce,
+          saveData: saveData,
+          finePointer: finePointer,
+          reduceAuto: reduceAuto,
+          saveDataAuto: saveDataAuto,
+          noblur: noblur,
+          noparallax: noparallax,
+          govActive: govActive,
+          govLevel: govLevel,
+          govDowngraded: govDowngraded,
+          reason: reason,
+          isUrlOverride: isUrlPerf || isUrlFx
+        };
       }
-      document.documentElement.classList.add('js');
+
+      function apply(state, emit) {
+        currentState = state;
+        d.setAttribute('data-perf', state.tier);
+        if (state.tier === 'rich' && state.fx) d.setAttribute('data-fx', state.fx);
+        else d.removeAttribute('data-fx');
+
+        if (state.userPref === 'reduced') d.setAttribute('data-motion', 'reduced');
+        else d.removeAttribute('data-motion');
+
+        if (state.reduceAuto) d.setAttribute('data-reduce-auto', 'true');
+        else d.removeAttribute('data-reduce-auto');
+
+        if (state.saveDataAuto) d.setAttribute('data-save-data', 'true');
+        else d.removeAttribute('data-save-data');
+
+        if (state.noblur) d.setAttribute('data-rich-noblur', '1');
+        else d.removeAttribute('data-rich-noblur');
+
+        if (state.noparallax) d.setAttribute('data-rich-noparallax', '1');
+        else d.removeAttribute('data-rich-noparallax');
+
+        if (state.govDowngraded) d.setAttribute('data-gov-downgraded', '1');
+        else d.removeAttribute('data-gov-downgraded');
+
+        if (emit && typeof CustomEvent === 'function') {
+          try {
+            document.dispatchEvent(new CustomEvent('motion:change', { detail: state }));
+          } catch (eEvt) {}
+        }
+        return state;
+      }
+
+      window.__motion = {
+        getState: function() {
+          return currentState || resolve();
+        },
+        reconcile: function() {
+          return apply(resolve(), true);
+        },
+        setUserReduced: function(reduced) {
+          try {
+            localStorage.setItem('motion', reduced ? 'reduced' : 'normal');
+            localStorage.removeItem('perf');
+            localStorage.removeItem('fx');
+            sessionStorage.removeItem('perf_gov_fx');
+            sessionStorage.removeItem('perf_gov_level');
+            if (window.history && window.history.replaceState && window.location.search) {
+              var u = new URL(window.location.href);
+              if (u.searchParams.has('perf') || u.searchParams.has('fx')) {
+                u.searchParams.delete('perf');
+                u.searchParams.delete('fx');
+                window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+              }
+            }
+          } catch (eSet) {}
+          return apply(resolve(), true);
+        },
+        setGovernor: function(govFx, level, forceDom) {
+          try {
+            if (!govFx || level <= 0) {
+              sessionStorage.removeItem('perf_gov_fx');
+              sessionStorage.removeItem('perf_gov_level');
+            } else {
+              sessionStorage.setItem('perf_gov_fx', govFx);
+              sessionStorage.setItem('perf_gov_level', String(level));
+            }
+          } catch (eSg) {}
+          if (forceDom) {
+            var next = resolve();
+            if (level <= 0 || !govFx) {
+              next.noblur = false;
+              next.noparallax = false;
+              next.govLevel = 0;
+              next.govDowngraded = false;
+            } else if (govFx === 'lite' || level >= 3) {
+              next.tier = 'lite';
+              next.fx = '';
+              next.noblur = true;
+              next.noparallax = true;
+              next.govLevel = 3;
+              next.govDowngraded = true;
+            } else if (govFx === '1' || level >= 2) {
+              next.tier = 'rich';
+              next.fx = '1';
+              next.noblur = true;
+              next.noparallax = level >= 2;
+              next.govLevel = level;
+              next.govDowngraded = true;
+            } else if (govFx === '2') {
+              next.tier = 'rich';
+              next.fx = '2';
+              next.govLevel = 1;
+              next.govDowngraded = true;
+            }
+            return apply(next, true);
+          }
+          return apply(resolve(), true);
+        }
+      };
+
+      try {
+        apply(resolve(), false);
+      } catch (eInit) {
+        d.setAttribute('data-perf', 'lite');
+      }
+      d.classList.add('js');
     })();
   </script>
 

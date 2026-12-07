@@ -4,7 +4,32 @@ type ScrollTriggerClass = (typeof import('gsap/ScrollTrigger'))['ScrollTrigger']
 type AliveMod = typeof import('../lib/aliveMotion');
 
 export type PerfTier = 'full' | 'rich' | 'lite';
-export type PerfPref = 'auto' | PerfTier;
+export type UserMotionPref = 'auto' | 'normal' | 'reduced';
+
+export interface MotionState {
+  tier: PerfTier;
+  fx: string;
+  userPref: UserMotionPref;
+  osReduce: boolean;
+  saveData: boolean;
+  finePointer: boolean;
+  reduceAuto: boolean;
+  saveDataAuto: boolean;
+  noblur: boolean;
+  noparallax: boolean;
+  govActive: boolean;
+  govLevel: number;
+  govDowngraded: boolean;
+  reason: string;
+  isUrlOverride: boolean;
+}
+
+export interface MotionController {
+  getState: () => MotionState;
+  reconcile: () => MotionState;
+  setUserReduced: (reduced: boolean) => MotionState;
+  setGovernor: (govFx: '2' | '1' | 'lite' | null, level: number, forceDom?: boolean) => MotionState;
+}
 
 export interface SmoothScrollApi {
   stop: () => void;
@@ -32,6 +57,7 @@ declare global {
   interface Window {
     __smoothScroll?: SmoothScrollApi;
     __aliveReadyMs?: number;
+    __motion?: MotionController;
   }
 }
 
@@ -65,101 +91,33 @@ let cachedMaxScroll = 0;
 let lastScrolled: boolean | null = null;
 let lastCueHidden: boolean | null = null;
 let isTornDown = false;
+let isSyncingMotion = false;
 
-interface NetworkInfoLike {
-  saveData?: boolean;
-}
-
-function getEffectiveGovLevelFromSession(): { govLevel: number; govFx: string | null } {
-  try {
-    const govFx = sessionStorage.getItem('perf_gov_fx');
-    const raw = Number.parseInt(sessionStorage.getItem('perf_gov_level') || '0', 10);
-    if (govFx === 'lite' || raw >= 3) return { govLevel: 3, govFx: 'lite' };
-    if (govFx === '1' || raw >= 2) return { govLevel: Math.max(1, raw), govFx: '1' };
-    if (govFx === '2' || raw === 1) return { govLevel: 1, govFx: govFx || '2' };
-  } catch {}
-  return { govLevel: 0, govFx: null };
-}
-
-function isUrlPerfOverride(): PerfTier | null {
-  try {
-    const urlPerf = new URLSearchParams(window.location.search).get('perf');
-    if (urlPerf === 'full' || urlPerf === 'rich' || urlPerf === 'lite') return urlPerf;
-  } catch {}
-  return null;
-}
-
-function computeEffectiveTier(): {
-  tier: PerfTier;
-  fx: string;
-  pref: PerfPref;
-  reduceAuto: boolean;
-  govLevel: number;
-} {
-  const urlPerf = isUrlPerfOverride();
-  let storedPref: PerfPref = 'auto';
-  let urlFx: string | null = null;
-  let storedFx = 'auto';
-  try {
-    urlFx = new URLSearchParams(window.location.search).get('fx');
-    const s = localStorage.getItem('perf');
-    if (s === 'full' || s === 'rich' || s === 'lite' || s === 'auto') storedPref = s;
-    const f = localStorage.getItem('fx');
-    if (f === '1' || f === '2' || f === '3') storedFx = f;
-  } catch {}
-
-  const pref: PerfPref = urlPerf || storedPref;
-  const isUrlFx = urlFx === '1' || urlFx === '2' || urlFx === '3';
-  const fxPref = isUrlFx ? urlFx! : storedFx;
-  const osReduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const conn = (navigator as Navigator & { connection?: NetworkInfoLike }).connection;
-  const saveData = Boolean(conn && conn.saveData);
-
-  let tier: PerfTier = 'lite';
-  let reduceAuto = false;
-  if (pref === 'full' || pref === 'rich' || pref === 'lite') {
-    tier = pref;
-  } else if (osReduce) {
-    tier = 'lite';
-    reduceAuto = true;
-  } else {
-    const pointerFine = Boolean(
-      window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    );
-    const wideViewport = window.innerWidth >= 1024;
-    const devMem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-    const lowMem = typeof devMem === 'number' && devMem <= 2;
-    tier = pointerFine && wideViewport && !saveData ? 'full' : saveData || lowMem ? 'lite' : 'rich';
-  }
-
-  let govLevel = 0;
-  let fx = '';
-  if (tier === 'rich') {
-    const cores = navigator.hardwareConcurrency || 0;
-    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 0;
-    const autoFx = (cores >= 6 || mem >= 4) && !saveData ? '2' : '1';
-    fx = fxPref === '1' || fxPref === '2' || fxPref === '3' ? fxPref : autoFx;
-    if (!urlPerf && !isUrlFx && pref === 'auto' && fxPref === 'auto') {
-      const gov = getEffectiveGovLevelFromSession();
-      govLevel = gov.govLevel;
-      if (gov.govFx === 'lite' || gov.govLevel >= 3) {
-        tier = 'lite';
-        fx = '';
-      } else if (gov.govFx === '1' || gov.govLevel >= 2) {
-        fx = '1';
-      } else if (gov.govFx === '2' && fx === '3') {
-        fx = '2';
-      }
-    }
-  }
-
-  return { tier, fx, pref: storedPref, reduceAuto, govLevel };
+function getMotionState(): MotionState {
+  if (window.__motion) return window.__motion.getState();
+  const attr = document.documentElement.getAttribute('data-perf');
+  const tier: PerfTier = attr === 'full' || attr === 'rich' ? attr : 'lite';
+  return {
+    tier,
+    fx: document.documentElement.getAttribute('data-fx') || '',
+    userPref: document.documentElement.getAttribute('data-motion') === 'reduced' ? 'reduced' : 'auto',
+    osReduce: false,
+    saveData: false,
+    finePointer: false,
+    reduceAuto: document.documentElement.getAttribute('data-reduce-auto') === 'true',
+    saveDataAuto: document.documentElement.getAttribute('data-save-data') === 'true',
+    noblur: document.documentElement.getAttribute('data-rich-noblur') === '1',
+    noparallax: document.documentElement.getAttribute('data-rich-noparallax') === '1',
+    govActive: false,
+    govLevel: 0,
+    govDowngraded: document.documentElement.getAttribute('data-gov-downgraded') === '1',
+    reason: 'fallback',
+    isUrlOverride: false
+  };
 }
 
 function getPerfTier(): PerfTier {
-  const attr = document.documentElement.getAttribute('data-perf');
-  if (attr === 'full' || attr === 'rich') return attr;
-  return 'lite';
+  return getMotionState().tier;
 }
 
 function isMotionReduced(): boolean {
@@ -388,7 +346,7 @@ function bootRichAliveLayer(): void {
     if (isMotionReduced() || isTornDown || getPerfTier() !== 'rich') return;
     mod.bootAliveMotion({
       getPerfTier,
-      getPerfPref: () => document.documentElement.getAttribute('data-perf-pref') || 'auto',
+      isGovActive: () => getMotionState().govActive,
       isMotionReduced,
       onDowngradeToLite: () => {
         richBooted = false;
@@ -665,7 +623,7 @@ async function bootMotion(): Promise<void> {
   if (tier === 'rich') {
     if (!richBooted) {
       richBooted = true;
-      governorLevel = computeEffectiveTier().govLevel;
+      governorLevel = getMotionState().govLevel;
       attachNativeScrollSync();
       bootRichAliveLayer();
     }
@@ -819,21 +777,9 @@ function buildNativeSmoothScrollApi(): SmoothScrollApi {
   };
 }
 
-function reconcileTierAndMotion(): void {
-  const prevTier = getPerfTier();
-  const { tier, fx, reduceAuto, govLevel } = computeEffectiveTier();
+function syncRuntimeForState(state: MotionState): void {
+  const { tier, reduceAuto, govLevel } = state;
   governorLevel = govLevel;
-  document.documentElement.setAttribute('data-perf', tier);
-  if (tier === 'rich' && fx) {
-    document.documentElement.setAttribute('data-fx', fx);
-  } else {
-    document.documentElement.removeAttribute('data-fx');
-  }
-  if (reduceAuto) {
-    document.documentElement.setAttribute('data-reduce-auto', 'true');
-  } else {
-    document.documentElement.removeAttribute('data-reduce-auto');
-  }
 
   document.querySelectorAll<HTMLElement>('.status-dot-pulse, #hero-scroll-cue').forEach((el) => {
     if (isMotionReduced() || reduceAuto) {
@@ -843,8 +789,8 @@ function reconcileTierAndMotion(): void {
     }
   });
 
-  if (tier === 'lite') {
-    if (prevTier !== 'lite' || activeLenis || (activeScrollTrigger && activeScrollTrigger.getAll().length > 0)) {
+  if (tier === 'lite' || isMotionReduced()) {
+    if (activeLenis || (activeScrollTrigger && activeScrollTrigger.getAll().length > 0) || richBooted || isMotionReduced()) {
       bootPromise = null;
       teardownMotion();
       attachNativeScrollSync();
@@ -853,27 +799,31 @@ function reconcileTierAndMotion(): void {
         document.documentElement.classList.add('modal-scroll-locked');
       }
     }
-    return;
-  }
-
-  if (tier === 'rich') {
-    if (prevTier === 'full' || activeLenis || (activeScrollTrigger && activeScrollTrigger.getAll().length > 0)) {
-      bootPromise = null;
-      teardownMotion();
-      attachNativeScrollSync();
-      window.__smoothScroll = buildNativeSmoothScrollApi();
-      if (scrollLockCount > 0) {
-        document.documentElement.classList.add('modal-scroll-locked');
-      }
-    }
-    if (!isMotionReduced() && !richBooted) {
+    if (!isMotionReduced() && !liteBooted) {
       isTornDown = false;
       void bootMotion();
     }
     return;
   }
 
-  if (tier === 'full' && !isMotionReduced() && !activeLenis) {
+  if (tier === 'rich') {
+    if (activeLenis || (activeScrollTrigger && activeScrollTrigger.getAll().length > 0)) {
+      bootPromise = null;
+      teardownMotion();
+      attachNativeScrollSync();
+      window.__smoothScroll = buildNativeSmoothScrollApi();
+      if (scrollLockCount > 0) {
+        document.documentElement.classList.add('modal-scroll-locked');
+      }
+    }
+    if (!richBooted) {
+      isTornDown = false;
+      void bootMotion();
+    }
+    return;
+  }
+
+  if (tier === 'full' && !activeLenis) {
     bootPromise = null;
     liteBooted = false;
     richBooted = false;
@@ -881,6 +831,17 @@ function reconcileTierAndMotion(): void {
     aliveMod?.teardownAliveMotion(true);
     teardownLiteObserver();
     void bootMotion();
+  }
+}
+
+function reconcileTierAndMotion(): void {
+  if (isSyncingMotion) return;
+  isSyncingMotion = true;
+  try {
+    const state = window.__motion ? window.__motion.reconcile() : getMotionState();
+    syncRuntimeForState(state);
+  } finally {
+    isSyncingMotion = false;
   }
 }
 
@@ -896,6 +857,17 @@ function attachTierAndLifecycleListeners(): void {
       reconcileTierAndMotion();
     });
   };
+
+  document.addEventListener('motion:change', (e) => {
+    if (isSyncingMotion) return;
+    isSyncingMotion = true;
+    try {
+      const detail = (e as CustomEvent<MotionState>).detail || getMotionState();
+      syncRuntimeForState(detail);
+    } finally {
+      isSyncingMotion = false;
+    }
+  });
 
   if (typeof window.matchMedia === 'function') {
     ['(min-width: 1024px)', '(hover: hover) and (pointer: fine)', '(prefers-reduced-motion: reduce)'].forEach(
@@ -929,20 +901,14 @@ function attachTierAndLifecycleListeners(): void {
 
 function setReduced(reduced: boolean): void {
   bootPromise = null;
+  if (window.__motion) {
+    window.__motion.setUserReduced(reduced);
+    return;
+  }
   if (reduced) {
     document.documentElement.setAttribute('data-motion', 'reduced');
     teardownMotion();
     attachNativeScrollSync();
-    window.__smoothScroll = {
-      stop: applyScrollLock,
-      start: releaseScrollLock,
-      scrollTo: (target) => scrollTarget(target, false),
-      refresh: updateCachedMaxScroll,
-      setReduced,
-      getDebugInfo,
-      applyGovernorLevel,
-      stepGovernorDowngrade
-    };
   } else {
     document.documentElement.removeAttribute('data-motion');
     isTornDown = false;
