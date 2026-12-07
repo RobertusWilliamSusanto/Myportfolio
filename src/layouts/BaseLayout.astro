@@ -123,8 +123,8 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
         var params = new URLSearchParams(window.location.search);
         var urlPerf = params.get('perf');
         var urlFx = params.get('fx');
-        var isUrlPerf = urlPerf === 'full' || urlPerf === 'rich' || urlPerf === 'lite';
-        var isUrlFx = urlFx === '1' || urlFx === '2' || urlFx === '3';
+        var isUrlPerf = urlPerf === 'rich' || urlPerf === 'lite';
+        var isUrlFx = urlFx === '1' || urlFx === '2';
 
         var storedMotion = null;
         try {
@@ -180,6 +180,14 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
             try {
               govFx = sessionStorage.getItem('perf_gov_fx');
               rawGov = parseInt(sessionStorage.getItem('perf_gov_level') || '0', 10) || 0;
+              if (govFx === '3') {
+                sessionStorage.removeItem('perf_gov_fx');
+                if (rawGov <= 1) {
+                  sessionStorage.removeItem('perf_gov_level');
+                  rawGov = 0;
+                }
+                govFx = null;
+              }
             } catch (eGov) {}
             if (govFx === 'lite' || rawGov >= 3) {
               tier = 'lite';
@@ -197,7 +205,6 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
               govDowngraded = true;
               reason = 'governor';
             } else if (govFx === '2' || rawGov === 1) {
-              if (fx === '3') fx = '2';
               govLevel = 1;
               govDowngraded = true;
               reason = 'governor';

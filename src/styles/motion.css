@@ -20,8 +20,7 @@
   animation: hero-word-slide var(--motion-hero-duration) var(--motion-ease-cinematic) both;
 }
 
-html[data-perf="rich"][data-fx="2"] .hero-word-inner,
-html[data-perf="rich"][data-fx="3"] .hero-word-inner {
+html[data-perf="rich"][data-fx="2"] .hero-word-inner {
   animation-timing-function: var(--motion-ease-spring);
 }
 
@@ -136,28 +135,6 @@ html[data-reduce-auto="true"] #hero-scroll-cue svg {
   }
 }
 
-/* --- Lenis Smooth Scroll Core (official lenis/dist/lenis.css rules) --- */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-.lenis [data-lenis-prevent],
-.lenis [data-lenis-prevent-wheel],
-.lenis [data-lenis-prevent-touch],
-.lenis [data-lenis-prevent-vertical],
-.lenis [data-lenis-prevent-horizontal] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
-
 /* --- Minimalist Hero Scroll Cue & Magnetic CTA Arrow --- */
 #hero-scroll-cue {
   transition: opacity 320ms var(--ease-standard), transform 320ms var(--ease-standard);
@@ -187,7 +164,7 @@ html.lenis body {
   }
 }
 
-/* --- Below-the-fold reveals: GSAP ScrollTrigger in full tier; CSS animation-timeline in rich; lightweight CSS/IO in lite --- */
+/* --- Below-the-fold reveals: CSS animation-timeline in rich; lightweight CSS/IO in lite --- */
 /* Static HTML stays visible & sharp (opacity: 1; filter: none) without JS or with data-motion="reduced". */
 @keyframes lite-view-reveal {
   from { opacity: 0; transform: translate3d(0, 14px, 0); }
@@ -313,44 +290,37 @@ html.lenis body {
 .hero-particle:nth-child(7) { top: 28%; left: 52%; animation-delay: 2.8s; animation-duration: 7.2s; }
 .hero-particle:nth-child(8) { top: 76%; left: 42%; animation-delay: 0.4s; animation-duration: 8.8s; }
 
-html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particles,
-html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particles {
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particles {
   display: block;
 }
 
-html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particle,
-html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particle {
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-particle {
   animation-name: hero-particle-drift;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 
-html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-portrait-aura,
-html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-portrait-aura {
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .hero-portrait-aura {
   animation: hero-aura-kenburns 14s ease-in-out infinite alternate;
 }
 
-html[data-perf="rich"][data-fx="2"] .fx-heading-mask,
-html[data-perf="rich"][data-fx="3"] .fx-heading-mask {
+html[data-perf="rich"][data-fx="2"] .fx-heading-mask {
   display: inline-block;
   overflow: visible;
   vertical-align: bottom;
 }
 
-html[data-perf="rich"][data-fx="2"] .fx-heading-inner,
-html[data-perf="rich"][data-fx="3"] .fx-heading-inner {
+html[data-perf="rich"][data-fx="2"] .fx-heading-inner {
   display: inline-block;
 }
 
-html[data-perf="rich"][data-fx="2"] .fx-kicker-line,
-html[data-perf="rich"][data-fx="3"] .fx-kicker-line {
+html[data-perf="rich"][data-fx="2"] .fx-kicker-line {
   position: relative;
   display: inline-block;
   padding-bottom: 3px;
 }
 
-html[data-perf="rich"][data-fx="2"] .fx-kicker-line::after,
-html[data-perf="rich"][data-fx="3"] .fx-kicker-line::after {
+html[data-perf="rich"][data-fx="2"] .fx-kicker-line::after {
   content: '';
   position: absolute;
   left: 0;
@@ -361,18 +331,15 @@ html[data-perf="rich"][data-fx="3"] .fx-kicker-line::after {
   transform-origin: left center;
 }
 
-html[data-perf="rich"][data-fx="2"] .fx-lqip,
-html[data-perf="rich"][data-fx="3"] .fx-lqip {
+html[data-perf="rich"][data-fx="2"] .fx-lqip {
   background: linear-gradient(135deg, rgba(14, 59, 46, 0.55) 0%, rgba(5, 19, 14, 0.9) 100%);
 }
 
-html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee,
-html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee {
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee {
   display: block;
 }
 
-html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee-track,
-html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee-track {
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-reduce-auto="true"]) .skill-marquee-track {
   animation: fx-marquee-scroll 24s linear infinite;
 }
 
@@ -380,8 +347,7 @@ html[data-perf="rich"] .fx-blur-pop:not([data-rich-noblur="1"]) {
   animation: fx-child-blur 480ms var(--motion-ease-spring) both;
 }
 
-html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) .fx-media-reveal.fx-media-in,
-html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) .fx-media-reveal.fx-media-in {
+html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) .fx-media-reveal.fx-media-in {
   animation: fx-media-clip 520ms var(--motion-ease-spring-card) both;
 }
 
@@ -405,41 +371,35 @@ html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-rich-
     animation-range: entry 0px entry 180px;
   }
 
-  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .scroll-reveal:not(section),
-  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .scroll-reveal:not(section) {
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .scroll-reveal:not(section) {
     animation: rich-reveal-clean var(--motion-ease-spring-card) both;
     animation-timeline: view();
     animation-range: entry 0px entry 185px;
   }
 
-  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) section#contact.scroll-reveal,
-  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) section#contact.scroll-reveal {
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) section#contact.scroll-reveal {
     animation: rich-reveal-clean var(--motion-ease-spring-card) both;
     animation-timeline: view();
     animation-range: entry 0px entry 185px;
   }
 
-  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(odd),
-  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(odd) {
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(odd) {
     animation-name: fx-card-in-left;
     animation-range: entry 0px entry 185px;
   }
 
-  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(even),
-  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(even) {
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .stagger-group > .scroll-reveal:nth-child(even) {
     animation-name: fx-card-in-right;
     animation-range: entry 12px entry 210px;
   }
 
-  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-heading-inner,
-  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .fx-heading-inner {
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-heading-inner {
     animation: fx-mask-up var(--ease-decelerate) both;
     animation-timeline: view();
     animation-range: entry 0% cover 18%;
   }
 
-  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-kicker-line::after,
-  html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .fx-kicker-line::after {
+  html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-kicker-line::after {
     animation: fx-kicker-draw var(--motion-ease-spring) both;
     animation-timeline: view();
     animation-range: entry 0px entry 160px;
@@ -477,6 +437,7 @@ html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-rich-
 }
 
 html[data-perf="rich"] .timeline-progress-fill.revealed {
+  --tw-scale-y: 100%;
   transform: scaleY(1);
 }
 
@@ -498,6 +459,7 @@ html[data-perf="lite"] .timeline-progress-fill {
 }
 
 html[data-perf="lite"] .timeline-progress-fill.revealed {
+  --tw-scale-y: 100%;
   transform: scaleY(1);
 }
 
@@ -617,11 +579,8 @@ html:not([data-perf="lite"]):not([data-motion="reduced"]) .card-interactive:focu
 }
 
 html[data-perf="rich"][data-fx="2"] .card-interactive:active,
-html[data-perf="rich"][data-fx="3"] .card-interactive:active,
 html[data-perf="rich"][data-fx="2"] .btn-interactive:active:not(:disabled),
-html[data-perf="rich"][data-fx="3"] .btn-interactive:active:not(:disabled),
-html[data-perf="rich"][data-fx="2"] .skill-chip:active,
-html[data-perf="rich"][data-fx="3"] .skill-chip:active {
+html[data-perf="rich"][data-fx="2"] .skill-chip:active {
   transform: scale(0.97);
   filter: brightness(1.08);
   transition-duration: var(--duration-instant);
@@ -774,26 +733,6 @@ dialog.project-dialog[open] {
   dialog.project-dialog[open] {
     opacity: 0;
     transform: translateY(var(--motion-distance-sm)) scale(0.98);
-  }
-}
-
-html[data-perf="full"] dialog.project-dialog {
-  filter: blur(4px);
-  transition:
-    opacity var(--duration-base) var(--ease-standard),
-    filter var(--duration-base) var(--ease-standard),
-    transform var(--duration-base) var(--ease-standard),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
-}
-
-html[data-perf="full"] dialog.project-dialog[open] {
-  filter: blur(0px);
-}
-
-@starting-style {
-  html[data-perf="full"] dialog.project-dialog[open] {
-    filter: blur(4px);
   }
 }
 

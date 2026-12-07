@@ -192,7 +192,7 @@ Restores Sibarista-inspired cinematic mobile choreography, one-shot blur-to-shar
 ### Restored vs Intentionally Simplified Effects
 - **Restored in `rich`:**
   - `560 ms` `cubic-bezier(0.22, 1, 0.36, 1)` one-shot reveals with `22px` travel, `scale(0.985 -> 1)`, and `55 ms` stagger (capped `<= 275 ms`), plus `<= 700 ms` Hero entrance.
-  - 3 CSS `animation-timeline` scroll-linked effects (Hero text/portrait scroll-out after `24px`, Experience timeline draw across `entry 15% .. exit 80%`, Hero/Flagship media vertical parallax), with GSAP ScrollTrigger-only fallback when `animation-timeline: view()` is unsupported.
+  - 3 CSS `animation-timeline` scroll-linked rules in `motion.css` + `setupLiteChoreography()` `IntersectionObserver` reveal/timeline fallback + rAF-throttled `#scroll-progress` fallback when `animation-timeline` is unsupported (GSAP removed in PR-3 / ADR-009; audited in `tests/test-no-timeline.mjs`).
   - Translucent gradient `.surface-glass` cards + specular top edge and translucent gradient fixed bars (`#site-header`, `#bottom-nav`, `#mobile-drawer`).
   - Scroll-active Quality Governor (`scroll` rAF delta + LoAF monitor -> `1` drop blur, `2` drop parallax, `3` `lite` via `sessionStorage`).
 - **Intentionally Simplified (Zero Jank):**
@@ -278,3 +278,23 @@ Consolidates desktop and mobile onto a single adaptive `rich` `fx=2` default via
 - Heading clip regression (168 matrix cases + `g j p q y` descender probe): `tests/test-heading-clip.mjs` + `screenshots/heading-clip/{contact,descender}-{390,1280}-fx2.png`
 - Unified tier matrix (14 cases + live `matchMedia`): `tests/test-motion-matrix.mjs`
 - Desktop visual comparison (`?perf=full` vs adaptive `rich`): `screenshots/after-adaptive/desktop-{1280,1440}-{fold,full}-{full,rich}.png`
+
+---
+
+## PR-3: Remove GSAP, Lenis, `full` Tier & `fx=3` (`chore/remove-full-tier`, ADR-009)
+
+Removes unused `gsap@3.15.1`, `lenis@1.3.30`, `data-perf="full"`, `fx=3`, and `?syncTouch=1` while fixing `rich`-tier `setupLiteChoreography()` fallback when CSS `animation-timeline: view()` is unsupported (`tests/test-no-timeline.mjs` RED -> GREEN). Measured on matching 165Hz host (`about:blank` rAF `p50=6.1 ms`):
+
+| Metric | `main` Baseline (`60b6556`) | Post-PR-3 (`chore/remove-full-tier`) | Delta / Budget |
+| --- | --- | --- | --- |
+| **Critical JS (`test:motion`)** | `8,692 B` | **`6,970 B`** | **`-1,722 B`** (`+2,506 / +5,120 B`) |
+| **Deferred JS Page-Total (`test:motion`)** | `77,562 B` | **`26,027 B`** | **`-51,535 B`** (`+6,242 / +8,192 B` vs `aa90c9b`) |
+| **Disk JS Total (`measure-scroll`)** | `86,254 B` | **`32,997 B`** | **`-53,257 B`** |
+| **Mobile Loaded JS (`measure-scroll`)** | `31,689 B` | **`29,416 B`** | **`-2,273 B`** (`<= 45,000 B`) |
+| **Inline CSS (`test:motion`)** | `15,672 B` | **`15,414 B`** | **`-258 B`** |
+| **Mobile Lighthouse 5-Run Median (`/?perf=rich`)** | `94` (`LCP 2,656 ms`, `TBT 9 ms`, `CLS 0.0002`) | **`94`** (`[94,94,94,94,94]`, `LCP 2,633 ms`, `TBT 11 ms`, `CLS 0.0002`, `100/100/100`) | Floor `>= 92`, `0` errors |
+| **4x CPU Scroll p50 / p95 / scrollLoAF / TBT** | `6.1 / 6.2 ms` / `4` / `156 ms` | **`6.1 / 6.2 ms`** / **`2`** / **`99 ms`** | `p95 <= 16.7 ms`, `scrollLoAF <= 8` |
+| **6x CPU Scroll p50 / p95 / scrollLoAF** | `6.1 / 12.2 ms` / `3` | **`6.1 / 12.2 ms`** / **`2`** | `p95 <= 28 ms` |
+| **4x INP `EventTiming` (ms)** | `modal 48, filter 192, cmd 96, theme 168` | **`modal 56, filter 104, cmd 176, theme 0`** | All `<= 300 ms` |
+| **Desktop Parity (`1280` & `1440`, frozen infinite anims)** | Baseline (`screenshots/baseline-before-pr3/`) | **`0% / 0% / 0% / 0%`** | `<= 0.01%` |
+| **`scrollBehavior` (`390` & `1280`)** | `auto` / `auto` | **`auto` / `auto`** | Unchanged |

@@ -249,7 +249,6 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
       const dialog = document.createElement('dialog');
       dialog.id = 'cmd-palette-dialog';
       dialog.setAttribute('aria-modal', 'true');
-      dialog.setAttribute('data-lenis-prevent', '');
       dialog.setAttribute('aria-label', isId ? 'Menu perintah cepat' : 'Quick command palette');
       dialog.className =
         'project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/40 rounded-2xl p-0 max-w-lg w-[92vw] text-on-surface shadow-2xl m-auto z-[220] focus:outline-none';

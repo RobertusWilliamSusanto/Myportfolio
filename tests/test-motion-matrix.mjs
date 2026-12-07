@@ -114,6 +114,10 @@ async function runCase(browser, baseUrl, tc) {
             motion: localStorage.getItem('motion'),
             perf: localStorage.getItem('perf'),
             fx: localStorage.getItem('fx')
+          },
+          ss: {
+            perf_gov_fx: sessionStorage.getItem('perf_gov_fx'),
+            perf_gov_level: sessionStorage.getItem('perf_gov_level')
           }
         };
       });
@@ -261,25 +265,48 @@ async function run() {
       }
     },
     {
-      name: 'Dev URL override ?perf=full (non-persisted)',
+      name: 'Storage migration: legacy perf=rich -> cleaned, motion=full -> normal',
       viewport: desktopVp,
-      osReduce: true,
-      query: '?perf=full',
-      setup: { clearStorage: true },
+      osReduce: false,
+      setup: { clearStorage: true, localStorage: { perf: 'rich', motion: 'full' } },
       assert: (r) => {
-        if (r.tier !== 'full' || r.ls.perf !== null || r.ls.motion !== null || r.state?.govActive) {
+        if (r.tier !== 'rich' || r.fx !== '2' || r.ls.perf !== null || r.ls.motion !== 'normal') {
           throw new Error(JSON.stringify(r));
         }
       }
     },
     {
-      name: 'Dev URL override ?perf=rich&fx=3 (non-persisted)',
+      name: 'Legacy sessionStorage perf_gov_fx=3 clamped cleanly to fx=2 and removed',
+      viewport: mobileVp,
+      osReduce: false,
+      setup: { clearStorage: true, sessionStorage: { perf_gov_fx: '3', perf_gov_level: '0' } },
+      assert: (r) => {
+        const govFxAfter = r.ss?.perf_gov_fx ?? null;
+        if (r.tier !== 'rich' || r.fx !== '2' || govFxAfter !== null) {
+          throw new Error(JSON.stringify(r));
+        }
+      }
+    },
+    {
+      name: 'Removed ?perf=full URL param silently ignored (falls back to OS reduce -> lite, non-persisted)',
+      viewport: desktopVp,
+      osReduce: true,
+      query: '?perf=full',
+      setup: { clearStorage: true },
+      assert: (r) => {
+        if (r.tier !== 'lite' || r.ls.perf !== null || r.ls.motion !== null || r.state?.govActive) {
+          throw new Error(JSON.stringify(r));
+        }
+      }
+    },
+    {
+      name: 'Removed ?fx=3 URL param ignored (?perf=rich&fx=3 resolves to fx=2, non-persisted)',
       viewport: mobileVp,
       osReduce: false,
       query: '?perf=rich&fx=3',
       setup: { clearStorage: true },
       assert: (r) => {
-        if (r.tier !== 'rich' || r.fx !== '3' || r.ls.fx !== null || r.state?.govActive) {
+        if (r.tier !== 'rich' || r.fx !== '2' || r.ls.fx !== null || r.state?.govActive) {
           throw new Error(JSON.stringify(r));
         }
       }

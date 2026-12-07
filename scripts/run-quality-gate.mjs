@@ -146,7 +146,7 @@ async function main() {
     console.log(`SEO:             ${median.seo} (Gate: 100)`);
     console.log(`LCP:             ${median.lcp} ms (baseline: 2029 ms)`);
     console.log(`CLS:             ${median.cls} (Gate: < 0.05, baseline: 0.0016)`);
-    console.log(`TBT:             ${median.tbt} ms (Gate: < 300 ms, GSAP + Lenis v3 budget)`);
+    console.log(`TBT:             ${median.tbt} ms (Gate: < 300 ms, adaptive rich budget)`);
     console.log(`LCP Element:     ${median.lcpElement}`);
 
     const passG1 = median.perf >= 85 && median.cls < 0.05 && median.tbt < 300;

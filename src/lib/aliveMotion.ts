@@ -1,7 +1,7 @@
 import type { FxDebugState } from './fxDebugHud';
 
 export interface AliveBridge {
-  getPerfTier: () => 'full' | 'rich' | 'lite';
+  getPerfTier: () => 'rich' | 'lite';
   isGovActive: () => boolean;
   isMotionReduced: () => boolean;
   onDowngradeToLite: () => void;
@@ -28,7 +28,7 @@ const MAX_FRAME_WINDOW = 120;
 let activeBridge: AliveBridge | null = null;
 let initialized = false;
 let destroyed = false;
-let currentGovLevel = 0; // 0=none, 1=step1 (fx3->2 or fx2->1), 2=step2 (fx->1), 3=lite
+let currentGovLevel = 0; // 0=none, 1=step1 (legacy), 2=step2 (fx2->1), 3=lite
 let activeFilteredAreaPx = 0;
 let hudMod: typeof import('./fxDebugHud') | null = null;
 let blurObserver: IntersectionObserver | null = null;
@@ -38,10 +38,6 @@ let govLoafObs: PerformanceObserver | null = null;
 let govIdleTimer = 0;
 let govRafId = 0;
 let visibilityHandler: (() => void) | null = null;
-let syncLenis: import('lenis').default | null = null;
-let syncRafId = 0;
-let syncTouching = false;
-let syncTeardown: (() => void) | null = null;
 
 const slidingFrameDeltas: number[] = [];
 let totalScrollLoafs = 0;
@@ -125,15 +121,7 @@ export function stepGovernorDowngrade(persist = true): void {
   const tier = document.documentElement.getAttribute('data-perf') || 'lite';
   if (tier !== 'rich') return;
   const fx = currentFx();
-  if (fx === '3') {
-    currentGovLevel = Math.max(currentGovLevel, 1);
-    if (persist) {
-      persistGovFx('2', 1);
-    } else {
-      document.documentElement.setAttribute('data-fx', '2');
-      document.documentElement.setAttribute('data-gov-downgraded', '1');
-    }
-  } else if (fx === '2') {
+  if (fx === '2') {
     currentGovLevel = Math.max(currentGovLevel, 2);
     if (persist) {
       persistGovFx('1', 2);
@@ -176,10 +164,6 @@ export function applyExplicitGovernorLevel(level: 0 | 1 | 2 | 3): void {
     emitHud();
     return;
   }
-  if (level === 1 && currentFx() === '3') {
-    stepGovernorDowngrade(true);
-    return;
-  }
   if (level === 1 || level === 2) {
     currentGovLevel = level;
     persistGovFx('1', level);
@@ -196,14 +180,10 @@ export function applyExplicitGovernorLevel(level: 0 | 1 | 2 | 3): void {
 function setupChildBlurObserver(): void {
   if (typeof IntersectionObserver !== 'function') return;
   const fx = currentFx();
-  if (fx !== '2' && fx !== '3') return;
+  if (fx !== '2') return;
 
   // Compact Class B child elements: kickers, badges, icons/headings — never whole sections or large elements
-  const selector =
-    fx === '3'
-      ? '.fx-blur-target, .card-interactive'
-      : '.fx-blur-target';
-  const targets = Array.from(document.querySelectorAll<HTMLElement>(selector));
+  const targets = Array.from(document.querySelectorAll<HTMLElement>('.fx-blur-target'));
   const mediaEls = Array.from(document.querySelectorAll<HTMLElement>('.fx-media-reveal'));
   if (targets.length === 0 && mediaEls.length === 0) return;
 
@@ -211,7 +191,7 @@ function setupChildBlurObserver(): void {
     blurObserver = new IntersectionObserver(
       (entries, observer) => {
         const vpArea = viewportAreaPx();
-        const maxSingleArea = currentFx() === '3' ? vpArea * 0.24 : vpArea * 0.12;
+        const maxSingleArea = vpArea * 0.12;
         const capArea = vpArea * MAX_BLUR_AREA_RATIO;
         const cutoff = window.innerHeight * 0.92;
 
@@ -228,10 +208,8 @@ function setupChildBlurObserver(): void {
             continue;
           }
 
-          const activeFx = currentFx();
-          if (activeFx !== '2' && activeFx !== '3') continue;
+          if (currentFx() !== '2') continue;
           if (activeBridge?.isMotionReduced()) continue;
-          if (el.classList.contains('card-interactive') && el.querySelector('picture, input, [data-parallax-media]')) continue;
 
           const rect = entry.boundingClientRect;
           const area = Math.max(0, rect.width * rect.height);
@@ -382,86 +360,6 @@ function attachScrollGovernor(): void {
   window.addEventListener('scroll', govScrollHandler, { passive: true });
 }
 
-async function setupOnDemandSyncTouch(): Promise<void> {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    if (currentFx() !== '3' || params.get('syncTouch') !== '1') return;
-    const { default: Lenis } = await import('lenis');
-    if (destroyed || currentFx() !== '3') return;
-
-    const lenis = new Lenis({
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: false,
-      syncTouch: true,
-      touchMultiplier: 1.4,
-      autoRaf: false,
-      respectReducedMotion: false
-    });
-    syncLenis = lenis;
-
-    const stopSyncLoop = () => {
-      if (syncRafId) {
-        cancelAnimationFrame(syncRafId);
-        syncRafId = 0;
-      }
-    };
-
-    const tick = (now: number) => {
-      if (destroyed || !syncLenis) {
-        stopSyncLoop();
-        return;
-      }
-      if (document.documentElement.classList.contains('modal-scroll-locked')) {
-        syncLenis.stop();
-        stopSyncLoop();
-        return;
-      }
-      syncLenis.start();
-      syncLenis.raf(now);
-      if (syncTouching || Math.abs(syncLenis.velocity) >= 0.05) {
-        syncRafId = requestAnimationFrame(tick);
-      } else {
-        stopSyncLoop();
-      }
-    };
-
-    const kick = () => {
-      if (!syncRafId && !destroyed && syncLenis) {
-        syncRafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const onTouchStart = () => {
-      syncTouching = true;
-      kick();
-    };
-    const onTouchMove = () => kick();
-    const onTouchEnd = () => {
-      syncTouching = false;
-      kick();
-    };
-
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
-    window.addEventListener('wheel', kick, { passive: true });
-
-    syncTeardown = () => {
-      stopSyncLoop();
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('touchcancel', onTouchEnd);
-      window.removeEventListener('wheel', kick);
-      syncLenis?.destroy();
-      syncLenis = null;
-      syncTouching = false;
-    };
-  } catch {}
-}
-
 export function bootAliveMotion(bridge: AliveBridge): void {
   activeBridge = bridge;
   if (initialized) return;
@@ -476,7 +374,6 @@ export function bootAliveMotion(bridge: AliveBridge): void {
   setupAmbientPauser();
   setupChildBlurObserver();
   attachScrollGovernor();
-  void setupOnDemandSyncTouch();
 
   window.__aliveReadyMs = Math.round(performance.now());
   void ensureDebugHud();
@@ -486,8 +383,6 @@ export function teardownAliveMotion(removeHud = true): void {
   destroyed = true;
   initialized = false;
   activeFilteredAreaPx = 0;
-  syncTeardown?.();
-  syncTeardown = null;
   if (blurObserver) {
     blurObserver.disconnect();
     blurObserver = null;

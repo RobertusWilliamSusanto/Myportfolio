@@ -101,7 +101,7 @@ async function captureFrames(page, outDir, sampleFn, sampleArg = null, scrollSte
       await new Promise((r) => setTimeout(r, INTERVAL_MS));
     }
 
-    // Freeze CSS/WAAPI + GSAP timelines during PNG encode so every frame captures exact t = i * 100ms
+    // Freeze CSS/WAAPI timelines during PNG encode so every frame captures exact t = i * 100ms
     await cdp.send('Animation.setPlaybackRate', { playbackRate: 0 });
     const sample = sampleFn ? await page.evaluate(sampleFn, sampleArg) : {};
     const frameName = `frame-${String(i).padStart(2, '0')}.png`;

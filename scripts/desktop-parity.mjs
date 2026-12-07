@@ -168,11 +168,25 @@ function startDistServer() {
   });
 }
 
+async function freezeInfiniteAnimations(page) {
+  await page.evaluate(async () => {
+    for (const anim of document.getAnimations()) {
+      const iter = anim.effect?.getComputedTiming?.().iterations ?? anim.effect?.getTiming?.().iterations;
+      if (iter === Infinity) {
+        anim.pause();
+        anim.currentTime = 0;
+      }
+    }
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+}
+
 async function main() {
   const updateBaseline = process.argv.includes('--update-baseline');
   const queryIdx = process.argv.indexOf('--query');
   const pageQuery = queryIdx !== -1 && process.argv[queryIdx + 1] ? process.argv[queryIdx + 1] : '';
-  const beforeDir = path.resolve('screenshots/before');
+  const baseIdx = process.argv.indexOf('--baseline');
+  const beforeDir = path.resolve(baseIdx !== -1 && process.argv[baseIdx + 1] ? process.argv[baseIdx + 1] : 'screenshots/before');
   const { srv, port } = await startDistServer();
   const url = `http://127.0.0.1:${port}/${pageQuery}`;
 
@@ -194,12 +208,11 @@ async function main() {
       await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
       await page.goto(url, { waitUntil: 'networkidle0' });
       await new Promise((r) => setTimeout(r, 900));
-
-      const mainBottom = await page.evaluate(() => Math.round(document.querySelector('main')?.getBoundingClientRect().bottom || 0));
+      await freezeInfiniteAnimations(page);
 
       for (const variant of [
         { name: `desktop-${width}-fold.png`, fullPage: false, maxRows: Infinity },
-        { name: `desktop-${width}-full.png`, fullPage: true, maxRows: mainBottom > 0 ? mainBottom : Infinity }
+        { name: `desktop-${width}-full.png`, fullPage: true, maxRows: Infinity }
       ]) {
         const afterBuf = Buffer.from(await page.screenshot({ fullPage: variant.fullPage }));
         const baselinePath = path.join(beforeDir, variant.name);

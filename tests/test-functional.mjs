@@ -38,27 +38,29 @@ async function testPage(pageUrl, lang) {
 
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
-  // Explicit ?perf=full developer override must retain full motion even when OS prefers-reduced-motion: reduce is active
-  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  const fullUrl = pageUrl + (pageUrl.includes('?') ? '&' : '?') + 'perf=full';
-  await page.goto(fullUrl, { waitUntil: 'networkidle0' });
+  // Default adaptive desktop visitor resolves to rich fx=2 with zero Lenis/GSAP
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.goto(pageUrl, { waitUntil: 'networkidle0' });
   await page.waitForFunction(
     () => {
       const modal = document.querySelector('#project-dialog-title, dialog.project-dialog')?.closest('astro-island');
       const cmd = document.querySelector('astro-island[component-url*="CommandPalette"]');
+      const dbg = window.__smoothScroll?.getDebugInfo?.();
       return (
         modal &&
         !modal.hasAttribute('ssr') &&
         (!cmd || !cmd.hasAttribute('ssr')) &&
-        Boolean(window.__smoothScroll) &&
-        document.documentElement.classList.contains('lenis') &&
-        document.documentElement.dataset.gsapReady === '1'
+        Boolean(dbg) &&
+        dbg.tier === 'rich' &&
+        dbg.fx === '2' &&
+        !dbg.hasLenis &&
+        dbg.scrollTriggers === 0
       );
     },
     { timeout: 6000 }
   );
 
-  // 0. Editorial Full-Viewport Hero, Lenis Anchor Glide, Header Scroll Elevation, Scrub-Out & Blur-to-Sharp Reveal Check
+  // 0. Editorial Full-Viewport Hero, Native Anchor Smooth Scroll, Header Scroll Elevation, Scrub-Out & CSS view() Reveal Check
   const heroCue = await page.$('#hero-scroll-cue a');
   if (!heroCue) {
     throw new Error(`[${lang}] Editorial #hero-scroll-cue missing`);
@@ -68,45 +70,39 @@ async function testPage(pageUrl, lang) {
     throw new Error(`[${lang}] Expected #about below first 1440x900 fold (top >= 880), got ${aboutTopDesktop}`);
   }
 
-  // Test anchor click smooth glide (must NOT instant-jump)
+  // Test anchor click smooth glide (native smooth scroll reaches #projects cleanly)
   const projectsTop = await page.$eval('#projects', (el) => el.offsetTop);
   await page.click('#hero a[href="#projects"]');
-  await new Promise((r) => setTimeout(r, 80));
-  const midClickY = await page.evaluate(() => window.scrollY);
-  if (midClickY >= projectsTop - 120) {
-    throw new Error(`[${lang}] Anchor #projects jumped instantly instead of gliding via Lenis (scrollY=${midClickY}, target=${projectsTop})`);
-  }
-  await page.waitForFunction((targetY) => window.scrollY >= targetY - 120, { timeout: 2500 }, projectsTop);
-  await page.waitForFunction(() => !document.documentElement.classList.contains('lenis-scrolling'), { timeout: 2500 });
+  await page.waitForFunction((targetY) => window.scrollY >= targetY - 120, { timeout: 3000 }, projectsTop);
+  await new Promise((r) => setTimeout(r, 120));
   await page.evaluate(() => window.scrollTo(0, 420));
   await page.waitForFunction(
     () => {
       const header = document.getElementById('site-header');
-      const heroText = document.querySelector('[data-hero-text]');
-      const opacity = heroText ? parseFloat(getComputedStyle(heroText).opacity) : 1;
-      return Boolean(header && header.classList.contains('is-scrolled') && opacity < 0.95);
+      const cue = document.getElementById('hero-scroll-cue');
+      return Boolean(header && header.classList.contains('is-scrolled') && cue && cue.classList.contains('is-hidden'));
     },
     { timeout: 2500 }
   );
-  await page.evaluate(() => document.getElementById('about')?.scrollIntoView({ behavior: 'instant' }));
+  await page.evaluate(() => document.getElementById('about')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForFunction(
     () => {
-      const el = document.getElementById('about');
-      if (!el || !el.classList.contains('revealed')) return false;
-      const st = getComputedStyle(el);
-      return st.opacity === '1' && (st.filter === 'none' || st.filter === 'blur(0px)');
+      const els = Array.from(document.querySelectorAll('#about, #about .scroll-reveal'));
+      return els.length > 0 && els.every((el) => {
+        const st = getComputedStyle(el);
+        return st.opacity === '1' && (st.filter === 'none' || st.filter === 'blur(0px)');
+      });
     },
     { timeout: 2500 }
   );
   const aboutReveal = await page.$eval('#about', (el) => ({
-    revealed: el.classList.contains('revealed'),
     opacity: getComputedStyle(el).opacity,
     filter: getComputedStyle(el).filter
   }));
-  if (!aboutReveal.revealed || aboutReveal.opacity !== '1' || (aboutReveal.filter !== 'none' && aboutReveal.filter !== 'blur(0px)')) {
-    throw new Error(`[${lang}] #about blur-to-sharp reveal failed: ${JSON.stringify(aboutReveal)}`);
+  if (aboutReveal.opacity !== '1' || (aboutReveal.filter !== 'none' && aboutReveal.filter !== 'blur(0px)')) {
+    throw new Error(`[${lang}] #about reveal failed: ${JSON.stringify(aboutReveal)}`);
   }
-  console.log(`  ✓ [${lang}] Lenis Anchor Glide, OS-Reduce Immunity, Hero Scrub-Out, Navbar Glass & Blur-to-Sharp reveal verified`);
+  console.log(`  ✓ [${lang}] Native Anchor Scroll, Adaptive Rich Tier, Navbar Glass, Cue Hide & CSS Reveal verified`);
 
   // 1. Language switcher exists and has correct href
   const langLink = await page.$('a[data-lang-switch], a[href*="/en"], a[href="/"]');
@@ -377,7 +373,7 @@ async function run() {
       }
       await p.keyboard.press('Escape');
 
-      // Verify ?perf=full / rich / lite overrides work without persisting to localStorage
+      // Verify ?perf=rich / lite overrides work and ?perf=full is silently ignored without persisting to localStorage
       await p.goto(idUrl + '?perf=rich', { waitUntil: 'networkidle0' });
       const urlRichStored = await p.evaluate(() => ({
         perfAttr: document.documentElement.getAttribute('data-perf'),
@@ -396,13 +392,13 @@ async function run() {
         throw new Error(`Expected ?perf=lite override without persisting localStorage, got ${JSON.stringify(urlLiteStored)}`);
       }
       await p.goto(idUrl + '?perf=full', { waitUntil: 'networkidle0' });
-      await p.waitForFunction(() => document.documentElement.classList.contains('lenis'), { timeout: 4000 });
       const urlOverrideStored = await p.evaluate(() => ({
         perfAttr: document.documentElement.getAttribute('data-perf'),
-        storedPerf: localStorage.getItem('perf')
+        storedPerf: localStorage.getItem('perf'),
+        storedMotion: localStorage.getItem('motion')
       }));
-      if (urlOverrideStored.perfAttr !== 'full' || urlOverrideStored.storedPerf !== null) {
-        throw new Error(`Expected ?perf=full override without persisting localStorage, got ${JSON.stringify(urlOverrideStored)}`);
+      if (urlOverrideStored.perfAttr !== 'lite' || urlOverrideStored.storedPerf !== null || urlOverrideStored.storedMotion !== null) {
+        throw new Error(`Expected ?perf=full to be ignored (resolving to lite under OS reduce) without persisting localStorage, got ${JSON.stringify(urlOverrideStored)}`);
       }
 
       // Verify desktop rich (explicit normal over OS reduce) enables capability-gated sibling spotlight (:has()) without Lenis, and toggles cleanly via Command Palette
@@ -487,15 +483,15 @@ async function run() {
         throw new Error(`W4 IO fallback failed: state=${JSON.stringify(ioFailState)} errors=${JSON.stringify(ioPageErrors)}`);
       }
 
-      // W4.2 + W4.3: Adaptive 1440->390 + ?perf=full teardown on reduced-motion toggle + pageshow bfcache restore
+      // W4.2 + W4.3: Adaptive 1440->390 + rich teardown on reduced-motion toggle + pageshow bfcache restore
       const cleanPage = await browser.newPage();
       await cleanPage.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
       await cleanPage.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
-      await cleanPage.goto(idUrl + '?perf=full', { waitUntil: 'networkidle0' });
-      await cleanPage.waitForFunction(() => Boolean(window.__smoothScroll?.getDebugInfo?.().hasLenis), { timeout: 5000 });
+      await cleanPage.goto(idUrl, { waitUntil: 'networkidle0' });
+      await cleanPage.waitForFunction(() => document.documentElement.getAttribute('data-perf') === 'rich' && Boolean(window.__smoothScroll?.getDebugInfo?.()), { timeout: 5000 });
       await cleanPage.click('#motion-reduce-switch');
       await cleanPage.waitForFunction(
-        () => document.documentElement.getAttribute('data-perf') === 'lite' && !window.__smoothScroll?.getDebugInfo?.().hasLenis,
+        () => document.documentElement.getAttribute('data-perf') === 'lite' && document.documentElement.getAttribute('data-motion') === 'reduced' && !window.__smoothScroll?.getDebugInfo?.().hasLenis,
         { timeout: 3000 }
       );
       await cleanPage.evaluate(() => localStorage.removeItem('motion'));

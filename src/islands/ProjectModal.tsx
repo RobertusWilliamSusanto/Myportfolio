@@ -191,7 +191,6 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   return (
     <dialog
       ref={dialogRef}
-      data-lenis-prevent
       class="project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/20 rounded-2xl p-0 max-w-2xl w-[calc(100vw-2*var(--page-gutter))] lg:w-[92vw] text-on-surface shadow-2xl m-auto z-[200] focus:outline-none"
       onClose={handleDialogClose}
       onKeyDown={handleDialogKeyDown}
