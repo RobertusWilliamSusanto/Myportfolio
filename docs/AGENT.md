@@ -17,21 +17,21 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 | Preview build | `npm run preview` | Runs `astro preview` serving `dist/`. |
 | Typecheck (`.ts`/`.tsx`) | `npm run typecheck` (`npx tsc --noEmit`) | Exit `0` for `src/**/*.ts(x)`. Does **not** check `.astro` files (`@astrojs/check` not installed). |
 | Lint | *Not configured* | Legacy `eslint-config-next` removed in cleanup (`F-003`); Astro ESLint + `@astrojs/check` remain follow-up (`F-006`). |
-| Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` and verifies `?perf=full` Lenis/GSAP, `HeroFocusConsole`, filter FLIP/Peek, `CipherPreview`, `ProjectModal` tabs, `CommandPalette`, single footer switch, No-JS SSR, `:has()` hover, and `360..1440px`. |
+| Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` and verifies default adaptive `rich` tier (`0` Lenis/GSAP), `HeroFocusConsole`, filter FLIP/Peek, `CipherPreview`, `ProjectModal` tabs, `CommandPalette`, single footer switch, No-JS SSR, `:has()` hover, and `360..1440px`. |
 | Content parity test | `node tests/test-content-parity.mjs` | **Passes** (`exit 0`); dynamically checks 6 projects, 6 certifications, and 15 forbidden terms. |
-| Heading clip test | `node tests/test-heading-clip.mjs` | **Passes** (`exit 0`); verifies 168 viewport/locale/theme/tier cases + `g j p q y` descender probe (`Range` inside clip, `view()` progress `>= 0.999`). |
-| Tier matrix test | `node tests/test-motion-matrix.mjs` | **Passes** (`exit 0`); verifies pre-paint vs runtime `window.__motion` resolution, storage migration, URL overrides, and live `matchMedia`. |
-| Motion & budget gate | `npm run test:motion` | **Passes** (`exit 0`); asserts tiered JS/CSS gzip deltas (`Critical JS 8,692 B`), `afterLcp` chunk order, compositor CSS, `4x-CPU TBT < 320 ms`, and `prefers-reduced-motion`. |
-| Performance & tier guard | `npm run test:perf` | **Passes** (`exit 0`); asserts desktop `?perf=full` (`Lenis` + `ScrollTriggers`), default `/` `rich fx=2` (`0` ScrollTriggers, `0` idle rAF/s, mobile JS `31,689 B <= 45 KB`), `4x p95` (`<= 16.7 ms` or `<= 18.2 ms` on 60Hz VSync), `scrollLoAF <= 8`, and Governor `3->2->1->lite`. |
-| Desktop pixel parity | `node scripts/desktop-parity.mjs --query ?perf=full` | **Passes** (`exit 0`); verifies `1280x900` & `1440x900` (`fold`+`full`) against `screenshots/before/` (`<= 0.01%` diff). |
-| Quality gate (Lighthouse) | `node scripts/run-quality-gate.mjs` | Runs 5× mobile Lighthouse + console check on `dist/` (median `Perf >= 93`, `TBT = 0 ms`, `CLS = 0.0002`, `A11y/BP/SEO = 100`). |
+| Heading clip test | `node tests/test-heading-clip.mjs` | **Passes** (`exit 0`); verifies 112 viewport/locale/theme/tier cases + `g j p q y` descender probe (`Range` inside clip, `view()` progress `>= 0.999`). |
+| No-timeline fallback test | `node tests/test-no-timeline.mjs` | **Passes** (`exit 0`); verifies `rich` tier IO fallback when `CSS.supports('animation-timeline')` is false (`0` hidden reveals, `.timeline-progress-fill` `ratio=1`, `#scroll-progress` `scaleX=1`, `0` errors). |
+| Tier matrix test | `node tests/test-motion-matrix.mjs` | **Passes** (`exit 0`); verifies pre-paint vs runtime `window.__motion` resolution, legacy storage/`?perf=full`/`?fx=3` cleanup, and live `matchMedia`. |
+| Motion & budget gate | `npm run test:motion` | **Passes** (`exit 0`); asserts tiered JS/CSS gzip deltas (`Critical JS 6,970 B`, `Deferred JS 26,027 B` / tightened `+8,192 B` cap), `afterLcp` chunk order, compositor CSS, `4x-CPU TBT < 320 ms`, and `prefers-reduced-motion`. |
+| Performance & tier guard | `npm run test:perf` | **Passes** (`exit 0`); asserts desktop `rich fx=2` (`0` ScrollTriggers, `0` idle rAF/s, `hasLenis=false`), mobile JS (`29,416 B <= 45 KB`), `4x p95` (`<= 16.7 ms` or `<= 18.2 ms` on 60Hz VSync), `scrollLoAF <= 8`, and Governor `fx=2->1->lite`. |
+| Desktop pixel parity | `node scripts/desktop-parity.mjs` | **Passes** (`exit 0`); verifies `1280x900` & `1440x900` (`fold`+`full`, deterministic infinite-animation freezer) against `screenshots/before/` (`0%` diff, limit `<= 0.01%`). |
+| Quality gate (Lighthouse) | `node scripts/run-quality-gate.mjs --query ?perf=rich` | Runs 5× mobile Lighthouse + console check on `dist/` (median `Perf 94`, `LCP 2,633 ms`, `TBT 11 ms`, `CLS 0.0002`, `A11y/BP/SEO 100`). |
 | Scroll & LoAF trace | `node scripts/measure-scroll.mjs --check` | 4x/6x CPU mobile scroll frames, LoAF count, INP-style interaction latencies, optional Chrome trace. |
 | Security audit | `npm audit` | **`0` vulnerabilities** (`found 0 vulnerabilities`). |
 
 ### Developer URL Overrides (Non-Persisted, No UI)
-- `?perf=full|rich|lite` — force motion tier for debugging/parity (`?perf=full` enables Lenis + GSAP ScrollTrigger).
-- `?fx=1|2|3` — force `rich` FX level (`2` default; `3` expands Class B blur to compact cards).
-- `?syncTouch=1` (with `?fx=3`) — opt-in on-demand-rAF Lenis `syncTouch`.
+- `?perf=rich|lite` — force motion tier (`rich` or `lite`) for debugging without persisting to `localStorage`.
+- `?fx=1|2` — force `rich` FX level (`2` default; `1` disables particles/marquee/Class B blur).
 - `?fx-debug=1` — lazy-loads `src/lib/fxDebugHud.ts` live FPS/LoAF/blur telemetry HUD.
 
 ---
@@ -39,7 +39,7 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 ## 3. Tech Stack & Versions (Active Only)
 - `astro@7.4.1` (`output: 'static'`, `build.inlineStylesheets: 'always'`, i18n `id`/`en`)
 - `@astrojs/preact@6.1.0` + `preact@11.0.1` (`jsxImportSource: "preact"` in `tsconfig.json`)
-- `gsap@3.15.1` + `lenis@1.3.30` (lazy-imported only in `data-perf="full"`) + native `Element.animate()` WAAPI (`src/lib/lazyMotion.ts`)
+- CSS `animation-timeline: view()/scroll()` + `setupLiteChoreography()` IO fallback + native `Element.animate()` WAAPI (`src/lib/lazyMotion.ts`)
 - `tailwindcss@4.2.1` + `@tailwindcss/vite@4.3.3`
 - `zod@4.6.7` + `typescript@5.9.3` (`extends: "astro/tsconfigs/strict"`)
 
