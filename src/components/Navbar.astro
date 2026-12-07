@@ -70,7 +70,7 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
               lang="en" 
               hreflang="en" 
               aria-label={switchAria}
-              onclick="if(window.location.hash) this.href = '/en' + window.location.hash"
+              data-action="lang-switch"
             >
               EN
             </a>
@@ -83,7 +83,7 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
               lang="id" 
               hreflang="id" 
               aria-label={switchAria}
-              onclick="if(window.location.hash) this.href = '/' + window.location.hash"
+              data-action="lang-switch"
             >
               ID
             </a>
@@ -97,7 +97,7 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
       <ThemeToggle />
 
       <!-- Connect CTA -->
-      <a data-magnetic class="btn-interactive cta-coral-glow hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-semibold hover:opacity-95 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">
+      <a data-magnetic class="btn-interactive cta-coral-glow hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-semibold hover:opacity-95 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" data-action="open-email">
         {connectCta}
       </a>
 

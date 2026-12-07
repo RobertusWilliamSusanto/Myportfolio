@@ -1,7 +1,8 @@
 import profileJson from './profile.json';
 import { ProfileSchema, type ProfileData } from './schema';
+import { filterPublicProfile } from './visibility';
 
-export const profile: ProfileData = ProfileSchema.parse(profileJson);
+export const profile: ProfileData = filterPublicProfile(ProfileSchema.parse(profileJson));
 
 export type Lang = 'id' | 'en';
 

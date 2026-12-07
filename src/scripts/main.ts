@@ -1,16 +1,9 @@
 export {};
 
-declare global {
-  interface Window {
-    openDirectEmail?: (e?: Event) => void;
-    copyEmailAddress?: (btn: HTMLElement) => void;
-  }
-}
-
 type CopyBtn = HTMLElement & { _copyTimer?: number };
 
-// Direct Email Composer & Copy Email Functions (Available immediately)
-window.openDirectEmail = function (e?: Event) {
+// Direct Email Composer & Copy Email Functions
+function openDirectEmail(e?: Event): void {
   if (e && e.preventDefault) e.preventDefault();
   const email = 'robertuswilliamsusanto@gmail.com';
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -20,9 +13,9 @@ window.openDirectEmail = function (e?: Event) {
     const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email);
     window.open(gmailUrl, '_blank', 'noopener,noreferrer');
   }
-};
+}
 
-window.copyEmailAddress = function (btnEl: HTMLElement) {
+function copyEmailAddress(btnEl: HTMLElement): void {
   const btn = btnEl as CopyBtn;
   const email = 'robertuswilliamsusanto@gmail.com';
   const label = btn.querySelector('.copy-label') || btn;
@@ -105,9 +98,34 @@ window.copyEmailAddress = function (btnEl: HTMLElement) {
   } else {
     fallbackCopy();
   }
-};
+}
+
+let actionDelegationAttached = false;
 
 function initMainUi(): void {
+  if (!actionDelegationAttached) {
+    actionDelegationAttached = true;
+    document.addEventListener('click', (e) => {
+      const actionEl = (e.target as Element | null)?.closest<HTMLElement>('[data-action]');
+      if (!actionEl) return;
+      const action = actionEl.getAttribute('data-action');
+      if (action === 'copy-email') {
+        copyEmailAddress(actionEl);
+        return;
+      }
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      if (action === 'open-email') {
+        openDirectEmail(e);
+      } else if (action === 'lang-switch' && actionEl instanceof HTMLAnchorElement) {
+        if (window.location.hash) {
+          const basePath = (actionEl.getAttribute('href') || '/').split('#')[0] || '/';
+          actionEl.href = basePath + window.location.hash;
+        }
+      }
+    });
+  }
   // 1. Theme toggle listeners (progressive View Transition API crossfade)
   const themeBtns = document.querySelectorAll<HTMLElement>('.theme-toggle-btn');
   const isReducedMotion = () =>

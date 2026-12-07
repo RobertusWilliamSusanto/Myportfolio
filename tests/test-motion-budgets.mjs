@@ -6,7 +6,16 @@ import { createRequire } from 'module';
 
 const req = createRequire(path.join(process.cwd(), 'package.json'));
 const puppeteer = req('puppeteer-core');
-const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+function resolveChromePath() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  if (process.platform === 'win32') return 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+  for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium-browser', '/usr/bin/chromium']) {
+    if (fs.existsSync(p)) return p;
+  }
+  return 'google-chrome';
+}
+
+const CHROME_PATH = resolveChromePath();
 
 // Phase 0 baselines measured on feat/signature-interactions start (aa90c9b + DECISION_REPORT)
 const BASE_CRITICAL_JS_GZ = 4464;    // public/js/main.js + public/js/motion.js

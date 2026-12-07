@@ -31,7 +31,7 @@ const copiedFeedback = lang === 'id' ? 'TERSALIN KE CLIPBOARD!' : 'COPIED TO CLI
     </div>
 
     <div class="w-full lg:w-auto min-w-0 flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap lg:flex-col gap-3 shrink-0">
-      <a data-magnetic class="btn-interactive cta-coral-glow group w-full sm:w-auto lg:w-full min-w-0 inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-xl bg-accent text-on-accent text-sm font-bold hover:opacity-95 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">
+      <a data-magnetic class="btn-interactive cta-coral-glow group w-full sm:w-auto lg:w-full min-w-0 inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-xl bg-accent text-on-accent text-sm font-bold hover:opacity-95 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" data-action="open-email">
         <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
         </svg>
@@ -41,7 +41,7 @@ const copiedFeedback = lang === 'id' ? 'TERSALIN KE CLIPBOARD!' : 'COPIED TO CLI
         </svg>
       </a>
 
-      <button type="button" class="btn-interactive w-full sm:w-auto lg:w-full min-w-0 inline-flex items-center justify-center gap-2 px-3.5 sm:px-6 py-3.5 rounded-xl bg-surface-container-high border border-outline-variant/15 text-on-surface text-sm font-medium hover:bg-surface-bright min-h-[44px] cursor-pointer" onclick="copyEmailAddress(this)" data-copied-text={copiedFeedback} data-original-text={copyEmailText}>
+      <button type="button" class="btn-interactive w-full sm:w-auto lg:w-full min-w-0 inline-flex items-center justify-center gap-2 px-3.5 sm:px-6 py-3.5 rounded-xl bg-surface-container-high border border-outline-variant/15 text-on-surface text-sm font-medium hover:bg-surface-bright min-h-[44px] cursor-pointer" data-action="copy-email" data-copied-text={copiedFeedback} data-original-text={copyEmailText}>
         <svg class="copy-icon-default w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M16 1H4C2.9 1 2 1.9 2 3v14h2V3h12V1zm3 4H8C6.9 5 6 5.9 6 7v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
         </svg>
@@ -65,7 +65,7 @@ const copiedFeedback = lang === 'id' ? 'TERSALIN KE CLIPBOARD!' : 'COPIED TO CLI
           </svg>
         </a>
 
-        <a aria-label="Direct Email" class="btn-interactive p-2.5 rounded bg-surface-container text-on-surface-variant hover:text-primary hover:bg-surface-bright flex items-center justify-center min-h-[44px] min-w-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">
+        <a aria-label="Direct Email" class="btn-interactive p-2.5 rounded bg-surface-container text-on-surface-variant hover:text-primary hover:bg-surface-bright flex items-center justify-center min-h-[44px] min-w-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" data-action="open-email">
           <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
           </svg>

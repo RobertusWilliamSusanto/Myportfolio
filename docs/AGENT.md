@@ -15,10 +15,13 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 | Dev server | `npm run dev` | Runs `astro dev` (local preview with HMR). |
 | Production build | `npm run build` | Runs `astro build` -> emits `dist/index.html`, `dist/en/index.html`, `dist/_astro/*` (~2.2s, exit `0`). |
 | Preview build | `npm run preview` | Runs `astro preview` serving `dist/`. |
-| Typecheck (`.ts`/`.tsx`) | `npm run typecheck` (`npx tsc --noEmit`) | Exit `0` for `src/**/*.ts(x)`. Does **not** check `.astro` files (`@astrojs/check` not installed). |
-| Lint | *Not configured* | Legacy `eslint-config-next` removed in cleanup (`F-003`); Astro ESLint + `@astrojs/check` remain follow-up (`F-006`). |
-| Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` and verifies default adaptive `rich` tier (`0` Lenis/GSAP), `HeroFocusConsole`, filter FLIP/Peek, `CipherPreview`, `ProjectModal` tabs, `CommandPalette`, single footer switch, No-JS SSR, `:has()` hover, and `360..1440px`. |
+| Typecheck (`.astro` + `.ts`/`.tsx`) | `npm run check` (`astro check && tsc --noEmit`) | Exit `0` (`0` errors, `0` warnings, `4` deprecation/unused hints across `36` files). |
+| Lint | `npm run lint` (`eslint src tests scripts`) | Exit `0` (`0` errors, `47` pre-existing warnings via ESLint v10 flat config). |
+| Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` (supports `--url` override) and verifies default adaptive `rich` tier (`0` Lenis/GSAP), `HeroFocusConsole`, filter FLIP/Peek, `CipherPreview`, `ProjectModal` tabs, `CommandPalette`, single footer switch, `[data-action]` email controls, No-JS SSR, `:has()` hover, and `360..1440px`. |
 | Content parity test | `node tests/test-content-parity.mjs` | **Passes** (`exit 0`); dynamically checks 6 projects, 6 certifications, and 15 forbidden terms. |
+| Public visibility test | `node tests/test-public-visibility.mjs` | **Passes** (`exit 0`); verifies `public: false` synthetic filtering in `src/data/visibility.ts` and absence in built `dist/` HTML. |
+| CSP & security header test | `node tests/test-csp.mjs` | **Passes** (`exit 0`); verifies 4-hash CSP parity against `vercel.json`, `0` inline `on*=`, and `0` CSP/console errors on `390`/`1280` ID/EN + functional suite. |
+| Sync CSP script hashes | `npm run csp:update` | Recomputes inline `<script>` SHA-256 hashes from `dist/` and updates `vercel.json` `Content-Security-Policy` `script-src`. Always re-run after modifying inline scripts in `BaseLayout.astro`. |
 | Heading clip test | `node tests/test-heading-clip.mjs` | **Passes** (`exit 0`); verifies 112 viewport/locale/theme/tier cases + `g j p q y` descender probe (`Range` inside clip, `view()` progress `>= 0.999`). |
 | Scroll-timeline test | `node tests/test-scroll-timelines.mjs` | **Passes** (`exit 0`); verifies computed `animationName`/`animationTimeline`, monotonic `0..600..maxY` progression, reduced-motion, Governor `noparallax`, and `lite` reveals post-minify. |
 | No-timeline fallback test | `node tests/test-no-timeline.mjs` | **Passes** (`exit 0`); verifies `rich` tier IO fallback when `CSS.supports('animation-timeline')` is false (`0` hidden reveals, `.timeline-progress-fill` `ratio=1`, `#scroll-progress` `scaleX=1`, `0` errors). |
