@@ -477,6 +477,7 @@ html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-rich-
 }
 
 html[data-perf="rich"] .timeline-progress-fill.revealed {
+  --tw-scale-y: 100%;
   transform: scaleY(1);
 }
 
@@ -498,6 +499,7 @@ html[data-perf="lite"] .timeline-progress-fill {
 }
 
 html[data-perf="lite"] .timeline-progress-fill.revealed {
+  --tw-scale-y: 100%;
   transform: scaleY(1);
 }
 

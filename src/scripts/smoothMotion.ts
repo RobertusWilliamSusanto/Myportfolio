@@ -624,6 +624,10 @@ async function bootMotion(): Promise<void> {
     if (!richBooted) {
       richBooted = true;
       governorLevel = getMotionState().govLevel;
+      if (!supportsCssViewTimeline && !liteBooted) {
+        liteBooted = true;
+        setupLiteChoreography();
+      }
       attachNativeScrollSync();
       bootRichAliveLayer();
     }
