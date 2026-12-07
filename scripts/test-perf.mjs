@@ -71,7 +71,7 @@ async function assertDesktopFullTier(url) {
     const page = await browser.newPage();
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
-    await page.goto(url, { waitUntil: 'networkidle0' });
+    await page.goto(`${url}?perf=full`, { waitUntil: 'networkidle0' });
     await page.waitForFunction(
       () => Boolean(window.__smoothScroll?.getDebugInfo?.().hasLenis),
       { timeout: 6000 }
@@ -231,7 +231,7 @@ async function main() {
   try {
     execFileSync(
       process.execPath,
-      [path.resolve('scripts/measure-scroll.mjs'), '--query', '?perf=rich&fx=2', '--out', tmpFx2],
+      [path.resolve('scripts/measure-scroll.mjs'), '--out', tmpFx2],
       { stdio: 'inherit', env: { ...process.env, CHROME_PATH } }
     );
     assertReportBudgets(JSON.parse(fs.readFileSync(tmpFx2, 'utf8')), '2', 8);
