@@ -6,18 +6,21 @@ export const profile: ProfileData = filterPublicProfile(ProfileSchema.parse(prof
 
 export type Lang = 'id' | 'en';
 
-export function getLocalized(field: any, lang: Lang = 'id'): string {
+export function getLocalized(field: unknown, lang: Lang = 'id'): string {
   if (field === null || field === undefined) return '';
   if (typeof field === 'string') return field;
   if (typeof field === 'object') {
-    if ('value' in field) {
-      return getLocalized(field.value, lang);
+    const obj = field as Record<string, unknown>;
+    if ('value' in obj) {
+      return getLocalized(obj.value, lang);
     }
-    if (lang in field) {
-      return field[lang] || field.id || '';
+    if (lang in obj) {
+      const val = obj[lang];
+      if (typeof val === 'string' && val) return val;
+      return typeof obj.id === 'string' ? obj.id : '';
     }
-    if ('id' in field) {
-      return field.id;
+    if ('id' in obj && typeof obj.id === 'string') {
+      return obj.id;
     }
   }
   return String(field);

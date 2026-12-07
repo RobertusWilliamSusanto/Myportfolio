@@ -301,6 +301,22 @@ Removes unused `gsap@3.15.1`, `lenis@1.3.30`, `data-perf="full"`, `fx=3`, and `?
 
 ---
 
+## PR-4A: Fix LightningCSS `animation-timeline` Shorthand Folding (`fix/scroll-timeline-minify`, ADR-010)
+
+> **Historical Metric Correction (`cc8a6c4` .. `14682dd`):** Earlier `rich` and `lite` scroll benchmarks (from `cc8a6c4` onward under `lightningcss@1.33.0`) were unknowingly measured while Chrome dropped 7 `linear` `animation-timeline` rules (`#hero [data-hero-text]`, `#hero [data-hero-portrait]`, `#experience .timeline-progress-fill`, `#projects [data-parallax-media]`, `#scroll-progress`, and `lite` `.scroll-reveal`/`.timeline-progress-fill`). PR-4A restores all of them cleanly and re-benchmarks on matching 165Hz host (`about:blank` rAF `p50=6.1 ms`, baseline `p95=6.2 ms`, after `p95=6.3 ms`).
+
+| Metric | Baseline `main` (`14682dd`) | Post-PR-4A (`fix/scroll-timeline-minify`) | Delta / Budget |
+| --- | --- | --- | --- |
+| **Inline CSS (`test:motion`)** | `15,414 B` | **`15,478 B`** (`4.3.3` align: `15,441 B`, longhands: `+37 B`) | `+4,712 / +8,192 B` vs `aa90c9b` |
+| **Critical / Deferred JS (`test:motion`)** | `6,970 B` / `26,027 B` | **`6,970 B` / `26,027 B`** | Unchanged |
+| **Mobile Loaded JS (`measure-scroll`)** | `29,416 B` | **`29,416 B`** | `<= 45,000 B` |
+| **4x CPU Scroll p50 / p95 / scrollLoAF / TBT** | `6.1 / 12.1 ms` / `6` / `96 ms` | **`6.1 / 6.2 ms`** / **`5`** / **`174 ms`** | `p95 <= 16.7 ms`, `scrollLoAF <= 8` |
+| **6x CPU Scroll p50 / p95 / scrollLoAF** | `12.0 / 24.2 ms` / `3` | **`6.1 / 18.1 ms`** / **`2`** | `p95 <= 28 ms` |
+| **Mobile Lighthouse 5-Run Median (`/?perf=rich`)** | `94` (`LCP 2,632 ms`, `TBT 6 ms`, `CLS 0.0002`) | **`94`** (`[94,94,94,94,94]`, `LCP 2,632 ms`, `TBT 12 ms`, `CLS 0.0002`, `100/100/100`) | Hard floor `>= 92`, target `>= 94`, `TBT <= 150 ms` |
+| **Desktop Fold Parity (`1280` / `1440`, `scrollY=0`)** | Baseline (`screenshots/baseline-before-pr4a/`) | **`1.1494%` / `1.0215%`** (A1 only: `0.0000%`; compositor AA at `dpr=1`, `0.00px` geometry shift) | `full`: `0.1141%` / `0.1014%` (visual activation); threshold `<= 0.01%` kept |
+
+---
+
 ## PR-4B: Security, Visibility & Quality Gates (`chore/security-quality`, ADR-011)
 
 Replaces 11 inline `onclick=` handlers with delegated `[data-action]` handling (`main.ts`), enforces runtime `public: boolean` filtering (`src/data/visibility.ts`), ships strict hash-pinned HTTP `Content-Security-Policy` + `Permissions-Policy` in `vercel.json` (`tests/test-csp.mjs`), and adds `npm run check`, `npm run lint`, cross-platform `CHROME_PATH` resolution, and `.github/workflows/ci.yml`. Measured on matching 165Hz host (`about:blank` rAF `p50=6.1 ms, p95=6.4 ms`):

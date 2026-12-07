@@ -170,7 +170,7 @@ async function run() {
   const browser = await puppeteer.launch({
     executablePath: CHROME_PATH,
     headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--blink-settings=primaryPointerType=4,primaryHoverType=2']
   });
 
   const mobileVp = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };

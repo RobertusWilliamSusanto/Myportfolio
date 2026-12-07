@@ -44,7 +44,7 @@ export default function YoloDemo({ lang = 'id' }: { lang?: 'id' | 'en' }) {
       setIsDragging(false);
       try {
         (e.target as HTMLElement).releasePointerCapture(e.pointerId);
-      } catch (_) {}
+      } catch {}
     }
   };
 

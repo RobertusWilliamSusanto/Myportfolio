@@ -87,10 +87,10 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
   <!-- Critical Theme, Anti-FOUC & Unified Adaptive Motion Resolver (window.__motion) -->
   <script is:inline>
     (function() {
-      var d = document.documentElement;
+      const d = document.documentElement;
       try {
-        var saved = localStorage.getItem('theme');
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (saved === 'light') {
           d.classList.add('light');
           d.classList.remove('dark');
@@ -100,14 +100,14 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
         } else {
           d.classList.add('dark');
         }
-      } catch (e) {
+      } catch {
         d.classList.add('dark');
       }
 
       // One-time storage migration: legacy localStorage.perf="lite" -> motion="reduced"; drop perf & fx
       try {
-        var m0 = localStorage.getItem('motion');
-        var p0 = localStorage.getItem('perf');
+        const m0 = localStorage.getItem('motion');
+        const p0 = localStorage.getItem('perf');
         if (!m0 && p0 === 'lite') {
           localStorage.setItem('motion', 'reduced');
         } else if (m0 === 'full') {
@@ -115,41 +115,41 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
         }
         if (p0 !== null) localStorage.removeItem('perf');
         if (localStorage.getItem('fx') !== null) localStorage.removeItem('fx');
-      } catch (eMig) {}
+      } catch {}
 
-      var currentState = null;
+      let currentState = null;
 
       function resolve() {
-        var params = new URLSearchParams(window.location.search);
-        var urlPerf = params.get('perf');
-        var urlFx = params.get('fx');
-        var isUrlPerf = urlPerf === 'rich' || urlPerf === 'lite';
-        var isUrlFx = urlFx === '1' || urlFx === '2';
+        const params = new URLSearchParams(window.location.search);
+        const urlPerf = params.get('perf');
+        const urlFx = params.get('fx');
+        const isUrlPerf = urlPerf === 'rich' || urlPerf === 'lite';
+        const isUrlFx = urlFx === '1' || urlFx === '2';
 
-        var storedMotion = null;
+        let storedMotion = null;
         try {
           storedMotion = localStorage.getItem('motion');
-        } catch (eLs) {}
-        var userPref = storedMotion === 'reduced' ? 'reduced' : (storedMotion === 'normal' || storedMotion === 'full' ? 'normal' : 'auto');
+        } catch {}
+        const userPref = storedMotion === 'reduced' ? 'reduced' : (storedMotion === 'normal' || storedMotion === 'full' ? 'normal' : 'auto');
 
-        var osReduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        var saveData = Boolean(
+        const osReduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const saveData = Boolean(
           (navigator.connection && navigator.connection.saveData) ||
           (navigator.mozConnection && navigator.mozConnection.saveData) ||
           (navigator.webkitConnection && navigator.webkitConnection.saveData)
         );
-        var finePointer = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+        const finePointer = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
 
-        var tier = 'rich';
-        var fx = '';
-        var reduceAuto = false;
-        var saveDataAuto = false;
-        var noblur = false;
-        var noparallax = false;
-        var govActive = false;
-        var govLevel = 0;
-        var govDowngraded = false;
-        var reason = 'default';
+        let tier;
+        let fx = '';
+        let reduceAuto = false;
+        let saveDataAuto = false;
+        let noblur = false;
+        let noparallax = false;
+        let govActive = false;
+        let govLevel = 0;
+        let govDowngraded = false;
+        let reason = 'default';
 
         if (isUrlPerf) {
           tier = urlPerf;
@@ -175,8 +175,8 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
           fx = isUrlFx ? urlFx : '2';
           govActive = !isUrlFx;
           if (!isUrlFx) {
-            var govFx = null;
-            var rawGov = 0;
+            let govFx = null;
+            let rawGov = 0;
             try {
               govFx = sessionStorage.getItem('perf_gov_fx');
               rawGov = parseInt(sessionStorage.getItem('perf_gov_level') || '0', 10) || 0;
@@ -188,7 +188,7 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
                 }
                 govFx = null;
               }
-            } catch (eGov) {}
+            } catch {}
             if (govFx === 'lite' || rawGov >= 3) {
               tier = 'lite';
               fx = '';
@@ -258,7 +258,7 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
         if (emit && typeof CustomEvent === 'function') {
           try {
             document.dispatchEvent(new CustomEvent('motion:change', { detail: state }));
-          } catch (eEvt) {}
+          } catch {}
         }
         return state;
       }
@@ -278,14 +278,14 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
             sessionStorage.removeItem('perf_gov_fx');
             sessionStorage.removeItem('perf_gov_level');
             if (window.history && window.history.replaceState && window.location.search) {
-              var u = new URL(window.location.href);
+              const u = new URL(window.location.href);
               if (u.searchParams.has('perf') || u.searchParams.has('fx')) {
                 u.searchParams.delete('perf');
                 u.searchParams.delete('fx');
                 window.history.replaceState(null, '', u.pathname + u.search + u.hash);
               }
             }
-          } catch (eSet) {}
+          } catch {}
           return apply(resolve(), true);
         },
         setGovernor: function(govFx, level, forceDom) {
@@ -297,9 +297,9 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
               sessionStorage.setItem('perf_gov_fx', govFx);
               sessionStorage.setItem('perf_gov_level', String(level));
             }
-          } catch (eSg) {}
+          } catch {}
           if (forceDom) {
-            var next = resolve();
+            const next = resolve();
             if (level <= 0 || !govFx) {
               next.noblur = false;
               next.noparallax = false;
@@ -333,7 +333,7 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
 
       try {
         apply(resolve(), false);
-      } catch (eInit) {
+      } catch {
         d.setAttribute('data-perf', 'lite');
       }
       d.classList.add('js');

@@ -47,7 +47,9 @@ Defined in `src/styles/global.css` (`:root`) for adaptive `rich` motion:
 
 ---
 
-## 4. Unified Adaptive Runtime & Cost-Class Budgeting (`ADR-008`, `ADR-009`)
+## 4. Unified Adaptive Runtime & Cost-Class Budgeting (`ADR-008`, `ADR-009`, `ADR-010`)
+
+> **Correction Note (`ADR-010`):** Under `lightningcss@1.33.0`, CSS shorthand rules using `animation: <name> linear both; animation-timeline: view()/scroll();` were previously folded into invalid syntax and dropped by Chrome across `rich` and `lite` (`cc8a6c4..14682dd`). Rewriting all 12 declarations in `src/styles/motion.css` to longhands, switching Flagship Card 1 wrappers (`src/components/Projects.astro:58,95`) to `overflow-clip`, and using `animation-range: cover` makes every Class C & `lite` timeline active in production (`tests/test-scroll-timelines.mjs`).
 
 Evaluated pre-paint by the single source of truth `window.__motion` in `src/layouts/BaseLayout.astro` (migrating legacy `localStorage.{perf,fx}` and clamping legacy `sessionStorage.perf_gov_fx='3'` -> `'2'`), reconciled across `matchMedia`, `orientationchange`, `pageshow`, and `motion:change` by `src/scripts/smoothMotion.ts`:
 
