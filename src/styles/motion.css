@@ -353,32 +353,43 @@ html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-rich-
 
 @supports (animation-timeline: view()) {
   html[data-perf="lite"]:not([data-motion="reduced"]) .scroll-reveal {
-    animation: lite-view-reveal linear both;
+    animation-name: lite-view-reveal;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0px entry 180px;
   }
 
   html[data-perf="lite"]:not([data-motion="reduced"]) .timeline-progress-fill {
-    animation: lite-timeline-fill linear both;
+    --tw-scale-y: 100%;
+    animation-name: lite-timeline-fill;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0px entry 320px;
   }
 
   /* Pure-CSS scroll-driven entrances in rich (W4 zero JS-added opacity: 0) */
   html[data-perf="rich"][data-fx="1"]:not([data-motion="reduced"]) .scroll-reveal {
-    animation: rich-reveal-clean var(--motion-ease-cinematic) both;
+    animation-name: rich-reveal-clean;
+    animation-timing-function: var(--motion-ease-cinematic);
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0px entry 180px;
   }
 
   html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .scroll-reveal:not(section) {
-    animation: rich-reveal-clean var(--motion-ease-spring-card) both;
+    animation-name: rich-reveal-clean;
+    animation-timing-function: var(--motion-ease-spring-card);
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0px entry 185px;
   }
 
   html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) section#contact.scroll-reveal {
-    animation: rich-reveal-clean var(--motion-ease-spring-card) both;
+    animation-name: rich-reveal-clean;
+    animation-timing-function: var(--motion-ease-spring-card);
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0px entry 185px;
   }
@@ -394,13 +405,17 @@ html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-rich-
   }
 
   html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-heading-inner {
-    animation: fx-mask-up var(--ease-decelerate) both;
+    animation-name: fx-mask-up;
+    animation-timing-function: var(--ease-decelerate);
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0% cover 18%;
   }
 
   html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-kicker-line::after {
-    animation: fx-kicker-draw var(--motion-ease-spring) both;
+    animation-name: fx-kicker-draw;
+    animation-timing-function: var(--motion-ease-spring);
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0px entry 160px;
   }
@@ -410,13 +425,18 @@ html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-rich-
   }
 
   html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #experience .timeline-progress-fill {
-    animation: lite-timeline-fill linear both;
+    --tw-scale-y: 100%;
+    animation-name: lite-timeline-fill;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: --exp-timeline;
     animation-range: entry 15% exit 80%;
   }
 
   html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #projects [data-parallax-media] {
-    animation: rich-parallax-media linear both;
+    animation-name: rich-parallax-media;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: entry 0% exit 100%;
   }
@@ -424,16 +444,25 @@ html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-rich-
 
 @supports (animation-timeline: scroll()) {
   html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #hero [data-hero-text] {
-    animation: rich-hero-text-out linear both;
+    animation-name: rich-hero-text-out;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: scroll(root block);
     animation-range: 24px 680px;
   }
 
   html[data-perf="rich"]:not([data-motion="reduced"]):not([data-rich-noparallax="1"]) #hero [data-hero-portrait] {
-    animation: rich-hero-portrait-out linear both;
+    animation-name: rich-hero-portrait-out;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: scroll(root block);
     animation-range: 24px 680px;
   }
+}
+
+html[data-perf="rich"][data-rich-noparallax="1"] .timeline-progress-fill {
+  --tw-scale-y: 100%;
+  transform: scaleY(1);
 }
 
 html[data-perf="rich"] .timeline-progress-fill.revealed {
@@ -500,7 +529,9 @@ html.modal-scroll-locked {
   }
 
   html:not([data-motion="reduced"]) #scroll-progress {
-    animation: scroll-progress-scale linear both;
+    animation-name: scroll-progress-scale;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: scroll(root block);
   }
 }
@@ -816,6 +847,7 @@ html[data-motion="reduced"] dialog.project-dialog::backdrop {
   transform: none !important;
 }
 html[data-motion="reduced"] .timeline-progress-fill {
+  --tw-scale-y: 100%;
   transform: scaleY(1) !important;
 }
 html[data-motion="reduced"] [data-hero-text],
