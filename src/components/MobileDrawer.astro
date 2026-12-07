@@ -34,7 +34,7 @@ const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID —
               lang="en" 
               hreflang="en" 
               aria-label={switchAria}
-              onclick="if(window.location.hash) this.href = '/en' + window.location.hash"
+              data-action="lang-switch"
             >
               EN
             </a>
@@ -47,7 +47,7 @@ const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID —
               lang="id" 
               hreflang="id" 
               aria-label={switchAria}
-              onclick="if(window.location.hash) this.href = '/' + window.location.hash"
+              data-action="lang-switch"
             >
               ID
             </a>
@@ -76,6 +76,6 @@ const switchAria = lang === 'id' ? 'EN — Switch language to English' : 'ID —
       <span>SEMARANG, ID</span>
       <span class="text-secondary font-medium">{openToWorkText}</span>
     </div>
-    <a class="text-on-surface-variant hover:text-primary font-mono text-xs py-2 min-h-[44px] flex items-center break-all" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" onclick="openDirectEmail(event)">robertuswilliamsusanto@gmail.com</a>
+    <a class="text-on-surface-variant hover:text-primary font-mono text-xs py-2 min-h-[44px] flex items-center break-all" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" data-action="open-email">robertuswilliamsusanto@gmail.com</a>
   </div>
 </div>

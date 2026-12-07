@@ -98,7 +98,7 @@ const scrollCueText = lang === 'id' ? 'Gulir' : 'Explore';
         <button
           type="button"
           class="btn-interactive col-span-2 w-full lg:w-auto min-w-0 inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-surface-container-low/70 hover:bg-surface-container border border-outline-variant/15 text-on-surface-variant hover:text-primary min-h-[44px] cursor-pointer"
-          onclick="copyEmailAddress(this)"
+          data-action="copy-email"
           aria-label={copyEmailAria}
           data-copied-text={copiedFeedback}
         >

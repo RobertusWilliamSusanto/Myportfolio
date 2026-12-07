@@ -218,11 +218,14 @@ async function testPage(pageUrl, lang) {
   console.log(`  ✓ [${lang}] ProjectModal tabs, open dialog & Escape close functional`);
 
   // 4. Copy email button functional
-  const emailBtn = await page.$('button[onclick*="copyEmailAddress"]');
-  if (emailBtn) {
-    await emailBtn.click();
-    console.log(`  ✓ [${lang}] Copy email button functional`);
-  }
+  const emailBtn = await page.$('button[data-action="copy-email"]');
+  if (!emailBtn) throw new Error(`[${lang}] Copy email button missing`);
+  await emailBtn.click();
+  await page.waitForFunction(
+    () => Boolean(document.getElementById('clipboard-live')?.textContent?.includes('robertuswilliamsusanto@gmail.com')),
+    { timeout: 2500 }
+  );
+  console.log(`  ✓ [${lang}] Copy email button functional`);
 
   // 5. Lazy Command Palette opens via Ctrl+K / button, navigates with ArrowDown, closes via Escape
   const cmdBtn = await page.$('#cmd-palette-open');
