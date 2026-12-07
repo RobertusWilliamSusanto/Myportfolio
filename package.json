@@ -28,11 +28,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "4.3.3",
     "@types/node": "^20",
     "lighthouse": "^13.5.0",
     "puppeteer-core": "^25.14.0",
-    "tailwindcss": "^4",
+    "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
 }
