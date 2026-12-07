@@ -20,6 +20,7 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 | Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` and verifies default adaptive `rich` tier (`0` Lenis/GSAP), `HeroFocusConsole`, filter FLIP/Peek, `CipherPreview`, `ProjectModal` tabs, `CommandPalette`, single footer switch, No-JS SSR, `:has()` hover, and `360..1440px`. |
 | Content parity test | `node tests/test-content-parity.mjs` | **Passes** (`exit 0`); dynamically checks 6 projects, 6 certifications, and 15 forbidden terms. |
 | Heading clip test | `node tests/test-heading-clip.mjs` | **Passes** (`exit 0`); verifies 112 viewport/locale/theme/tier cases + `g j p q y` descender probe (`Range` inside clip, `view()` progress `>= 0.999`). |
+| Scroll-timeline test | `node tests/test-scroll-timelines.mjs` | **Passes** (`exit 0`); verifies computed `animationName`/`animationTimeline`, monotonic `0..600..maxY` progression, reduced-motion, Governor `noparallax`, and `lite` reveals post-minify. |
 | No-timeline fallback test | `node tests/test-no-timeline.mjs` | **Passes** (`exit 0`); verifies `rich` tier IO fallback when `CSS.supports('animation-timeline')` is false (`0` hidden reveals, `.timeline-progress-fill` `ratio=1`, `#scroll-progress` `scaleX=1`, `0` errors). |
 | Tier matrix test | `node tests/test-motion-matrix.mjs` | **Passes** (`exit 0`); verifies pre-paint vs runtime `window.__motion` resolution, legacy storage/`?perf=full`/`?fx=3` cleanup, and live `matchMedia`. |
 | Motion & budget gate | `npm run test:motion` | **Passes** (`exit 0`); asserts tiered JS/CSS gzip deltas (`Critical JS 6,970 B`, `Deferred JS 26,027 B` / tightened `+8,192 B` cap), `afterLcp` chunk order, compositor CSS, `4x-CPU TBT < 320 ms`, and `prefers-reduced-motion`. |
@@ -40,7 +41,7 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 - `astro@7.4.1` (`output: 'static'`, `build.inlineStylesheets: 'always'`, i18n `id`/`en`)
 - `@astrojs/preact@6.1.0` + `preact@11.0.1` (`jsxImportSource: "preact"` in `tsconfig.json`)
 - CSS `animation-timeline: view()/scroll()` + `setupLiteChoreography()` IO fallback + native `Element.animate()` WAAPI (`src/lib/lazyMotion.ts`)
-- `tailwindcss@4.2.1` + `@tailwindcss/vite@4.3.3`
+- `tailwindcss@4.3.3` + `@tailwindcss/vite@4.3.3`
 - `zod@4.6.7` + `typescript@5.9.3` (`extends: "astro/tsconfigs/strict"`)
 
 ---
