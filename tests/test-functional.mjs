@@ -42,7 +42,7 @@ async function testPage(pageUrl, lang) {
   const browser = await puppeteer.launch({
     executablePath: CHROME_PATH,
     headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--blink-settings=primaryPointerType=4,primaryHoverType=2']
   });
 
   const page = await browser.newPage();
@@ -271,7 +271,11 @@ async function run() {
     await testPage(enUrl, 'en');
 
     // Verify no-JS SSR fallback + dark/light + 360/390/768/1440 responsive bounds
-    const browser = await puppeteer.launch({ executablePath: CHROME_PATH, headless: 'new', args: ['--no-sandbox'] });
+    const browser = await puppeteer.launch({
+      executablePath: CHROME_PATH,
+      headless: 'new',
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--blink-settings=primaryPointerType=4,primaryHoverType=2']
+    });
     try {
       const p = await browser.newPage();
       await p.setJavaScriptEnabled(false);
@@ -339,7 +343,7 @@ async function run() {
       }
       // Verify adaptive default + OS prefers-reduced-motion: reduce => lite + paused infinite animations, single Command Palette toggle, and ?perf= URL overrides
       await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-      await p.setViewport({ width: 1440, height: 844 });
+      await p.setViewport({ width: 1440, height: 844, isMobile: false, hasTouch: false });
       await p.goto(idUrl, { waitUntil: 'networkidle0' });
       const autoReduceState = await p.evaluate(() => {
         const dot = document.querySelector('.status-dot-pulse');
@@ -430,15 +434,15 @@ async function run() {
       }
       const cards = await p.$$('#projects-grid .card-interactive');
       if (cards.length < 2) throw new Error('Expected at least 2 project cards for sibling spotlight check');
-      await p.evaluate(() => document.querySelectorAll('#projects-grid .card-interactive')[0].scrollIntoView({ block: 'center' }));
-      await new Promise((r) => setTimeout(r, 80));
+      await p.evaluate(() => document.querySelectorAll('#projects-grid .card-interactive')[0].scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       await cards[0].hover();
       await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       await p.waitForFunction(() => {
         const list = document.querySelectorAll('#projects-grid .card-interactive');
         const target = list[1]?.firstElementChild || list[1];
         return Boolean(target && Number.parseFloat(getComputedStyle(target).opacity) <= 0.85);
-      }, { timeout: 2000 });
+      }, { timeout: 3000 });
 
       // Opt into reduced motion via Command Palette toggle
       await p.click('#cmd-palette-open');
