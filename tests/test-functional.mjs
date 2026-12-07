@@ -249,9 +249,11 @@ async function testPage(pageUrl, lang) {
 
 async function run() {
   console.log('=== RUNNING FUNCTIONAL INTERACTIVITY TESTS ===');
-  const srv = await startServer(4177);
-  const idUrl = 'http://127.0.0.1:4177/';
-  const enUrl = 'http://127.0.0.1:4177/en';
+  const urlIdx = process.argv.indexOf('--url');
+  const externalUrl = urlIdx !== -1 && process.argv[urlIdx + 1] ? process.argv[urlIdx + 1].replace(/\/$/, '') : null;
+  const srv = externalUrl ? null : await startServer(4177);
+  const idUrl = `${externalUrl || 'http://127.0.0.1:4177'}/`;
+  const enUrl = `${externalUrl || 'http://127.0.0.1:4177'}/en`;
 
   try {
     await testPage(idUrl, 'id');
@@ -708,7 +710,7 @@ async function run() {
     }
     console.log('ALL FUNCTIONAL TESTS PASSED!');
   } finally {
-    srv.close();
+    srv?.close();
   }
 }
 

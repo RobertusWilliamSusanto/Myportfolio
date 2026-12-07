@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node tests/test-functional.mjs && node tests/test-content-parity.mjs",
     "test:motion": "node tests/test-motion-budgets.mjs",
-    "test:perf": "node scripts/test-perf.mjs"
+    "test:perf": "node scripts/test-perf.mjs",
+    "csp:update": "node scripts/update-csp.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.0",
