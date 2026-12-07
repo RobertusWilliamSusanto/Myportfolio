@@ -15,8 +15,8 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 | Dev server | `npm run dev` | Runs `astro dev` (local preview with HMR). |
 | Production build | `npm run build` | Runs `astro build` -> emits `dist/index.html`, `dist/en/index.html`, `dist/_astro/*` (~2.2s, exit `0`). |
 | Preview build | `npm run preview` | Runs `astro preview` serving `dist/`. |
-| Typecheck (`.astro` + `.ts`/`.tsx`) | `npm run check` (`astro check && tsc --noEmit`) | Exit `0` (`0` errors, `0` warnings, `4` deprecation/unused hints across `36` files). |
-| Lint | `npm run lint` (`eslint src tests scripts`) | Exit `0` (`0` errors, `47` pre-existing warnings via ESLint v10 flat config). |
+| Typecheck (`.astro` + `.ts`/`.tsx`) | `npm run check` (`astro check && tsc --noEmit`) | Exit `0` (`0` errors, `0` warnings, `1` intentional `execCommand` fallback hint across `36` files). |
+| Lint | `npm run lint` (`eslint --max-warnings=0 src tests scripts`) | Exit `0` (`0` errors, `0` warnings via ESLint v10 flat config). |
 | Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` (supports `--url` override) and verifies default adaptive `rich` tier (`0` Lenis/GSAP), `HeroFocusConsole`, filter FLIP/Peek, `CipherPreview`, `ProjectModal` tabs, `CommandPalette`, single footer switch, `[data-action]` email controls, No-JS SSR, `:has()` hover, and `360..1440px`. |
 | Content parity test | `node tests/test-content-parity.mjs` | **Passes** (`exit 0`); dynamically checks 6 projects, 6 certifications, and 15 forbidden terms. |
 | Public visibility test | `node tests/test-public-visibility.mjs` | **Passes** (`exit 0`); verifies `public: false` synthetic filtering in `src/data/visibility.ts` and absence in built `dist/` HTML. |

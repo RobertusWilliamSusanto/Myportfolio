@@ -210,8 +210,8 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 | `tests/test-csp.mjs` | Puppeteer + Chrome + local header server | Verifies HTTP CSP/security headers, 4 SHA-256 script-hash parity, zero `on*=`, and 0 CSP/console errors across `390`/`1280` `/` & `/en` + full functional flows | **Passing** (exit `0`) |
 | `scripts/run-quality-gate.mjs` | Puppeteer + Lighthouse | 5-run mobile Lighthouse (`--query ?perf=rich`) + console error gate on `localhost:4175` | **Passing** (exit `0`, median `94`, `TBT 9 ms`) |
 | `scripts/desktop-parity.mjs` | Puppeteer + zlib | Pixel parity check on `1280` & `1440` (`fold`+`full`, deterministic infinite-animation freezer, `<= 0.01%`) | **Passing** (exit `0`, `0%`) |
-| `npm run check` (`astro check && tsc --noEmit`) | `@astrojs/check` + TypeScript | Checks `.astro`, `.ts`, and `.tsx` diagnostics across `36` files | **Passing** (exit `0`, `0` errors) |
-| `npm run lint` (`eslint src tests scripts`) | ESLint v10 Flat Config | Lints `src`, `tests`, and `scripts` (`.ts`, `.tsx`, `.astro`, `.mjs`, `.js`) | **Passing** (exit `0`, `0` errors, `47` pre-existing warnings) |
+| `npm run check` (`astro check && tsc --noEmit`) | `@astrojs/check` + TypeScript | Checks `.astro`, `.ts`, and `.tsx` diagnostics across `36` files | **Passing** (exit `0`, `0` errors, `0` warnings, `1` legacy hint) |
+| `npm run lint` (`eslint --max-warnings=0 src tests scripts`) | ESLint v10 Flat Config | Lints `src`, `tests`, and `scripts` (`.ts`, `.tsx`, `.astro`, `.mjs`, `.js`) | **Passing** (exit `0`, `0` errors, `0` warnings) |
 | `.github/workflows/ci.yml` | GitHub Actions (`ubuntu-latest`, Node 24) | Runs `check`, `lint`, `build`, `npm test`, `heading-clip`, `no-timeline`, `motion-matrix`, `public-visibility`, `csp`, and conditional `scroll-timelines` using `CHROME_PATH` | **Configured** *(cloud run unverified until push)* |
 
 ---
@@ -302,7 +302,7 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 
 | Risk / Debt | Audit Finding IDs | Summary |
 | --- | --- | --- |
-| Pre-existing ESLint warnings & unverified first CI run | `F-006` (mitigated), `F-012` (mitigated) | `npm run check` (`0` errors) and `npm run lint` (`0` errors) configured with `.github/workflows/ci.yml`; `47` pre-existing warnings remain (no-intervention rule): `BaseLayout.astro` (`30` `no-var`, `8` unused catch vars, `1` `no-useless-assignment`), `scripts/capture-viewports.js` (`3` `no-require-imports`), `Navbar.astro` (`1` `targetLang` unused), `profile.ts` (`1` `any`), `env.d.ts` (`1` `triple-slash-reference`), `CipherPreview.tsx` (`1` `no-useless-assignment`), `YoloDemo.tsx` (`1` `_`). |
+| CI pipeline & zero-warning lint enforcement | `F-006` (resolved), `F-012` (mitigated) | `npm run check` (`0` errors, `0` warnings) and `npm run lint` (`eslint --max-warnings=0`, `0` errors, `0` warnings) enforced with `.github/workflows/ci.yml` (`F-012` full verification awaits cloud push). |
 | Unused legacy files & inline section copy | `F-003`, `F-007` (mitigated) | `public` flag filtering enforced (`src/data/visibility.ts`), but some sections still inline copy and legacy root files remain. |
 | `style-src 'unsafe-inline'` CSP trade-off | `F-010` (mitigated) | HTTP CSP (`script-src` hashes, `script-src-attr 'none'`, `Permissions-Policy`) enforced in `vercel.json`; `style-src 'unsafe-inline'` kept for Astro `inlineStylesheets: 'always'` + Preact `style={}` until styles are extracted or nonce-wired. |
 
