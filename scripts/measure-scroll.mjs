@@ -29,7 +29,6 @@ const BUDGETS = {
   p95FrameTime4xMs: 16.7,
   p95FrameTime6xMs: 28,
   scrollLoafCount4xMax: 8,
-  scrollLoafCount4xFx3Max: 10,
   totalLoafCount4xMax: 14,
   clsMax: 0.05,
   tbt4xMaxMs: 500,
@@ -666,8 +665,8 @@ async function main() {
       `ScrollTriggers=${cpu4x.env.smoothScrollDebug?.scrollTriggers ?? 'n/a'} | Idle rAF/s=${cpu4x.scrollFrames.idleRafPerSec} | ` +
       `aliveAfterLoad=${cpu4x.env.aliveAfterLoadMs ?? 'n/a'}ms | GPU=${cpu4x.env.gpu?.webglRenderer || 'unknown'}`
     );
-    const loafMaxAllowed = cpu4x.env.dataFx === '3' ? BUDGETS.scrollLoafCount4xFx3Max : BUDGETS.scrollLoafCount4xMax;
-    const totalLoafMaxAllowed = cpu4x.env.dataFx === '3' ? 18 : BUDGETS.totalLoafCount4xMax;
+    const loafMaxAllowed = BUDGETS.scrollLoafCount4xMax;
+    const totalLoafMaxAllowed = BUDGETS.totalLoafCount4xMax;
     console.log(
       `4x CPU: p50=${cpu4x.scrollFrames.p50Ms}ms | p95=${cpu4x.scrollFrames.p95Ms}ms (<=${BUDGETS.p95FrameTime4xMs}) | max=${cpu4x.scrollFrames.maxMs}ms | ` +
       `scrollLoAF=${cpu4x.mainThread.scrollLoafCount} (<=${loafMaxAllowed}) | totalLoAF=${cpu4x.mainThread.loafCount} (<=${totalLoafMaxAllowed}, max ${cpu4x.mainThread.maxLoafMs}ms) | TBT=${cpu4x.mainThread.tbtMs}ms (postLoad=${cpu4x.mainThread.postLoadTbtMs}ms) | CLS=${cpu4x.mainThread.cls}`

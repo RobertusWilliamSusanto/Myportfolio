@@ -17,9 +17,9 @@ const BASE_CSS_AA90C9B_GZ = 10766;
 const BASE_CSS_ACF6C6B_GZ = 9645;
 
 const MAX_NEW_CRITICAL_JS_GZ = 5 * 1024;  // 5120 B (includes spotlight, tilt & magnetic CTA)
-const MAX_NEW_DEFERRED_JS_GZ = 76 * 1024; // 77824 B (includes lazy GSAP + ScrollTrigger + Lenis)
+const MAX_NEW_DEFERRED_JS_GZ = 8 * 1024;  // 8192 B (6242 B measured after gsap/lenis removal + 1950 B headroom <= 2000 B)
 const MAX_NEW_CSS_GZ = 8 * 1024;          // 8192 B
-const MAX_4X_CPU_TBT_MS = 320;            // hard cap under 4x CPU with GSAP + Lenis + blur reveal
+const MAX_4X_CPU_TBT_MS = 320;            // hard cap under 4x CPU (post-PR3 adaptive rich)
 
 const MIME = {
   '.html': 'text/html; charset=UTF-8',
@@ -178,7 +178,7 @@ async function assertNetworkOrderReducedMotionAnd4xCpu(sizes) {
       };
     });
     if (!reducedRes.hasReducedAttr) throw new Error('Expected html[data-motion="reduced"] when localStorage motion=reduced');
-    if (reducedRes.hasLenisClass || reducedRes.hasGsapReady) throw new Error(`Expected Lenis & GSAP inactive under reduced mode: ${JSON.stringify(reducedRes)}`);
+    if (reducedRes.hasLenisClass || reducedRes.hasGsapReady) throw new Error(`Expected inactive scroll-engine artifacts under reduced mode: ${JSON.stringify(reducedRes)}`);
     if (reducedRes.hiddenSections > 0) throw new Error(`${reducedRes.hiddenSections} .scroll-reveal elements were hidden/transformed under reduced-motion`);
     if (reducedRes.activeAnimations.length > 0) throw new Error(`Animations still running under reduced-motion: ${JSON.stringify(reducedRes.activeAnimations)}`);
     if (reducedRes.pulseDisplay !== 'none') throw new Error(`Status pulse ::after not disabled under reduced-motion: ${reducedRes.pulseDisplay}`);
@@ -210,7 +210,7 @@ async function assertNetworkOrderReducedMotionAnd4xCpu(sizes) {
         .map((r) => ({ name: r.name.split('/').pop(), start: Math.round(r.startTime), lcp: Math.round(window.__lcp), afterLcp: r.startTime >= window.__lcp }))
     );
 
-    const nativeSmoothChunks = /^(BaseLayout|hoisted|smoothMotion|gsap|ScrollTrigger|lenis)/i;
+    const nativeSmoothChunks = /^(BaseLayout|hoisted|smoothMotion)/i;
     const earlyIslands = eagerLoadScripts.filter((s) => !s.afterLcp && !nativeSmoothChunks.test(s.name || ''));
     if (earlyIslands.length > 0) {
       throw new Error(`Deferred Preact island chunk(s) loaded BEFORE LCP: ${JSON.stringify(earlyIslands)}`);

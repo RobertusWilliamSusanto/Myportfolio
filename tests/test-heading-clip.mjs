@@ -59,7 +59,7 @@ const VIEWPORTS = [
 
 const LOCALES = ['/', '/en'];
 const THEMES = ['dark', 'light'];
-const MODES = ['', '?perf=rich&fx=1', '?perf=rich&fx=2', '?perf=rich&fx=3', '?perf=lite', '?perf=full'];
+const MODES = ['', '?perf=rich&fx=1', '?perf=rich&fx=2', '?perf=lite'];
 
 async function inspectHeadingsInPage(page, phaseLabel) {
   return page.evaluate((phase) => {
@@ -349,7 +349,7 @@ async function run() {
           isMobile: vp.isMobile,
           hasTouch: vp.hasTouch
         });
-        for (const fxMode of ['?perf=rich&fx=2', '?perf=rich&fx=3']) {
+        for (const fxMode of ['?perf=rich&fx=2']) {
           await page.evaluate(() => localStorage.setItem('theme', 'dark'));
           await page.goto(`${baseUrl}/${fxMode}`, { waitUntil: 'load' });
           await page.evaluate(() => document.fonts.ready);

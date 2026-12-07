@@ -61,7 +61,7 @@ function startDistServer() {
   });
 }
 
-async function assertDesktopFullTier(url) {
+async function assertDesktopRichTier(url) {
   const browser = await puppeteer.launch({
     executablePath: CHROME_PATH,
     headless: 'new',
@@ -71,20 +71,27 @@ async function assertDesktopFullTier(url) {
     const page = await browser.newPage();
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
-    await page.goto(`${url}?perf=full`, { waitUntil: 'networkidle0' });
+    await page.goto(url, { waitUntil: 'networkidle0' });
     await page.waitForFunction(
-      () => Boolean(window.__smoothScroll?.getDebugInfo?.().hasLenis),
+      () =>
+        document.documentElement.getAttribute('data-perf') === 'rich' &&
+        Boolean(window.__smoothScroll?.getDebugInfo?.()),
       { timeout: 6000 }
     );
     const info = await page.evaluate(() => ({
       dataPerf: document.documentElement.getAttribute('data-perf'),
       debug: window.__smoothScroll?.getDebugInfo?.() || null
     }));
-    if (info.dataPerf !== 'full' || !info.debug?.hasLenis || !(info.debug?.scrollTriggers > 0)) {
-      throw new Error(`Desktop full-tier check failed: ${JSON.stringify(info)}`);
+    if (
+      info.dataPerf !== 'rich' ||
+      info.debug?.fx !== '2' ||
+      info.debug?.hasLenis ||
+      info.debug?.scrollTriggers !== 0
+    ) {
+      throw new Error(`Desktop rich-tier check failed: ${JSON.stringify(info)}`);
     }
     console.log(
-      `Desktop [1440x900]: tier=${info.dataPerf} | Lenis=${info.debug.hasLenis} | ScrollTriggers=${info.debug.scrollTriggers} ✓`
+      `Desktop [1440x900]: tier=${info.dataPerf} fx=${info.debug.fx} | Lenis=${info.debug.hasLenis} | ScrollTriggers=${info.debug.scrollTriggers} ✓`
     );
   } finally {
     await browser.close();
@@ -98,30 +105,7 @@ async function assertGovernorDowngrade(url) {
     args: ['--no-sandbox', '--disable-setuid-sandbox']
   });
   try {
-    // 1. Test full 3 -> 2 -> 1 -> lite downgrade ladder on ?perf=rich&fx=3
-    const p3 = await browser.newPage();
-    await p3.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
-    await p3.setViewport({ width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
-    await p3.goto(`${url}?perf=rich&fx=3`, { waitUntil: 'networkidle0' });
-    await p3.waitForFunction(() => Boolean(window.__smoothScroll?.stepGovernorDowngrade && window.__aliveReadyMs), { timeout: 5000 });
-
-    const fxStart = await p3.evaluate(() => document.documentElement.getAttribute('data-fx'));
-    await p3.evaluate(() => window.__smoothScroll.stepGovernorDowngrade());
-    const fxStep2 = await p3.evaluate(() => document.documentElement.getAttribute('data-fx'));
-    await p3.evaluate(() => window.__smoothScroll.stepGovernorDowngrade());
-    const fxStep1 = await p3.evaluate(() => document.documentElement.getAttribute('data-fx'));
-    await p3.evaluate(() => window.__smoothScroll.stepGovernorDowngrade());
-    const tierStepLite = await p3.evaluate(() => ({
-      tier: document.documentElement.getAttribute('data-perf'),
-      govFx: sessionStorage.getItem('perf_gov_fx')
-    }));
-    await p3.close();
-
-    if (fxStart !== '3' || fxStep2 !== '2' || fxStep1 !== '1' || tierStepLite.tier !== 'lite' || tierStepLite.govFx !== 'lite') {
-      throw new Error(`Governor 3->2->1->lite ladder failed: ${JSON.stringify({ fxStart, fxStep2, fxStep1, tierStepLite })}`);
-    }
-
-    // 2. Test auto-mode sessionStorage persistence across reload without flapping
+    // Test default adaptive fx=2 -> fx=1 -> lite ladder + sessionStorage persistence across reload without flapping
     const page = await browser.newPage();
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
@@ -151,7 +135,7 @@ async function assertGovernorDowngrade(url) {
     if (fxTo1 !== '1' || toLite !== 'lite' || persisted.tier !== 'lite' || persisted.govFx !== 'lite') {
       throw new Error(`Auto governor persistence failed: fxTo1=${fxTo1}, toLite=${toLite}, persisted=${JSON.stringify(persisted)}`);
     }
-    console.log('Governor downgrade [3 -> 2 -> 1 -> lite + sessionStorage persisted without flapping]: ✓');
+    console.log('Governor downgrade [fx=2 -> 1 -> lite + sessionStorage persisted without flapping]: ✓');
   } finally {
     await browser.close();
   }
@@ -221,10 +205,9 @@ async function main() {
   const { srv, port } = await startDistServer();
   const baseUrl = `http://127.0.0.1:${port}/`;
   const tmpFx2 = path.join(os.tmpdir(), `myportfolio-test-perf-fx2-${process.pid}.json`);
-  const tmpFx3 = path.join(os.tmpdir(), `myportfolio-test-perf-fx3-${process.pid}.json`);
 
   try {
-    await assertDesktopFullTier(baseUrl);
+    await assertDesktopRichTier(baseUrl);
     await assertGovernorDowngrade(baseUrl);
   } finally {
     srv.close();
@@ -238,17 +221,9 @@ async function main() {
     );
     assertReportBudgets(JSON.parse(fs.readFileSync(tmpFx2, 'utf8')), '2', 8);
 
-    execFileSync(
-      process.execPath,
-      [path.resolve('scripts/measure-scroll.mjs'), '--query', '?perf=rich&fx=3', '--out', tmpFx3],
-      { stdio: 'inherit', env: { ...process.env, CHROME_PATH } }
-    );
-    assertReportBudgets(JSON.parse(fs.readFileSync(tmpFx3, 'utf8')), '3', 10);
-
     console.log('ALL PERF REGRESSION GUARDS PASSED!');
   } finally {
     if (fs.existsSync(tmpFx2)) fs.unlinkSync(tmpFx2);
-    if (fs.existsSync(tmpFx3)) fs.unlinkSync(tmpFx3);
   }
 }
 

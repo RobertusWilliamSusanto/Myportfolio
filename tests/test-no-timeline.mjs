@@ -119,16 +119,21 @@ async function run() {
         });
 
         await page.goto(`${baseUrl}${locale}`, { waitUntil: 'networkidle0' });
+        await page.waitForFunction(() => Boolean(window.__smoothScroll), { timeout: 4000 });
         await page.evaluate(() => document.fonts.ready);
-        await new Promise((r) => setTimeout(r, 700));
+        await new Promise((r) => setTimeout(r, 500));
 
         const maxY = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-        for (let y = 0; y <= maxY; y += 350) {
+        for (let y = 0; y <= maxY; y += 300) {
           await page.evaluate((yy) => window.scrollTo(0, yy), y);
-          await new Promise((r) => setTimeout(r, 60));
+          await new Promise((r) => setTimeout(r, 80));
         }
         await page.evaluate((yy) => window.scrollTo(0, yy), maxY);
-        await new Promise((r) => setTimeout(r, 650));
+        await page.waitForFunction(() => {
+          const el = document.querySelector('.timeline-progress-fill');
+          const p = el?.parentElement;
+          return el && p && p.getBoundingClientRect().height > 0 && el.getBoundingClientRect().height / p.getBoundingClientRect().height >= 0.99;
+        }, { timeout: 1500 }).catch(() => {});
 
         const res = await page.evaluate(() => {
           const hiddenReveals = Array.from(document.querySelectorAll('.scroll-reveal')).filter(
