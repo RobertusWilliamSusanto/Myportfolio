@@ -2,7 +2,7 @@
 
 ## 1. Purpose & Scope
 
-This repository hosts the active **Astro + Preact + Tailwind CSS v4** static portfolio site, its bilingual (`id`/`en`) data pipeline (`src/data/projectCatalog.ts`), 5 selectively hydrated Preact islands, adaptive tiered motion (`full` = Lenis + GSAP ScrollTrigger on desktop; `lite` = native scroll + CSS `animation-timeline: view()` / WAAPI on mobile & reduced-motion), and static deployment on Vercel.
+This repository hosts the active **Astro + Preact + Tailwind CSS v4** static portfolio site, its bilingual (`id`/`en`) data pipeline (`src/data/projectCatalog.ts`), 5 selectively hydrated Preact islands, unified adaptive motion (`window.__motion` in `BaseLayout.astro`: default `rich` `fx=2` with native scroll + CSS `animation-timeline: view()`/`scroll()` + capability-gated pointer effects + scroll Governor, automatic `lite` on `prefers-reduced-motion` / `Save-Data`, and developer-only `?perf=full` Lenis + GSAP ScrollTrigger), and static deployment on Vercel.
 
 ---
 
@@ -37,14 +37,14 @@ flowchart LR
     Schema["src/data/schema.ts"] --> Data
     Data --> AstroPages["src/pages/{index,en/index}.astro"]
     MainPage["src/components/MainPage.astro"] --> AstroPages
-    CSS["src/styles/{global,motion}.css"] -->|"Tailwind v4 Vite"| InlineCSS["Inlined CSS (~48.8 KB)"]
+    CSS["src/styles/{global,motion}.css"] -->|"Tailwind v4 Vite"| InlineCSS["Inlined CSS (~83.6 KB raw / ~15.7 KB gz)"]
     InlineCSS --> DistHTML["dist/index.html & dist/en/index.html"]
     Islands["src/islands/{ProjectFilter,ProjectModal,YoloDemo}.tsx"] -->|"Preact JS chunks"| DistAstro["dist/_astro/*.js"]
-    Public["public/{fonts,images,js,CV.pdf,robots.txt,sitemap.xml}"] -->|"Copied verbatim"| DistStatic["dist/{fonts,images,js,...}"]
+    Public["public/{fonts,images,CV.pdf,robots.txt,sitemap.xml}"] -->|"Copied verbatim"| DistStatic["dist/{fonts,images,...}"]
   end
 
   subgraph Browser["Client Browser"]
-    DistHTML -->|"Inline script"| Theme["Theme + data-perf ('full'|'lite')"]
+    DistHTML -->|"Inline script"| Theme["Theme + window.__motion ('rich'|'lite'|'full')"]
     DistHTML -->|"Vite module"| HashedJS["/_astro/*.js (main, motion, smoothMotion, cmdLoader)"]
     DistAstro -->|"client:visible / client:idle"| Hydration["Preact Island Hydration"]
     Hydration -->|"data-active-filter / data-project-trigger"| DOM["Static Project Cards & <dialog>"]
@@ -69,13 +69,13 @@ flowchart LR
 | `src/components/` | 16 zero-JS `.astro` sections/partials (incl. `ProjectPeek.astro`, `ArchitectureStrip.astro`) + `MainPage.astro` + `ChatbotMount.astro` | Imported by `MainPage.astro`, `Navbar.astro`, `Projects.astro` |
 | `src/islands/` | 5 Preact `.tsx` interactive islands (`HeroFocusConsole`, `ProjectFilter`, `CipherPreview`, `YoloDemo`, `ProjectModal`) | Hydrated in `Hero.astro`, `Projects.astro`, and `MainPage.astro` |
 | `src/scripts/` | Vite-hashed client controllers (`main.ts`, `motion.ts`, `smoothMotion.ts`, `commandPaletteLoader.ts`) | Bundled into `dist/_astro/*.js` with immutable hashes |
-| `src/lib/` | Cached utilities (`lazyMotion.ts`, `commandPalette.ts`) | Native WAAPI micro-animations & cached command palette `<dialog>` |
+| `src/lib/` | Cached utilities (`lazyMotion.ts`, `commandPalette.ts`, `aliveMotion.ts`, `fxDebugHud.ts`) | Native WAAPI micro-animations, cached command palette, adaptive FX runtime & dev HUD |
 | `src/data/` | `profile.json`, `schema.ts` (Zod), `profile.ts` (`ProfileSchema.parse`, `getLocalized`), `projectCatalog.ts` (`getPublicProjectCatalog`) | Imported by `BaseLayout`, `Hero`, `Projects`, `Experience`, `Skills`, `Education`, `MainPage` |
 | `src/styles/` | `global.css` (Tailwind v4 + `@font-face` + `@theme` tokens), `motion.css` (animations + filter rules) | `global.css` imported by `BaseLayout.astro` |
 | `public/` | Static assets copied directly to `dist/`: `fonts/`, `images/`, `CV.pdf`, `robots.txt`, `sitemap.xml`, `favicon.ico`, plus fallback photos (`profile.png`, `project-ai.jpg`, `Kriptografi.jpg`, `project-todo.jpg`) | Served from `/` by Astro & Vercel |
 | `api/` | `api/README.md` reserving future Vercel serverless functions (e.g., AI chatbot) | Reserved; no active `.ts`/`.js` endpoints |
 | `docs/` | Technical documentation (`AGENT.md`, `ARCHITECTURE.md`, `AUDIT_REPORT.md`, `DECISION_REPORT.md`, `ANIMATION_INVENTORY.md`, `PERF_REPORT.md`, `REAL_DEVICE_CHECKLIST.md`) | Human & AI onboarding/audit docs; zero runtime coupling |
-| `tests/` | `test-functional.mjs`, `test-content-parity.mjs`, `test-motion-budgets.mjs` (`npm run test:motion`), fixtures & allowlist | Executed via `npm test` and `npm run test:motion` |
+| `tests/` | `test-functional.mjs`, `test-content-parity.mjs`, `test-motion-budgets.mjs` (`npm run test:motion`), `test-heading-clip.mjs`, `test-motion-matrix.mjs`, fixtures & allowlist | Executed via `npm test`, `npm run test:motion`, and node runners |
 | `scripts/` | QA & perf scripts (`run-quality-gate.mjs`, `measure-scroll.mjs`, `test-perf.mjs`, `desktop-parity.mjs`, `run-gate.mjs`, `verify-final.mjs`) | Wired via `npm run test:perf` + CLI gates |
 | `dist/`, `.astro/`, `screenshots/` | Generated build outputs, Astro cache, and local screenshots (gitignored) | Generated locally |
 
@@ -103,10 +103,10 @@ flowchart LR
   - `YoloDemo.tsx` (`client:visible` in `Projects.astro`): Interactive drag/keyboard (`ArrowLeft`/`ArrowRight`) comparison slider using `clipPath: inset(0 0 0 ${sliderPos}%)` over two responsive `<picture>` layers (`480w`/`800w`/`1200w` AVIF/WebP; `project-ai.jpg` only as non-modern fallback).
   - `ProjectModal.tsx` (`client:idle` in `MainPage.astro`, receives slim `triggerIds` prop only and reads `#project-catalog-data` JSON lazily): Attaches a global `document` click listener for `[data-project-trigger]` attributes (`yolo`, `sibarista`, `kriptografi`, `portfolio`, `expense-tracker`, `partsbin`), opens `<dialog>` (`backdrop:bg-black/85`, no fullscreen backdrop blur) via `showModal()`, renders WAI-ARIA APG `Overview`/`Architecture`/`Stack` tabs with `lazyAnimate`, traps `Tab`/`Shift+Tab`, restores trigger focus on close, guards `isOpenRef`/`openSeq` against rapid re-open/double close, and animates via `@starting-style` + `transition-behavior: allow-discrete` (`[UNVERIFIED on Safari/Firefox]`).
 - **Hashed Client Controllers (`src/scripts/`):**
-  - `main.ts`: Exposes `window.openDirectEmail` and `window.copyEmailAddress` (updates `#clipboard-live` `aria-live`, toggles checkmark icon, syncs `aria-label`); binds `.theme-toggle-btn` (running `document.startViewTransition` in non-reduced `full` tier and instant class swap in `lite`/reduced), guards mobile drawer open/close state, and runs `IntersectionObserver` active-nav highlighting with `translate3d`/`scaleX` indicators (`#desktop-nav-indicator`, `#bottom-nav-indicator`).
-  - `motion.ts`: Drives full-tier desktop cursor spotlight (`--mouse-x`/`--mouse-y`), 3D card tilt, magnetic CTAs, `#yolo-precision-counter` (`0%` -> `90%`), and offscreen `.status-dot-pulse` / `#hero-scroll-cue` pause.
-  - `smoothMotion.ts`: Owns `window.__smoothScroll` (`stop`/`start`/`scrollTo`/`refresh`/`setReduced`/`getDebugInfo` incl. `scrollLockCount`), gates Lenis + GSAP `ScrollTrigger` exclusively to `data-perf="full"`, runs CSS `animation-timeline: view()` (with `IntersectionObserver` fallback and `try/catch` fail-safe) + native scroll sync in `lite`, caches `scrollHeight` via `ResizeObserver`/`ScrollTrigger.refresh`, and reconciles tier transitions on `matchMedia`/`orientationchange`/`pageshow`.
-  - `commandPaletteLoader.ts`: Lightweight vanilla loader listening for `Ctrl/Cmd+K`, `[data-cmd-open]` clicks, and pointer/focus/touch prefetch to open `src/lib/commandPalette.ts` (cached `<dialog>` + prebuilt command list + `Motion: Auto/Full/Lite` actions).
+  - `main.ts`: Exposes `window.openDirectEmail` and `window.copyEmailAddress` (updates `#clipboard-live` `aria-live`, toggles checkmark icon, syncs `aria-label`); binds `.theme-toggle-btn` (running `document.startViewTransition` on fine-pointer non-reduced `rich`/`full` and instant class swap with `.theme-swap-defer` on touch/reduced/lite), wires Footer `#motion-reduce-switch` (`role="switch"`) + `#motion-override-enable` via `window.__motion` & `motion:change`, guards mobile drawer open/close state, and runs `IntersectionObserver` active-nav highlighting with `translate3d`/`scaleX` indicators (`#desktop-nav-indicator`, `#bottom-nav-indicator`).
+  - `motion.ts`: Capability-gated (`tier !== 'lite' && (hover: hover) && (pointer: fine) && !reduced`) desktop cursor spotlight (`--mouse-x`/`--mouse-y`), 3D card tilt, magnetic CTAs, `#yolo-precision-counter` (`0%` -> `90%`), and offscreen `.status-dot-pulse` / `#hero-scroll-cue` pause.
+  - `smoothMotion.ts`: Owns `window.__smoothScroll` (`stop`/`start`/`scrollTo`/`refresh`/`setReduced`/`getDebugInfo` incl. `scrollLockCount`), delegates tier resolution/reconciliation to `window.__motion`, gates Lenis + GSAP `ScrollTrigger` exclusively to dev override `?perf=full`, runs CSS `animation-timeline: view()` (with `IntersectionObserver` fallback and `try/catch` fail-safe) + native scroll sync in `rich`/`lite`, caches `scrollHeight` via `ResizeObserver`/`ScrollTrigger.refresh`, and reconciles tier transitions on `motion:change`/`matchMedia`/`orientationchange`/`pageshow`.
+  - `commandPaletteLoader.ts`: Lightweight vanilla loader listening for `Ctrl/Cmd+K`, `[data-cmd-open]` clicks, and pointer/focus/touch prefetch to open `src/lib/commandPalette.ts` (cached `<dialog>` + prebuilt command list + single `act-motion` reduce-motion toggle).
 
 ---
 
@@ -124,7 +124,8 @@ flowchart LR
 ## 8. State Management
 
 No global state library (Redux/Zustand/Nano Stores) is used. State is localized to:
-- **Theme Preference**: Persisted in `localStorage.getItem('theme')` (`'light'` | `'dark'`) and mirrored onto `document.documentElement.classList` (`BaseLayout.astro:88-107`, `public/js/main.js:56-70`).
+- **Theme Preference**: Persisted in `localStorage.getItem('theme')` (`'light'` | `'dark'`) and mirrored onto `document.documentElement.classList` (`BaseLayout.astro:91-106`, `src/scripts/main.ts:131-189`).
+- **Motion Preference (`window.__motion`)**: Single source of truth in `BaseLayout.astro:119-280`. Persists only the single user switch (`localStorage.motion`: `'reduced'` | `'normal'`; migrates legacy `localStorage.perf='lite'` -> `'reduced'` and removes `localStorage.perf`/`fx`), and persists scroll Governor downgrades in `sessionStorage.{perf_gov_fx,perf_gov_level}`.
 - **UI Island State**: `ProjectFilter` (`active: string`), `ProjectModal` (`selectedId: string | null` + `document.body.style.overflow`), `YoloDemo` (`sliderPos: number`, `isDragging: boolean`).
 - **DOM Attribute Bridge**: `ProjectFilter` communicates with static Astro `<article>` cards by mutating `#projects-grid[data-active-filter]`; Astro triggers communicate with `ProjectModal` via `[data-project-trigger]` DOM attributes.
 
@@ -132,10 +133,10 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 
 ## 9. Styling & Design System
 
-- **Tailwind CSS v4**: Loaded via `@tailwindcss/vite` (`astro.config.mjs:20`) and `@import "tailwindcss";` (`src/styles/global.css:1`). `build.inlineStylesheets: 'always'` embeds `48,804 B` of compiled CSS into `<style>` tags inside each HTML file.
-- **Design Tokens (`src/styles/global.css:22-102`)**:
-  - **Dark Theme (`:root`, default)**: `--surface: #131313`, `--surface-container-lowest: #0e0e0e`, `--surface-container-low: #1c1b1b`, `--surface-container: #201f1f`, `--surface-container-high: #2a2a2a`, `--primary: #ffffff`, `--on-surface: #e5e2e1`, `--on-surface-variant: #c4c7c9`, `--outline: #8e9193`, `--secondary: #34d399` (emerald accent), `--dot-color: rgba(255, 255, 255, 0.045)`.
-  - **Light Theme (`html.light`)**: `--surface: #f8f9fa`, `--surface-container-low: #f1f3f5`, `--primary: #121212`, `--on-surface: #1a1a1a`, `--secondary: #059669`, `--dot-color: rgba(18, 18, 18, 0.06)`.
+- **Tailwind CSS v4**: Loaded via `@tailwindcss/vite` (`astro.config.mjs:20`) and `@import "tailwindcss";` (`src/styles/global.css:1`). `build.inlineStylesheets: 'always'` embeds `~83.6 KB` raw (`15,672 B` gz) of compiled CSS into `<style>` tags inside each HTML file.
+- **Design Tokens (`src/styles/global.css:22-184`)**:
+  - **Dark Theme (`:root`, default)**: `--surface: #05130E`, `--surface-container-lowest: #030D09`, `--surface-container-low: #0B2A20`, `--surface-container: #0E3B2E`, `--surface-container-high: #144433`, `--primary: #ECFDF5`, `--on-surface: #D6F7E8`, `--on-surface-variant: #A7D7C2`, `--outline: #7AB89D`, `--secondary: #6ED4AA`, `--accent: #FF806A`, `--dot-color: rgba(214, 247, 232, 0.085)`.
+  - **Light Theme (`html.light`)**: `--surface: #F4FAF7`, `--surface-container-low: #E8F3EE`, `--primary: #071D16`, `--on-surface: #0B261D`, `--secondary: #174D38`, `--accent: #B32F2D`, `--dot-color: rgba(7, 29, 22, 0.075)`.
   - **Motion Tokens (`:root`)**: `--duration-instant: 100ms`, `--duration-fast: 150ms`, `--duration-base: 250ms`, `--duration-slow: 500ms`, `--duration-hero: 650ms`, `--ease-standard: cubic-bezier(0.22, 1, 0.36, 1)`, `--ease-decelerate: cubic-bezier(0, 0, 0.2, 1)`, `--ease-accelerate: cubic-bezier(0.4, 0, 1, 1)`, `--stagger-step: 60ms`, `--motion-distance-sm: 8px`, `--motion-distance-md: 16px`.
   - **Typography**: `'Geist'` (`--font-sans`, `/fonts/geist-latin.woff2`) and `'JetBrains Mono'` (`--font-mono`, `/fonts/jetbrains-mono-latin.woff2`).
 - **Responsive Breakpoints**: Standard Tailwind breakpoints (`sm` 640px, `md` 768px, `lg` 1024px) inside `max-w-[1280px]` containers; mobile uses `BottomNav` + `MobileDrawer` below `lg`, desktop uses top `#desktop-nav` at `lg+`.
@@ -162,8 +163,8 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 | Integration | Usage | Failure Behavior |
 | --- | --- | --- |
 | Google Fonts / Font Files | Self-hosted in `public/fonts/*.woff2` (no external Google Fonts requests) | Falls back to system sans/monospace stack via `font-display: swap`. |
-| Email Composition (`main.js:2-12`) | Desktop opens `https://mail.google.com/mail/?view=cm&fs=1&to=...` in new tab; mobile navigates to `mailto:` | Pop-up blockers may block `window.open`; `href` still points to Gmail URL. |
-| Clipboard API (`main.js:14-52`) | `navigator.clipboard.writeText` on email copy buttons | Falls back to hidden `<textarea>` + `document.execCommand('copy')`, then `mailto:`. |
+| Email Composition (`src/scripts/main.ts:13-23`) | Desktop opens `https://mail.google.com/mail/?view=cm&fs=1&to=...` in new tab; mobile navigates to `mailto:` | Pop-up blockers may block `window.open`; `href` still points to Gmail URL. |
+| Clipboard API (`src/scripts/main.ts:25-108`) | `navigator.clipboard.writeText` on email copy buttons | Falls back to hidden `<textarea>` + `document.execCommand('copy')`, then `mailto:`. |
 | External Portfolio Links | Outbound links to GitHub, LinkedIn, Vercel project demos (`sibarista`, `kriptografi`, `oplan`, `expense-tracker`, `partsbin`) | Pure static `<a target="_blank" rel="noopener noreferrer">`; external downtime does not affect portfolio rendering. |
 | Future `/api` Chatbot (`ChatbotMount.astro`, `api/README.md`) | Placeholder `#chatbot-mount` and reserved `api/` directory | Inert (`class="hidden"`); zero runtime impact until implemented. |
 
@@ -171,10 +172,10 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 
 ## 12. Performance Strategy
 
-- **Zero-JS by Default & Tiered Motion**: Static sections ship pure HTML; 5 islands hydrate selectively (`client:idle` or `client:visible`). Desktop `full` tier lazy-loads GSAP + Lenis after initial load; mobile `lite` tier ships zero GSAP/Lenis JS (`0` ScrollTriggers, `0` idle rAF/s) using CSS `animation-timeline: view()` / `scroll()` and native WAAPI (`src/lib/lazyMotion.ts`), while `commandPalette.ts` loads only on demand.
+- **Zero-JS by Default & Unified Adaptive Motion**: Static sections ship pure HTML; 5 islands hydrate selectively (`client:idle` or `client:visible`). All visitors default to `rich` `fx=2` (unless `prefers-reduced-motion` or `Save-Data` selects `lite`), shipping `0` Lenis/GSAP bytes on initial load (`0` ScrollTriggers, `0` idle rAF/s) using CSS `animation-timeline: view()` / `scroll()`, native WAAPI (`src/lib/lazyMotion.ts`), and post-load `aliveMotion.ts`, while `commandPalette.ts` loads only on demand. Desktop fine-pointer capabilities (spotlight, tilt, magnetic CTAs, View Transition) are capability-gated rather than gated to `?perf=full`.
 - **Asset Strategy**: Hero avatar uses `<picture>` with AVIF/WebP (`/images/profile-352.avif` ~11.6 KB, `.webp` ~12.5 KB) and `fetchpriority="high"`; `YoloDemo` uses responsive `480w`/`800w`/`1200w` AVIF/WebP with `loading="lazy"` (`~24–86 KB`). Legacy `/project-ai.jpg` (`1.45 MB`) never loads on modern browsers.
 - **Font Loading**: Self-hosted Latin subset `.woff2` (`geist-latin.woff2` 29.4 KB preloaded, `jetbrains-mono-latin.woff2` 31.4 KB).
-- **Observed Tiered Budgets (`npm run test:motion`)**: Critical JS `7,195 B` (`+2,731 / +5,120 B`), Deferred JS page-total `74,494 B` (`Deferred-Eager: 11,652 B`, `Deferred-OnDemand: 62,842 B`), Inline CSS `13,535 B` (`+2,769 B` vs `aa90c9b`), `afterLcp` enforced, `4x-CPU TBT < 320 ms`, `npm run test:perf` (`p95 <= 20 ms`, `scrollLoAF <= 5`), Mobile Lighthouse Perf `>= 95` (median `96`), A11y/BP/SEO `100`, CLS `<= 0.05`.
+- **Observed Tiered Budgets (`npm run test:motion` & `run-quality-gate.mjs`)**: Critical JS `8,692 B` (`+4,228 / +5,120 B`), Deferred JS page-total `77,562 B` (`Deferred-Eager: 11,746 B`, `Deferred-OnDemand: 65,816 B`), Inline CSS `15,672 B` (`+4,906 B` vs `aa90c9b`), `afterLcp` enforced, `4x-CPU TBT` `46 ms` (`< 320 ms`), `npm run test:perf` (`mobile-loaded=31,689 B`, `4x p95 = 17.8 ms` @ 60Hz VSync, `scrollLoAF <= 3`), 5-run Mobile Lighthouse (`Perf 93` on `/` & `/?perf=rich`, `TBT 0 ms`, `A11y/BP/SEO 100`, `CLS 0.0002`). Earlier `96` (`perf/followup-polish`) and `94` (`feat/alive-motion`) medians were measured on `lite` / earlier `rich` builds with slightly lower simulated LCP (`2504–2654 ms` vs `2706 ms`).
 
 ---
 
@@ -190,7 +191,7 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 - **Secrets**: None stored in repository; `.env*` ignored via `.gitignore:22-23`.
 - **XSS / Injection**: Astro escapes template expressions; no `dangerouslySetInnerHTML` in `src/`; `BaseLayout.astro:110` injects `JSON.stringify(personSchema)` into JSON-LD; external links include `rel="noopener noreferrer"`.
 - **HTTP Headers (`vercel.json:47-54`)**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`. Missing CSP, HSTS, and `Permissions-Policy` (`F-010`).
-- **Dependencies**: `npm audit` reports 19 vulnerabilities largely due to unused `next@16.1.6` (`F-002`).
+- **Dependencies**: `npm audit` reports **`0` vulnerabilities** (`next` and unused React/Framer dependencies removed).
 
 ---
 
@@ -201,10 +202,12 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 | `tests/test-functional.mjs` | Puppeteer + Chrome | Verifies switcher, filter buttons, `ProjectModal` open, and copy email on `dist/{index,en/index}.html` | **Passing** (exit `0`) |
 | `tests/test-content-parity.mjs` | Puppeteer + fixture | Verifies 15 forbidden terms and exact ID/EN text parity for 6 projects, 4 experiences, education, 6 certifications | **Passing** (exit `0`) |
 | `tests/test-motion-budgets.mjs` (`npm run test:motion`) | Node + Puppeteer | Asserts JS/CSS gzip deltas vs Phase 0 baseline, zero `transition: all` / non-compositor keyframes, and `prefers-reduced-motion` runtime behavior | **Passing** (exit `0`) |
-| `scripts/run-quality-gate.mjs` | Puppeteer + Lighthouse | 5-run mobile Lighthouse + console error gate on `localhost:4175` | Manual execution only |
-| `scripts/run-gate.mjs` | Puppeteer + Lighthouse | Visual screenshots, CLS, 4× CPU long-task check, 3-run Lighthouse | Manual execution only |
+| `tests/test-heading-clip.mjs` | Puppeteer + Chrome | Verifies 168 viewport/locale/theme/tier cases + `g j p q y` descender probe (`Range` inside clip, `view()` progress `>= 0.999`, `line-height >= 1.15`) | **Passing** (exit `0`) |
+| `tests/test-motion-matrix.mjs` | Puppeteer + Chrome | Verifies pre-paint vs runtime `window.__motion` resolution, storage migration, URL overrides, Governor, and zero tier flash | **Passing** (exit `0`) |
+| `scripts/run-quality-gate.mjs` | Puppeteer + Lighthouse | 5-run mobile Lighthouse + console error gate on `localhost:4175` | **Passing** (exit `0`, median `93`, `TBT 0 ms`) |
+| `scripts/desktop-parity.mjs --query ?perf=full` | Puppeteer + zlib | Pixel parity check on `1280` & `1440` (`<= 0.01%`) | **Passing** (exit `0`, `<= 0.0027%`) |
 | `npx tsc --noEmit` | TypeScript | Checks `src/**/*.ts(x)` only (excludes `.astro`) | **Passing** (exit `0`) |
-| `npx eslint .` | ESLint (`eslint-config-next`) | Misconfigured for Next.js; scans `dist/`, `.astro/`, `_legacy/` | **Failing** (179 issues, `F-006`) |
+| ESLint / `@astrojs/check` | *Not configured* | No ESLint config or `.astro` typecheck in repo; legacy `eslint-config-next` removed (`F-006`) | **Unconfigured** |
 
 ---
 
@@ -254,10 +257,17 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 7. **ADR-007: Cost-Class Motion Budgeting, FX Levels (`1|2|3`), and Lazy Alive Motion Runtime**
    - *Context*: After `perf/followup-polish`, mobile felt flat compared to the Sibarista reference while conservative bans on child blur, particles, marquee, and spring curves hid behind OS reduced-motion defaults on some owner devices.
    - *Decision*:
-     - Introduce a `rich` tier (`auto` on capable mobile devices) with `data-fx="1|2|3"` (`2` default when `hardwareConcurrency >= 6 || deviceMemory >= 4` without `Save-Data`), Cost Class A–D budgeting (`linear()` springs, Ken Burns aura, 8 CSS hero particles, heading masks, kicker draws, alternating card `view()` reveals, CV-verified skill marquee, and Class B child blur capped at `<= 25%` viewport area), plus a visible accessible Footer Motion Control (`#footer-motion-control`) alongside Command Palette `Motion` & `FX` actions.
-     - Keep pre-LCP JS small (`8.78 KB` critical JS) by dynamically importing `src/lib/aliveMotion.ts` (`~2.2 KB` gz) post-`load` (`~96–150 ms`) and isolating `?fx-debug=1` telemetry in `src/lib/fxDebugHud.ts`.
-     - Run a monotonic scroll-only Quality Governor (`3 -> 2 -> 1 -> lite`) persisted via `sessionStorage.perf_gov_fx`, keep `?fx=3&syncTouch=1` Lenis touch strictly opt-in (auto-canceling rAF at rest), and defer offscreen sections (`.theme-swap-defer`) during non-VT `toggleTheme` swaps to prevent whole-page style spikes (`CLS = 0`).
-   - *Consequences*: Preserves desktop `full` fold and `<main>` parity (`<= 0.0034%`), delivers mobile `Perf 94` (`A11y/BP/SEO 100`, `CLS 0.0002`, `TBT 6–13 ms`), `4x p95 = 12.1 ms` (`0 idle rAF/s`, `32.35 KB` loaded JS gz), and sub-220 ms `toggleTheme` swaps without risking Slow-4G blocking (`hiddenWithJsOff = 0`).
+     - Introduce a `rich` tier (`auto` on capable mobile devices) with `data-fx="1|2|3"` (`2` default when `hardwareConcurrency >= 6 || deviceMemory >= 4` without `Save-Data`), Cost Class A–D budgeting, plus Footer Motion Control (`#footer-motion-control`) & Command Palette `Motion` & `FX` actions.
+   - *Consequences*: Preserves desktop `full` fold and `<main>` parity (`<= 0.0034%`), delivers mobile `Perf 94` (`TBT 6–13 ms`), and `0 idle rAF/s`. *(UI selector and tier split superseded by ADR-008.)*
+
+8. **ADR-008: Unified Adaptive Motion Mode, Heading Clip-Path Reveal & Single Accessibility Switch**
+   - *Context*: (1) `overflow: hidden` on `.fx-heading-mask` hijacked CSS `animation-timeline: view()` into a non-scrollable element box, locking progress at `h/150px` (`0.21–0.43`) while spring overshoot + Geist glyph height (`39px > 36px` line-height) clipped heading descenders (`g/j/p/q/y`) on `rich fx=2|3`. (2) Fragmented tier calculation across `BaseLayout.astro`, `smoothMotion.ts`, `main.ts`, and `commandPalette.ts` caused runtime drift, while exposing 7 tier/FX buttons in the footer burdened visitors with engineering jargon.
+   - *Decision*:
+     - Replace `.fx-heading-mask` `overflow: hidden` with `overflow: visible` and animate `.fx-heading-inner` via `clip-path: inset(...)` (`-0.22em -0.06em -0.35em -0.06em` end inset) using non-overshooting `--ease-decelerate` on `view()` (`entry 0% cover 18%`), plus `.hero-word` `overflow: clip` with `0.22em`/`0.28em` vertical compensation.
+     - Consolidate all tier resolution, vendor-prefixed `Save-Data` detection, legacy `localStorage.{perf,fx}` migration, and `sessionStorage` Governor application into a single pre-paint `window.__motion` controller (`BaseLayout.astro`), removing duplicates from `smoothMotion.ts`/`main.ts`/`aliveMotion.ts` (`Critical JS` `8,780 -> 8,692 B`).
+     - Unify default behavior for all visitors (desktop & mobile) to adaptive `rich` `fx=2` (native scroll + CSS `view()` + scroll Governor, or `lite` when `prefers-reduced-motion` / `Save-Data`), while gating desktop pointer effects (spotlight, 3D tilt, magnetic CTAs) and `document.startViewTransition` by capability (`tier !== 'lite' && finePointer && !reduced`). Keep `?perf=full|rich|lite`, `?fx=1|2|3`, `?syncTouch=1`, `?fx-debug=1` strictly as non-persisted developer URL overrides (retaining Lenis/GSAP/`full`/`fx=3` until owner PR-3 decision).
+     - Replace the 7 footer buttons and Command Palette tier/FX entries with a single accessible `role="switch"` (`#motion-reduce-switch`, `"Kurangi animasi"`), conditional `"Aktifkan animasi"` override for OS reduce / Save-Data, and `aria-live="polite"` status label (including `"Animasi disederhanakan otomatis"` on Governor downgrade).
+   - *Consequences*: 168/168 heading clip matrix cases + `g j p q y` descender probe pass, `?perf=full` desktop parity stays `<= 0.0027%`, Critical JS drops `-88 B`, desktop 4x `toggleTheme` View Transition measures `72–104 ms` (`<= 300 ms`), and 5-run Mobile Lighthouse scores `Perf 93` (`TBT 0 ms`, `CLS 0.0002`, `A11y/BP/SEO 100`).
 
 ---
 
@@ -265,11 +275,9 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 
 | Risk / Debt | Audit Finding IDs | Summary |
 | --- | --- | --- |
-| Broken ESLint & missing `.astro` typecheck | `F-006` | `eslint` targets Next.js and scans `dist/` (out-of-scope follow-up; `F-001` resolved). |
-| Vulnerable & dead dependencies | `F-002`, `F-003` | Unused `next@16.1.6` introduces Critical/High `npm audit` alerts alongside dead `app/`/`_legacy/`. |
-| Content duplication & ignored `public` flag | `F-007` | `ProjectModal`, `ProjectFilter`, `About`, `Experience`, `Skills`, `Projects` hardcode data instead of reading `profile.ts`. |
-| Unoptimized fallback assets & duplicate `public/` | `F-008` | 1.45 MB `project-ai.jpg` and duplicate root asset folders remain (`F-009` resolved). |
-| Missing CSP/HSTS & CI automation | `F-010`, `F-012` | Inline `onclick` handlers block strict CSP; no GitHub Actions workflow runs gates on PRs. |
+| Missing ESLint, `.astro` typecheck & CI | `F-006`, `F-012` | No ESLint config, `@astrojs/check`, or GitHub Actions workflow exists in repo (legacy `eslint-config-next` was removed). |
+| Unused legacy files & `public` flag | `F-003`, `F-007` | `profile.ts` selectors do not filter `public: boolean`; some sections still inline copy; legacy root files remain. |
+| Security headers & inline `onclick` | `F-010` | `vercel.json` lacks CSP/HSTS/`Permissions-Policy` and retains deprecated `X-XSS-Protection`; 10 inline `onclick=` attributes block strict CSP. |
 
 ---
 
