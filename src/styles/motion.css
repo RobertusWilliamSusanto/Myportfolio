@@ -553,7 +553,7 @@ html.modal-scroll-locked {
   transition: transform var(--duration-base) var(--ease-standard), border-color var(--duration-fast) ease;
 }
 
-html[data-perf="full"] .card-interactive::after {
+html:not([data-perf="lite"]):not([data-motion="reduced"]) .card-interactive::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -565,21 +565,21 @@ html[data-perf="full"] .card-interactive::after {
   z-index: 2;
 }
 
-html[data-perf="full"] .card-interactive:focus-within,
-html[data-perf="full"] .hover-lift:focus-within {
+html:not([data-perf="lite"]):not([data-motion="reduced"]) .card-interactive:focus-within,
+html:not([data-perf="lite"]):not([data-motion="reduced"]) .hover-lift:focus-within {
   transform: translateY(-4px);
   border-color: var(--accent);
   transition: transform var(--duration-base) var(--ease-standard), border-color var(--duration-fast) ease;
   will-change: transform;
 }
 
-html[data-perf="full"] .card-interactive:focus-within::after {
+html:not([data-perf="lite"]):not([data-motion="reduced"]) .card-interactive:focus-within::after {
   opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html[data-perf="full"] .card-interactive:hover,
-  html[data-perf="full"] .hover-lift:hover {
+  html:not([data-perf="lite"]):not([data-motion="reduced"]) .card-interactive:hover,
+  html:not([data-perf="lite"]):not([data-motion="reduced"]) .hover-lift:hover {
     transform: perspective(920px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-5px) scale(1.012);
     border-color: var(--border-hover);
     transition: transform 180ms var(--ease-standard), border-color var(--duration-fast) ease;
@@ -587,25 +587,25 @@ html[data-perf="full"] .card-interactive:focus-within::after {
     will-change: transform;
   }
 
-  html[data-perf="full"] .hero-portrait-layer {
+  html:not([data-perf="lite"]):not([data-motion="reduced"]) .hero-portrait-layer {
     transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.025);
     transition: transform 220ms var(--ease-standard);
   }
 
-  html[data-perf="full"] .card-interactive:hover::after {
+  html:not([data-perf="lite"]):not([data-motion="reduced"]) .card-interactive:hover::after {
     opacity: 1;
   }
 
-  html[data-perf="full"] .group:hover .img-zoom {
+  html:not([data-perf="lite"]):not([data-motion="reduced"]) .group:hover .img-zoom {
     transform: scale(1.035);
   }
 
   /* Desktop sibling spotlight via :has() [UNVERIFIED on Safari/Firefox] */
-  html[data-perf="full"]:not([data-motion="reduced"]) #projects-grid .card-interactive > * {
+  html:not([data-perf="lite"]):not([data-motion="reduced"]) #projects-grid .card-interactive > * {
     transition: opacity var(--duration-base) ease;
   }
 
-  html[data-perf="full"]:not([data-motion="reduced"]) #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
+  html:not([data-perf="lite"]):not([data-motion="reduced"]) #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
     opacity: 0.72;
   }
 }
@@ -656,7 +656,7 @@ html[data-perf="rich"][data-fx="3"] .skill-chip:active {
     opacity var(--duration-fast) ease;
 }
 
-html[data-perf="full"] .btn-interactive[data-magnetic] {
+html:not([data-perf="lite"]):not([data-motion="reduced"]) .btn-interactive[data-magnetic] {
   transition:
     transform 260ms var(--ease-standard),
     background-color var(--duration-fast) ease,
