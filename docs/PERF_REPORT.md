@@ -298,3 +298,21 @@ Removes unused `gsap@3.15.1`, `lenis@1.3.30`, `data-perf="full"`, `fx=3`, and `?
 | **4x INP `EventTiming` (ms)** | `modal 48, filter 192, cmd 96, theme 168` | **`modal 56, filter 104, cmd 176, theme 0`** | All `<= 300 ms` |
 | **Desktop Parity (`1280` & `1440`, frozen infinite anims)** | Baseline (`screenshots/baseline-before-pr3/`) | **`0% / 0% / 0% / 0%`** | `<= 0.01%` |
 | **`scrollBehavior` (`390` & `1280`)** | `auto` / `auto` | **`auto` / `auto`** | Unchanged |
+
+---
+
+## PR-4B: Security, Visibility & Quality Gates (`chore/security-quality`, ADR-011)
+
+Replaces 11 inline `onclick=` handlers with delegated `[data-action]` handling (`main.ts`), enforces runtime `public: boolean` filtering (`src/data/visibility.ts`), ships strict hash-pinned HTTP `Content-Security-Policy` + `Permissions-Policy` in `vercel.json` (`tests/test-csp.mjs`), and adds `npm run check`, `npm run lint`, cross-platform `CHROME_PATH` resolution, and `.github/workflows/ci.yml`. Measured on matching 165Hz host (`about:blank` rAF `p50=6.1 ms, p95=6.4 ms`):
+
+| Metric | `main` Baseline (`14682dd`) | Post-PR-4B (`chore/security-quality`) | Delta / Budget |
+| --- | --- | --- | --- |
+| **Critical JS (`test:motion`)** | `6,970 B` | **`7,145 B`** | **`+175 B`** (`<= 7,270 B` PR-4B cap) |
+| **Deferred JS Page-Total (`test:motion`)** | `26,027 B` | **`26,023 B`** | **`-4 B`** |
+| **Inline CSS (`test:motion`)** | `15,414 B` | **`15,421 B`** | **`+7 B`** |
+| **Mobile Loaded JS (`test:perf`)** | `29,416 B` | **`29,587 B`** | **`+171 B`** (`<= 45,000 B`) |
+| **Mobile Lighthouse 5-Run Median (`/?perf=rich`)** | `94` (`LCP 2,632 ms`, `TBT 6 ms`, `CLS 0.0002`, `100/100/100`) | **`94`** (`[94,94,94,94,94]`, `LCP 2,631 ms`, `TBT 9 ms`, `CLS 0.0002`, `100/100/100`) | Floor `>= 92`, `0` errors |
+| **Desktop Parity (`1280` & `1440`, frozen infinite anims)** | `0% / 0% / 0% / 0%` | **`0% / 0% / 0% / 0%`** | `<= 0.01%` |
+| **Mobile 390px Parity (`fold` & `full`, frozen infinite anims)** | Baseline (`screenshots/baseline-before-pr4b/`) | **`0.0036%` fold / `0%` full** | `<= 0.01%` |
+| **`test:perf` (`4x` / `6x` CPU)** | `6.1/12.1 ms` `scrollLoAF=6`, `12/24.2 ms` `scrollLoAF=3` | **`6.1/6.2 ms` `scrollLoAF=4`**, **`6.1/12.2 ms` `scrollLoAF=1`**, `alive=+93 ms` | `p95 <= 16.7 / 28 ms`, `scrollLoAF <= 8` |
+| **CSP / Quality Gates** | *No CSP, no `.astro` check/lint* | **`4` SHA-256 hashes, `0` violations; `check` 0 err; `lint` 0 err / 47 warn** | Zero violations |

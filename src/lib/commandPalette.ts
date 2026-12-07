@@ -110,7 +110,7 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
       label: isId ? 'Salin Alamat Email' : 'Copy Email Address',
       hint: 'clipboard',
       run: () => {
-        const btn = document.querySelector<HTMLElement>('button[onclick*="copyEmailAddress"]');
+        const btn = document.querySelector<HTMLElement>('button[data-action="copy-email"]');
         if (btn) btn.click();
       }
     },

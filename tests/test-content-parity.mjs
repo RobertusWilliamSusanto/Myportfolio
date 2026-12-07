@@ -4,7 +4,16 @@ import { createRequire } from 'module';
 
 const req = createRequire(path.join(process.cwd(), 'package.json'));
 const puppeteer = req('puppeteer-core');
-const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+function resolveChromePath() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  if (process.platform === 'win32') return 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+  for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium-browser', '/usr/bin/chromium']) {
+    if (fs.existsSync(p)) return p;
+  }
+  return 'google-chrome';
+}
+
+const CHROME_PATH = resolveChromePath();
 
 const fixturePath = path.join(process.cwd(), 'tests', 'fixtures', 'snapshot-backup-pre-i18n.json');
 const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));

@@ -5,7 +5,16 @@ import { createRequire } from 'module';
 
 const req = createRequire(path.join(process.cwd(), 'package.json'));
 const puppeteer = req('puppeteer-core');
-const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+function resolveChromePath() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  if (process.platform === 'win32') return 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+  for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium-browser', '/usr/bin/chromium']) {
+    if (fs.existsSync(p)) return p;
+  }
+  return 'google-chrome';
+}
+
+const CHROME_PATH = resolveChromePath();
 
 const MIME = {
   '.html': 'text/html; charset=UTF-8', '.js': 'application/javascript; charset=UTF-8', '.css': 'text/css; charset=UTF-8',
@@ -218,11 +227,14 @@ async function testPage(pageUrl, lang) {
   console.log(`  ✓ [${lang}] ProjectModal tabs, open dialog & Escape close functional`);
 
   // 4. Copy email button functional
-  const emailBtn = await page.$('button[onclick*="copyEmailAddress"]');
-  if (emailBtn) {
-    await emailBtn.click();
-    console.log(`  ✓ [${lang}] Copy email button functional`);
-  }
+  const emailBtn = await page.$('button[data-action="copy-email"]');
+  if (!emailBtn) throw new Error(`[${lang}] Copy email button missing`);
+  await emailBtn.click();
+  await page.waitForFunction(
+    () => Boolean(document.getElementById('clipboard-live')?.textContent?.includes('robertuswilliamsusanto@gmail.com')),
+    { timeout: 2500 }
+  );
+  console.log(`  ✓ [${lang}] Copy email button functional`);
 
   // 5. Lazy Command Palette opens via Ctrl+K / button, navigates with ArrowDown, closes via Escape
   const cmdBtn = await page.$('#cmd-palette-open');
@@ -246,9 +258,11 @@ async function testPage(pageUrl, lang) {
 
 async function run() {
   console.log('=== RUNNING FUNCTIONAL INTERACTIVITY TESTS ===');
-  const srv = await startServer(4177);
-  const idUrl = 'http://127.0.0.1:4177/';
-  const enUrl = 'http://127.0.0.1:4177/en';
+  const urlIdx = process.argv.indexOf('--url');
+  const externalUrl = urlIdx !== -1 && process.argv[urlIdx + 1] ? process.argv[urlIdx + 1].replace(/\/$/, '') : null;
+  const srv = externalUrl ? null : await startServer(4177);
+  const idUrl = `${externalUrl || 'http://127.0.0.1:4177'}/`;
+  const enUrl = `${externalUrl || 'http://127.0.0.1:4177'}/en`;
 
   try {
     await testPage(idUrl, 'id');
@@ -705,7 +719,7 @@ async function run() {
     }
     console.log('ALL FUNCTIONAL TESTS PASSED!');
   } finally {
-    srv.close();
+    srv?.close();
   }
 }
 

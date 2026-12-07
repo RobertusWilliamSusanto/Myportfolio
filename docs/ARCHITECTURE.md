@@ -189,9 +189,9 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 ## 14. Security Posture
 
 - **Secrets**: None stored in repository; `.env*` ignored via `.gitignore:22-23`.
-- **XSS / Injection**: Astro escapes template expressions; no `dangerouslySetInnerHTML` in `src/`; `BaseLayout.astro:110` injects `JSON.stringify(personSchema)` into JSON-LD; external links include `rel="noopener noreferrer"`.
-- **HTTP Headers (`vercel.json:47-54`)**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`. Missing CSP, HSTS, and `Permissions-Policy` (`F-010`).
-- **Dependencies**: `npm audit` reports **`0` vulnerabilities** (`next` and unused React/Framer dependencies removed).
+- **XSS / Injection**: Astro escapes template expressions; zero inline `on*=` attributes in `dist/**/*.html` (all interactive triggers delegated via `[data-action]` in `src/scripts/main.ts`); no `dangerouslySetInnerHTML` in `src/`; `BaseLayout.astro` injects `JSON.stringify(personSchema)` into JSON-LD; `src/data/profile.ts` + `src/data/visibility.ts` strip `public: false` fields before returning view models; external links include `rel="noopener noreferrer"`.
+- **HTTP Headers (`vercel.json`)**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()`, and HTTP `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'` + 4 build-computed SHA-256 hashes synced via `npm run csp:update`, `script-src-attr 'none'`, `style-src 'self' 'unsafe-inline'`, `img-src 'self' data: blob:`, `font-src 'self' data:`, `connect-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`). Deprecated `X-XSS-Protection` removed; HSTS stays managed by Vercel Edge (`max-age=63072000; includeSubDomains; preload` verified on production).
+- **Dependencies**: `npm audit` reports **`0` vulnerabilities**.
 
 ---
 
@@ -205,10 +205,13 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 | `tests/test-heading-clip.mjs` | Puppeteer + Chrome | Verifies 112 viewport/locale/theme/tier cases + `g j p q y` descender probe (`Range` inside clip, `view()` progress `>= 0.999`, `line-height >= 1.15`) | **Passing** (exit `0`) |
 | `tests/test-no-timeline.mjs` | Puppeteer + Chrome | Verifies `rich` fallback without CSS `animation-timeline` (`0` hidden reveals, `.timeline-progress-fill` `ratio=1`, `#scroll-progress` `scaleX=1`, `0` errors) | **Passing** (exit `0`) |
 | `tests/test-motion-matrix.mjs` | Puppeteer + Chrome | Verifies pre-paint vs runtime `window.__motion` resolution, legacy storage/`?perf=full`/`?fx=3` cleanup, Governor, and zero tier flash | **Passing** (exit `0`) |
-| `scripts/run-quality-gate.mjs` | Puppeteer + Lighthouse | 5-run mobile Lighthouse (`--query ?perf=rich`) + console error gate on `localhost:4175` | **Passing** (exit `0`, median `94`, `TBT 11 ms`) |
+| `tests/test-public-visibility.mjs` | Node 24 | Verifies synthetic `public: false` stripping in `src/data/visibility.ts` and absence in built `dist/` HTML | **Passing** (exit `0`) |
+| `tests/test-csp.mjs` | Puppeteer + Chrome + local header server | Verifies HTTP CSP/security headers, 4 SHA-256 script-hash parity, zero `on*=`, and 0 CSP/console errors across `390`/`1280` `/` & `/en` + full functional flows | **Passing** (exit `0`) |
+| `scripts/run-quality-gate.mjs` | Puppeteer + Lighthouse | 5-run mobile Lighthouse (`--query ?perf=rich`) + console error gate on `localhost:4175` | **Passing** (exit `0`, median `94`, `TBT 9 ms`) |
 | `scripts/desktop-parity.mjs` | Puppeteer + zlib | Pixel parity check on `1280` & `1440` (`fold`+`full`, deterministic infinite-animation freezer, `<= 0.01%`) | **Passing** (exit `0`, `0%`) |
-| `npx tsc --noEmit` | TypeScript | Checks `src/**/*.ts(x)` only (excludes `.astro`) | **Passing** (exit `0`) |
-| ESLint / `@astrojs/check` | *Not configured* | No ESLint config or `.astro` typecheck in repo; legacy `eslint-config-next` removed (`F-006`) | **Unconfigured** |
+| `npm run check` (`astro check && tsc --noEmit`) | `@astrojs/check` + TypeScript | Checks `.astro`, `.ts`, and `.tsx` diagnostics across `36` files | **Passing** (exit `0`, `0` errors) |
+| `npm run lint` (`eslint src tests scripts`) | ESLint v10 Flat Config | Lints `src`, `tests`, and `scripts` (`.ts`, `.tsx`, `.astro`, `.mjs`, `.js`) | **Passing** (exit `0`, `0` errors, `47` pre-existing warnings) |
+| `.github/workflows/ci.yml` | GitHub Actions (`ubuntu-latest`, Node 24) | Runs `check`, `lint`, `build`, `npm test`, `heading-clip`, `no-timeline`, `motion-matrix`, `public-visibility`, `csp`, and conditional `scroll-timelines` using `CHROME_PATH` | **Configured** *(cloud run unverified until push)* |
 
 ---
 
@@ -276,6 +279,14 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
      - Remove `fx=3`, `?syncTouch`, `setupOnDemandSyncTouch()`, `import('lenis')` from `aliveMotion.ts`, `full` tier, Lenis, GSAP, `ScrollTrigger`, `cachedMaxScroll`, `.lenis*`, and `data-lenis-prevent` while preserving the `window.__smoothScroll` API contract (`stop`/`start`/`scrollTo` native/`refresh`/`setReduced`/`getDebugInfo` returning `hasLenis: false, scrollTriggers: 0`), Governor level numbering (`0..3`), and IO fallback.
      - Run `npm uninstall gsap lenis`, restrict URL overrides to `?perf=rich|lite`, `?fx=1|2`, `?fx-debug=1`, keep legacy `localStorage.{perf,fx}` / `motion="full"` cleanup plus `sessionStorage.perf_gov_fx === '3' -> '2'` clamping, and tighten `tests/test-motion-budgets.mjs` (`MAX_NEW_DEFERRED_JS_GZ` from `77,824 B` to `8,192 B`).
    - *Consequences*: Deferred JS page-total drops from `77,562 B` to `26,027 B` (`-51,535 B` gz), Critical JS drops `8,692 -> 6,970 B`, disk JS drops `86,254 -> 32,997 B`, desktop parity remains `0%`, `scrollBehavior` stays `auto`, and 5-run Mobile Lighthouse on `/?perf=rich` holds `Perf 94` (`LCP 2,633 ms`, `TBT 11 ms`, `CLS 0.0002`). Audit note: a pre-existing LightningCSS shorthand-folding bug on `main` drops `animation: <name> linear both; animation-timeline: ...;` rules (`rich-hero-text-out`, `rich-hero-portrait-out`, `#scroll-progress` CSS rule, `#projects [data-parallax-media]`, `#experience .timeline-progress-fill`, and `lite` `view()`) in Chrome CSSOM; deferred to a follow-up PR so PR-3 remains a strict visual no-op.
+10. **ADR-011: Hash-Pinned HTTP CSP, `public` Visibility Enforcement & Quality/CI Gates (`PR-4B`)** *(Note: `ADR-010` is reserved on sibling branch `fix/scroll-timeline-minify`)*
+   - *Context*: `11` inline `onclick=` attributes across `Navbar.astro`, `MobileDrawer.astro`, `Hero.astro`, `Contact.astro`, and `Footer.astro` blocked strict Content Security Policy enforcement; `vercel.json` lacked `Content-Security-Policy` / `Permissions-Policy` and retained deprecated `X-XSS-Protection` (`F-010`); `src/data/profile.ts` selectors did not filter `public: false` flags at runtime (`F-007`); and `.astro` typechecking, ESLint, and automated CI were absent (`F-006`, `F-012`).
+   - *Decision*:
+     - Replace all `11` inline `onclick=` handlers and global `window.{openDirectEmail,copyEmailAddress}` helpers with delegated `[data-action]` handling in `src/scripts/main.ts`, updating `src/lib/commandPalette.ts` and `tests/test-functional.mjs` (`0` inline `on*=` in built `dist/`).
+     - Add erasable-TypeScript visibility helper `src/data/visibility.ts` (`filterPublicProfile`), apply it in `src/data/profile.ts`, and guard both synthetic `public: false` records and built `dist/` HTML via `tests/test-public-visibility.mjs`.
+     - Deliver `Content-Security-Policy` + `Permissions-Policy` via HTTP headers in `vercel.json` (chosen over Astro 7 `security.csp` `<meta>` because `<meta>` cannot enforce `frame-ancestors 'self'`), remove `X-XSS-Protection`, and omit a duplicate HSTS override so Vercel Edge's live `max-age=63072000; includeSubDomains; preload` header stays intact. Compute the `4` inline `<script>` SHA-256 hashes deterministically with `scripts/update-csp.mjs` (`npm run csp:update`) and enforce hash parity + `0` runtime CSP violations via `scripts/serve-dist-with-headers.mjs` + `tests/test-csp.mjs`. Retain `style-src 'self' 'unsafe-inline'` due to Astro `inlineStylesheets: 'always'` (~83 KB `<style>`) plus dynamic Preact `style={}` (`YoloDemo`, `ProjectFilter`) and `main.ts` inline style assignments, compensated by hash-pinned `script-src`, `script-src-attr 'none'`, `object-src 'none'`, and `base-uri 'self'`.
+     - Install pinned devDependencies (`@astrojs/check@0.9.12`, `eslint@10.16.0`, `@eslint/js@10.0.1`, `eslint-plugin-astro@1.7.0`, `typescript-eslint@8.74.0`), add `eslint.config.mjs`, `npm run check`, `npm run lint`, `.github/workflows/ci.yml` (`actions/checkout@v7`, `actions/setup-node@v7`, Node `24`), and cross-platform `resolveChromePath()` across `tests/*.mjs` without refactoring existing source files (`47` pre-existing lint warnings preserved for targeted cleanup).
+   - *Consequences*: Critical JS increases `+175 B` (`6,970 -> 7,145 B`, within `+300 B` cap), desktop visual parity stays `0%` across `1280`/`1440`, mobile `390x844` parity holds `0.0036%` fold / `0%` full, 5-run Mobile Lighthouse scores `Perf 94 / A11y 100 / BP 100 / SEO 100`, and `test-csp.mjs` passes with `0` violations across `390`/`1280` ID/EN. GitHub Actions remote execution stays unverified until pushed.
 
 ---
 
@@ -283,9 +294,9 @@ No global state library (Redux/Zustand/Nano Stores) is used. State is localized 
 
 | Risk / Debt | Audit Finding IDs | Summary |
 | --- | --- | --- |
-| Missing ESLint, `.astro` typecheck & CI | `F-006`, `F-012` | No ESLint config, `@astrojs/check`, or GitHub Actions workflow exists in repo (legacy `eslint-config-next` was removed). |
-| Unused legacy files & `public` flag | `F-003`, `F-007` | `profile.ts` selectors do not filter `public: boolean`; some sections still inline copy; legacy root files remain. |
-| Security headers & inline `onclick` | `F-010` | `vercel.json` lacks CSP/HSTS/`Permissions-Policy` and retains deprecated `X-XSS-Protection`; 10 inline `onclick=` attributes block strict CSP. |
+| Pre-existing ESLint warnings & unverified first CI run | `F-006` (mitigated), `F-012` (mitigated) | `npm run check` (`0` errors) and `npm run lint` (`0` errors) configured with `.github/workflows/ci.yml`; `47` pre-existing warnings remain (no-intervention rule): `BaseLayout.astro` (`30` `no-var`, `8` unused catch vars, `1` `no-useless-assignment`), `scripts/capture-viewports.js` (`3` `no-require-imports`), `Navbar.astro` (`1` `targetLang` unused), `profile.ts` (`1` `any`), `env.d.ts` (`1` `triple-slash-reference`), `CipherPreview.tsx` (`1` `no-useless-assignment`), `YoloDemo.tsx` (`1` `_`). |
+| Unused legacy files & inline section copy | `F-003`, `F-007` (mitigated) | `public` flag filtering enforced (`src/data/visibility.ts`), but some sections still inline copy and legacy root files remain. |
+| `style-src 'unsafe-inline'` CSP trade-off | `F-010` (mitigated) | HTTP CSP (`script-src` hashes, `script-src-attr 'none'`, `Permissions-Policy`) enforced in `vercel.json`; `style-src 'unsafe-inline'` kept for Astro `inlineStylesheets: 'always'` + Preact `style={}` until styles are extracted or nonce-wired. |
 
 ---
 
