@@ -7,9 +7,11 @@
 /* --- E1: Hero Name H1 --- */
 .hero-word {
   display: inline-block;
-  overflow: hidden;
-  padding-block: 0.14em;
-  margin-block: -0.14em;
+  overflow: clip;
+  padding-top: 0.22em;
+  padding-bottom: 0.28em;
+  margin-top: -0.22em;
+  margin-bottom: -0.28em;
   vertical-align: top;
 }
 
@@ -213,8 +215,16 @@ html.lenis body {
 }
 
 @keyframes fx-mask-up {
-  0% { opacity: 0.25; transform: translateY(105%); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0.2;
+    clip-path: inset(0 -0.06em 100% -0.06em);
+    transform: translate3d(0, 28%, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(-0.22em -0.06em -0.35em -0.06em);
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 @keyframes fx-kicker-draw {
@@ -323,7 +333,7 @@ html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-reduc
 html[data-perf="rich"][data-fx="2"] .fx-heading-mask,
 html[data-perf="rich"][data-fx="3"] .fx-heading-mask {
   display: inline-block;
-  overflow: hidden;
+  overflow: visible;
   vertical-align: bottom;
 }
 
@@ -423,9 +433,9 @@ html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]):not([data-rich-
 
   html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-heading-inner,
   html[data-perf="rich"][data-fx="3"]:not([data-motion="reduced"]) .fx-heading-inner {
-    animation: fx-mask-up var(--motion-ease-spring) both;
+    animation: fx-mask-up var(--ease-decelerate) both;
     animation-timeline: view();
-    animation-range: entry 0px entry 150px;
+    animation-range: entry 0% cover 18%;
   }
 
   html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]) .fx-kicker-line::after,
