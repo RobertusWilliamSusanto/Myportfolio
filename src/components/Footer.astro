@@ -15,19 +15,9 @@ const subLine = lang === 'id'
   ? 'Semarang, Indonesia • AI & Rekayasa Perangkat Lunak'
   : 'Semarang, Indonesia • AI & Software Engineering';
 
-const motionTitle = lang === 'id' ? 'Tingkat Gerak' : 'Motion';
-const fxLabel = 'FX';
-const tierBtns: Array<{ val: string; label: string; aria: string }> = [
-  { val: 'auto', label: 'Auto', aria: lang === 'id' ? 'Mode gerak otomatis sesuai perangkat' : 'Auto motion mode' },
-  { val: 'rich', label: 'Rich', aria: lang === 'id' ? 'Mode gerak sinematik mobile (Rich)' : 'Rich mobile motion mode' },
-  { val: 'full', label: 'Full', aria: lang === 'id' ? 'Mode gerak penuh GSAP & Lenis' : 'Full motion mode (Lenis & GSAP)' },
-  { val: 'lite', label: 'Lite', aria: lang === 'id' ? 'Mode gerak ringan native scroll' : 'Lite native scroll mode' }
-];
-const fxBtns: Array<{ val: string; label: string; aria: string }> = [
-  { val: '1', label: '1', aria: lang === 'id' ? 'FX Level 1: dasar seimbang' : 'FX Level 1: balanced' },
-  { val: '2', label: '2', aria: lang === 'id' ? 'FX Level 2: hidup (default)' : 'FX Level 2: alive default' },
-  { val: '3', label: '3', aria: lang === 'id' ? 'FX Level 3: efek maksimal' : 'FX Level 3: maximum effects' }
-];
+const switchLabel = lang === 'id' ? 'Kurangi animasi' : 'Reduce motion';
+const enableLabel = lang === 'id' ? 'Aktifkan animasi' : 'Enable animations';
+const defaultStatusText = lang === 'id' ? 'Animasi aktif (adaptif)' : 'Animations active (adaptive)';
 ---
 <footer class="footer-bottom-safe w-full bg-surface-container-lowest border-t border-outline-variant/30 py-12 pb-24 lg:pb-12" role="contentinfo">
   <div class="max-w-[1280px] mx-auto px-[var(--page-gutter)] flex flex-col gap-6">
@@ -64,40 +54,30 @@ const fxBtns: Array<{ val: string; label: string; aria: string }> = [
       </div>
     </div>
 
-    <!-- Visible & Accessible Motion Tier / FX Level Control -->
-    <div id="footer-motion-control" role="region" aria-label={lang === 'id' ? 'Pengaturan tingkat gerak dan efek visual' : 'Motion and visual effects settings'} class="pt-4 border-t border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-        <span class="font-mono text-[11px] uppercase tracking-wider text-outline mr-1">{motionTitle}:</span>
-        <div class="inline-flex items-center gap-1" role="group" aria-label={motionTitle}>
-          {tierBtns.map((b) => (
-            <button
-              type="button"
-              data-perf-choice={b.val}
-              aria-pressed="false"
-              aria-label={b.aria}
-              class="btn-interactive min-h-[44px] sm:min-h-[34px] px-2.5 rounded-md font-mono text-[11px] border border-outline-variant/25 bg-surface-container-low text-on-surface-variant hover:text-primary cursor-pointer"
-            >
-              {b.label}
-            </button>
-          ))}
-        </div>
-        <span class="font-mono text-[11px] text-outline ml-1 mr-0.5" aria-hidden="true">|</span>
-        <span class="font-mono text-[11px] uppercase tracking-wider text-outline mr-1">{fxLabel}:</span>
-        <div class="inline-flex items-center gap-1" role="group" aria-label="FX Level">
-          {fxBtns.map((b) => (
-            <button
-              type="button"
-              data-fx-choice={b.val}
-              aria-pressed="false"
-              aria-label={b.aria}
-              class="btn-interactive min-h-[44px] min-w-[44px] sm:min-h-[34px] sm:min-w-[34px] px-2 rounded-md font-mono text-[11px] border border-outline-variant/25 bg-surface-container-low text-on-surface-variant hover:text-primary cursor-pointer"
-            >
-              {b.label}
-            </button>
-          ))}
-        </div>
+    <!-- Visible & Accessible Single Adaptive Motion Switch -->
+    <div id="footer-motion-control" role="region" aria-label={lang === 'id' ? 'Pengaturan preferensi animasi' : 'Motion preference settings'} class="pt-4 border-t border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+        <button
+          type="button"
+          id="motion-reduce-switch"
+          role="switch"
+          aria-checked="false"
+          class="btn-interactive inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-lg border border-outline-variant/35 bg-surface-container-low text-on-surface text-xs font-medium hover:text-primary cursor-pointer"
+        >
+          <span class="motion-switch-track relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-outline-variant/50 bg-surface-container-highest transition-colors" aria-hidden="true">
+            <span class="motion-switch-thumb inline-block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-on-surface transition-transform"></span>
+          </span>
+          <span>{switchLabel}</span>
+        </button>
+        <button
+          type="button"
+          id="motion-override-enable"
+          class="hidden btn-interactive min-h-[44px] px-3.5 py-2 rounded-lg border border-secondary/50 bg-secondary-container text-secondary-fixed text-xs font-semibold cursor-pointer"
+        >
+          {enableLabel}
+        </button>
       </div>
-      <span id="motion-status-label" class="font-mono text-[11px] text-on-surface-variant text-center sm:text-right"></span>
+      <span id="motion-status-label" role="status" aria-live="polite" class="font-mono text-xs text-on-surface-variant text-center sm:text-right">{defaultStatusText}</span>
     </div>
   </div>
 </footer>

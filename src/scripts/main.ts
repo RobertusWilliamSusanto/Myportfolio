@@ -372,75 +372,83 @@ function initMainUi(): void {
     } catch {}
   }
 
-  // 4. Footer Motion Control (Tier & FX Level Switcher + OS Reduced-Motion Status)
-  const syncMotionUi = () => {
+  // 4. Footer Single Reduced-Motion Switch + Live Status
+  const switchBtn = document.getElementById('motion-reduce-switch') as HTMLButtonElement | null;
+  const overrideBtn = document.getElementById('motion-override-enable') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('motion-status-label');
+
+  const syncMotionSwitchUi = () => {
     const d = document.documentElement;
-    const pref = d.getAttribute('data-perf-pref') || 'auto';
-    const activeTier = d.getAttribute('data-perf') || 'lite';
-    const activeFx = d.getAttribute('data-fx') || '';
-    const reduceAuto = d.getAttribute('data-reduce-auto') === 'true';
     const isId = (d.lang || 'id') === 'id';
+    const st = window.__motion?.getState();
+    const userReduced = st ? st.userPref === 'reduced' : d.getAttribute('data-motion') === 'reduced';
+    const reduceAuto = st ? st.reduceAuto : d.getAttribute('data-reduce-auto') === 'true';
+    const saveDataAuto = st ? st.saveDataAuto : d.getAttribute('data-save-data') === 'true';
+    const govDowngraded = st ? st.govDowngraded : d.getAttribute('data-gov-downgraded') === '1';
+    const activeTier = st ? st.tier : d.getAttribute('data-perf') || 'lite';
+    const activeFx = st ? st.fx : d.getAttribute('data-fx') || '';
+    const isUrlOverride = st ? st.isUrlOverride : false;
+    const effectiveReduced = userReduced || reduceAuto || saveDataAuto;
 
-    document.querySelectorAll<HTMLButtonElement>('[data-perf-choice]').forEach((b) => {
-      const active = b.getAttribute('data-perf-choice') === pref;
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      b.classList.toggle('bg-secondary-container', active);
-      b.classList.toggle('text-secondary-fixed', active);
-      b.classList.toggle('border-secondary', active);
-    });
-    document.querySelectorAll<HTMLButtonElement>('[data-fx-choice]').forEach((b) => {
-      const active = activeTier === 'rich' && b.getAttribute('data-fx-choice') === activeFx;
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      b.classList.toggle('bg-secondary-container', active);
-      b.classList.toggle('text-secondary-fixed', active);
-      b.classList.toggle('border-secondary', active);
-    });
+    if (switchBtn) {
+      switchBtn.setAttribute('aria-checked', effectiveReduced ? 'true' : 'false');
+      switchBtn.classList.toggle('bg-secondary-container', effectiveReduced);
+      switchBtn.classList.toggle('text-secondary-fixed', effectiveReduced);
+      switchBtn.classList.toggle('border-secondary', effectiveReduced);
+      const track = switchBtn.querySelector('.motion-switch-track');
+      const thumb = switchBtn.querySelector('.motion-switch-thumb');
+      track?.classList.toggle('bg-secondary', effectiveReduced);
+      track?.classList.toggle('border-secondary', effectiveReduced);
+      track?.classList.toggle('bg-surface-container-highest', !effectiveReduced);
+      thumb?.classList.toggle('translate-x-4', effectiveReduced);
+      thumb?.classList.toggle('translate-x-0.5', !effectiveReduced);
+      thumb?.classList.toggle('bg-on-primary', effectiveReduced);
+      thumb?.classList.toggle('bg-on-surface', !effectiveReduced);
+    }
 
-    const statusEl = document.getElementById('motion-status-label');
+    if (overrideBtn) {
+      overrideBtn.classList.toggle('hidden', !(reduceAuto || saveDataAuto));
+    }
+
     if (statusEl) {
-      if (reduceAuto) {
+      if (isUrlOverride) {
         statusEl.textContent = isId
-          ? 'Aktif: Lite (OS prefers-reduced-motion; pilih Rich/Full untuk override)'
-          : 'Active: Lite (OS prefers-reduced-motion; choose Rich/Full to override)';
-      } else if (activeTier === 'rich') {
-        statusEl.textContent = `${isId ? 'Aktif' : 'Active'}: ${pref === 'auto' ? 'Auto → ' : ''}Rich (FX ${activeFx || '1'})`;
+          ? `Mode pengembang: ${activeTier}${activeFx ? ` (FX ${activeFx})` : ''}`
+          : `Developer override: ${activeTier}${activeFx ? ` (FX ${activeFx})` : ''}`;
+      } else if (userReduced) {
+        statusEl.textContent = isId ? 'Animasi dikurangi' : 'Reduced motion enabled';
+      } else if (reduceAuto) {
+        statusEl.textContent = isId
+          ? 'Mengikuti preferensi sistem (kurangi animasi)'
+          : 'Following system preference (reduced motion)';
+      } else if (saveDataAuto) {
+        statusEl.textContent = isId
+          ? 'Mode hemat data (animasi dikurangi)'
+          : 'Data Saver active (reduced motion)';
+      } else if (govDowngraded) {
+        statusEl.textContent = isId
+          ? 'Animasi disederhanakan otomatis'
+          : 'Animations simplified automatically';
       } else {
-        statusEl.textContent = `${isId ? 'Aktif' : 'Active'}: ${pref === 'auto' ? 'Auto → ' : ''}${activeTier}`;
+        statusEl.textContent = isId ? 'Animasi aktif (adaptif)' : 'Animations active (adaptive)';
       }
     }
   };
-  syncMotionUi();
 
-  const applyMotionPrefAndReload = (nextPerf: string | null, nextFx: string | null) => {
-    try {
-      if (nextPerf) {
-        localStorage.setItem('perf', nextPerf);
-        if (nextPerf !== 'lite') localStorage.removeItem('motion');
-      }
-      if (nextFx) {
-        localStorage.setItem('fx', nextFx);
-        localStorage.removeItem('motion');
-      }
-      sessionStorage.removeItem('perf_gov_fx');
-      sessionStorage.removeItem('perf_gov_level');
-    } catch {}
-    const url = new URL(window.location.href);
-    url.searchParams.delete('perf');
-    url.searchParams.delete('fx');
-    window.location.replace(url.toString());
-  };
+  syncMotionSwitchUi();
+  document.addEventListener('motion:change', syncMotionSwitchUi);
 
-  document.querySelectorAll<HTMLButtonElement>('[data-perf-choice]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const choice = b.getAttribute('data-perf-choice');
-      if (choice) applyMotionPrefAndReload(choice, null);
-    });
+  switchBtn?.addEventListener('click', () => {
+    const currentlyChecked = switchBtn.getAttribute('aria-checked') === 'true';
+    if (window.__motion) {
+      window.__motion.setUserReduced(!currentlyChecked);
+    } else if (window.__smoothScroll?.setReduced) {
+      window.__smoothScroll.setReduced(!currentlyChecked);
+    }
   });
-  document.querySelectorAll<HTMLButtonElement>('[data-fx-choice]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const fxChoice = b.getAttribute('data-fx-choice');
-      if (fxChoice) applyMotionPrefAndReload('rich', fxChoice);
-    });
+
+  overrideBtn?.addEventListener('click', () => {
+    window.__motion?.setUserReduced(false);
   });
 }
 
