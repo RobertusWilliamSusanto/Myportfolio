@@ -13,7 +13,7 @@ function transformCipher(input: string, mode: CipherMode, encrypt: boolean, shif
       const code = ch.charCodeAt(0);
       if (code < 65 || code > 90) return ch;
       const x = code - 65;
-      let out = x;
+      let out: number;
       if (mode === 'caesar') {
         out = encrypt ? (x + shift) % 26 : (x - shift + 26) % 26;
       } else if (mode === 'vigenere') {

@@ -10,7 +10,7 @@ export const LocalizedStringSchema = z.union([
 
 export type LocalizedString = z.infer<typeof LocalizedStringSchema>;
 
-export const PublicFieldSchema = <T extends z.ZodTypeAny>(valueSchema: T) =>
+export const PublicFieldSchema = <T extends z.ZodType>(valueSchema: T) =>
   z.object({
     value: valueSchema,
     public: z.boolean()
@@ -69,7 +69,7 @@ export const ProfileSchema = z.object({
       display: z.string(),
       public: z.boolean()
     }),
-    email: PublicFieldSchema(z.string().email()),
+    email: PublicFieldSchema(z.email()),
     phone: PublicFieldSchema(z.string().nullable()),
     student_id: PublicFieldSchema(z.string().nullable()),
     availability: z.object({

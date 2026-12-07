@@ -70,15 +70,14 @@ export default [
     }
   },
   {
-    // Pre-existing non-trivial violations downgraded to warn so large refactors stay out of B4
+    files: ['**/env.d.ts'],
     rules: {
-      'no-empty': ['warn', { allowEmptyCatch: true }],
-      'no-var': 'warn',
-      'no-useless-assignment': 'warn',
-      '@typescript-eslint/no-unused-vars': 'warn',
-      '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/triple-slash-reference': 'warn',
-      '@typescript-eslint/no-require-imports': 'warn'
+      '@typescript-eslint/triple-slash-reference': 'off'
+    }
+  },
+  {
+    rules: {
+      'no-empty': ['error', { allowEmptyCatch: true }]
     }
   }
 ];

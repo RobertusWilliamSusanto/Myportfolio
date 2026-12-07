@@ -1,8 +1,22 @@
-const puppeteer = require('puppeteer-core');
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
 
-const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const req = createRequire(path.join(process.cwd(), 'package.json'));
+const puppeteer = req('puppeteer-core');
+
+function resolveChromePath() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  if (process.platform === 'win32') return 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+  for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium-browser', '/usr/bin/chromium']) {
+    if (fs.existsSync(p)) return p;
+  }
+  return 'google-chrome';
+}
+
+const CHROME_PATH = resolveChromePath();
 const URL = 'http://localhost:4173/';
 const OUT_DIR = path.join(__dirname, '..', 'screenshots');
 
@@ -42,18 +56,15 @@ async function run() {
     await page.setViewport({ width: vp.width, height: vp.height, deviceScaleFactor: 1 });
     await page.goto(URL, { waitUntil: 'networkidle0' });
 
-    // Capture above-the-fold screenshot
     const foldPath = path.join(OUT_DIR, `${vp.name}-fold.png`);
     await page.screenshot({ path: foldPath, fullPage: false });
 
-    // Capture full-page screenshot
     const fullPath = path.join(OUT_DIR, `${vp.name}-full.png`);
     await page.screenshot({ path: fullPath, fullPage: true });
 
     console.log(`Captured ${vp.name} (${vp.width}x${vp.height})`);
   }
 
-  // Also test light theme toggle
   await page.setViewport({ width: 1280, height: 900 });
   await page.click('.theme-toggle-btn');
   await new Promise(r => setTimeout(r, 200));

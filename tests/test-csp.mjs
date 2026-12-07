@@ -70,7 +70,7 @@ async function main() {
   const browser = await puppeteer.launch({
     executablePath: CHROME_PATH,
     headless: 'new',
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--blink-settings=primaryPointerType=4,primaryHoverType=2']
   });
 
   try {
@@ -138,7 +138,11 @@ async function main() {
         await page.click('#motion-reduce-switch');
 
         // Copy email
-        await page.click('button[data-action="copy-email"]');
+        const copyBtn = await page.$('button[data-action="copy-email"]');
+        assert.ok(copyBtn, `[${vp.name} ${locale}] copy-email button missing`);
+        await copyBtn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        await copyBtn.click();
         await page.waitForFunction(
           () => Boolean(document.getElementById('clipboard-live')?.textContent?.includes('robertuswilliamsusanto@gmail.com')),
           { timeout: 3000 }

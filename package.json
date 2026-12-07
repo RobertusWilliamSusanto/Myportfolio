@@ -18,7 +18,7 @@
     "preview": "astro preview",
     "typecheck": "tsc --noEmit",
     "check": "astro check && tsc --noEmit",
-    "lint": "eslint src tests scripts",
+    "lint": "eslint --max-warnings=0 src tests scripts",
     "test": "node tests/test-functional.mjs && node tests/test-content-parity.mjs",
     "test:motion": "node tests/test-motion-budgets.mjs",
     "test:perf": "node scripts/test-perf.mjs",
