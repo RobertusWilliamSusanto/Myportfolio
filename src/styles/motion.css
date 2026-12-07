@@ -438,7 +438,7 @@ html[data-perf="rich"][data-fx="2"]:not([data-motion="reduced"]):not([data-rich-
     animation-timing-function: linear;
     animation-fill-mode: both;
     animation-timeline: view();
-    animation-range: entry 0% exit 100%;
+    animation-range: cover;
   }
 }
 
