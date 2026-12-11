@@ -452,7 +452,14 @@ async function runSingleCpuPass(browser, cpuRate, url) {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     },
     async () => {
-      await page.click('#cmd-palette-open');
+      const hasVisibleCmdBtn = await page.$eval('#cmd-palette-open', (el) => getComputedStyle(el).display !== 'none').catch(() => false);
+      if (hasVisibleCmdBtn) {
+        await page.click('#cmd-palette-open');
+      } else {
+        await page.keyboard.down('Control');
+        await page.keyboard.press('KeyK');
+        await page.keyboard.up('Control');
+      }
       await page.waitForSelector('#cmd-palette-dialog[open]', { timeout: 4000 });
     },
     async () => {

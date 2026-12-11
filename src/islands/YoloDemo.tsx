@@ -81,6 +81,7 @@ export default function YoloDemo({ lang = 'id' }: { lang?: 'id' | 'en' }) {
             height={450}
             loading="lazy"
             decoding="async"
+            fetchPriority="low"
             class="w-full h-full object-cover object-center filter saturate-50 contrast-95 opacity-75"
           />
         </picture>
@@ -104,6 +105,7 @@ export default function YoloDemo({ lang = 'id' }: { lang?: 'id' | 'en' }) {
             height={450}
             loading="lazy"
             decoding="async"
+            fetchPriority="low"
             class="w-full h-full object-cover object-center opacity-90 group-hover:opacity-100"
           />
         </picture>

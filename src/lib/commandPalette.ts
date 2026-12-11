@@ -1,16 +1,54 @@
+export type CommandCategory = 'proj' | 'nav' | 'act';
+
 export interface PaletteCommand {
   id: string;
+  category: CommandCategory;
   group: string;
   label: string;
   hint: string;
   run: () => void;
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function createSvgIcon(paths: string[], className: string, extraCircle?: [number, number, number]): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('stroke-width', '1.75');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('class', className);
+  if (extraCircle) {
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('cx', String(extraCircle[0]));
+    circle.setAttribute('cy', String(extraCircle[1]));
+    circle.setAttribute('r', String(extraCircle[2]));
+    svg.appendChild(circle);
+  }
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  }
+  return svg;
+}
+
+function createCategoryIcon(category: CommandCategory, className: string): SVGSVGElement {
+  if (category === 'proj') {
+    return createSvgIcon(['M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z'], className);
+  }
+  if (category === 'nav') {
+    return createSvgIcon(['M4 9h16', 'M4 15h16', 'M10 3L8 21', 'M16 3l-2 18'], className);
+  }
+  return createSvgIcon(['M13 2L4 14h7l-1 8 10-12h-7l0-8z'], className);
+}
+
 function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
   const isId = lang === 'id';
   const navGroup = isId ? 'Navigasi' : 'Navigation';
-  const projGroup = isId ? 'Proyek Teknis' : 'Projects';
-  const actGroup = isId ? 'Aksi Cepat' : 'Quick Actions';
+  const projGroup = isId ? 'Proyek' : 'Projects';
+  const actGroup = isId ? 'Aksi' : 'Actions';
 
   const sections: Array<{ id: string; label: string; hint: string }> = isId
     ? [
@@ -32,6 +70,7 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
 
   const navCmds: PaletteCommand[] = sections.map((s) => ({
     id: `nav-${s.id}`,
+    category: 'nav',
     group: navGroup,
     label: s.label,
     hint: s.hint,
@@ -55,6 +94,7 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     seenTriggers.add(triggerId);
     projCmds.push({
       id: `proj-${triggerId}`,
+      category: 'proj',
       group: projGroup,
       label: title,
       hint: card.getAttribute('data-domain') || '',
@@ -71,6 +111,7 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
   const actionCmds: PaletteCommand[] = [
     {
       id: 'act-motion',
+      category: 'act',
       group: actGroup,
       label: isId
         ? (currentlyReduced ? 'Aktifkan animasi' : 'Kurangi animasi')
@@ -87,6 +128,7 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     },
     {
       id: 'act-theme',
+      category: 'act',
       group: actGroup,
       label: isId ? 'Ganti Tema Gelap / Terang' : 'Toggle Dark / Light Theme',
       hint: 'theme',
@@ -96,6 +138,7 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     },
     {
       id: 'act-lang',
+      category: 'act',
       group: actGroup,
       label: isId ? 'Switch to English (/en)' : 'Ganti ke Bahasa Indonesia (/)',
       hint: isId ? '/en' : '/',
@@ -106,6 +149,7 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     },
     {
       id: 'act-copy',
+      category: 'act',
       group: actGroup,
       label: isId ? 'Salin Alamat Email' : 'Copy Email Address',
       hint: 'clipboard',
@@ -116,6 +160,7 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     },
     {
       id: 'act-cv',
+      category: 'act',
       group: actGroup,
       label: isId ? 'Unduh CV (PDF)' : 'Download CV (PDF)',
       hint: 'CV.pdf',
@@ -130,16 +175,24 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
 }
 
 const BTN_BASE =
-  'w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-left text-xs sm:text-sm min-h-[44px] cursor-pointer';
-const BTN_ACTIVE = `${BTN_BASE} bg-secondary-container text-secondary-fixed font-semibold`;
-const BTN_INACTIVE = `${BTN_BASE} text-on-surface hover:bg-surface-container-high`;
+  'w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-xs sm:text-sm min-h-[44px] border transition-colors duration-150 cursor-pointer';
+const BTN_ACTIVE = `${BTN_BASE} bg-surface-container-high border-secondary/35 text-primary font-medium`;
+const BTN_INACTIVE = `${BTN_BASE} bg-transparent border-transparent text-on-surface hover:bg-surface-container hover:text-primary`;
+const ICON_ACTIVE = 'w-4 h-4 shrink-0 fill-none stroke-current text-secondary';
+const ICON_INACTIVE = 'w-4 h-4 shrink-0 fill-none stroke-current text-on-surface-variant/75';
 
 interface CachedEntry {
   cmd: PaletteCommand;
   searchText: string;
   btn: HTMLButtonElement;
+  iconEl: SVGSVGElement;
   leftEl: HTMLSpanElement;
   rightEl: HTMLSpanElement;
+}
+
+interface CachedGroup {
+  el: HTMLDivElement;
+  indices: number[];
 }
 
 let cachedLang: 'id' | 'en' | null = null;
@@ -149,6 +202,7 @@ let cachedList: HTMLElement | null = null;
 let cachedEmpty: HTMLElement | null = null;
 let cachedCloseBtn: HTMLButtonElement | null = null;
 let cachedEntries: CachedEntry[] = [];
+let cachedGroups: CachedGroup[] = [];
 let visibleIndices: number[] = [];
 let activeVisiblePos = 0;
 let isFilterDirty = false;
@@ -176,12 +230,13 @@ function closePalette(restoreFocus: boolean): void {
   }
 }
 
-function updateActiveVisual(prevPos: number, nextPos: number): void {
+function updateActiveVisual(prevPos: number, nextPos: number, shouldScroll = false): void {
   if (prevPos >= 0 && prevPos < visibleIndices.length) {
     const prevEntry = cachedEntries[visibleIndices[prevPos]];
     if (prevEntry) {
       prevEntry.btn.className = BTN_INACTIVE;
       prevEntry.btn.setAttribute('aria-selected', 'false');
+      prevEntry.iconEl.setAttribute('class', ICON_INACTIVE);
     }
   }
   if (nextPos >= 0 && nextPos < visibleIndices.length) {
@@ -189,8 +244,15 @@ function updateActiveVisual(prevPos: number, nextPos: number): void {
     if (nextEntry) {
       nextEntry.btn.className = BTN_ACTIVE;
       nextEntry.btn.setAttribute('aria-selected', 'true');
+      nextEntry.iconEl.setAttribute('class', ICON_ACTIVE);
+      cachedInput?.setAttribute('aria-activedescendant', nextEntry.btn.id);
+      if (shouldScroll) {
+        nextEntry.btn.scrollIntoView({ block: 'nearest' });
+      }
+      return;
     }
   }
+  cachedInput?.removeAttribute('aria-activedescendant');
 }
 
 function applyFilter(rawQuery: string): void {
@@ -203,16 +265,22 @@ function applyFilter(rawQuery: string): void {
     entry.btn.hidden = !match;
     if (match) visibleIndices.push(i);
   }
+  for (const group of cachedGroups) {
+    group.el.hidden = !group.indices.some((idx) => !cachedEntries[idx]?.btn.hidden);
+  }
   if (prevIdx >= 0 && cachedEntries[prevIdx]) {
     cachedEntries[prevIdx].btn.className = BTN_INACTIVE;
     cachedEntries[prevIdx].btn.setAttribute('aria-selected', 'false');
+    cachedEntries[prevIdx].iconEl.setAttribute('class', ICON_INACTIVE);
   }
   activeVisiblePos = 0;
   if (cachedEmpty) {
     cachedEmpty.classList.toggle('hidden', visibleIndices.length > 0);
   }
   if (visibleIndices.length > 0) {
-    updateActiveVisual(-1, 0);
+    updateActiveVisual(-1, 0, false);
+  } else {
+    cachedInput?.removeAttribute('aria-activedescendant');
   }
 }
 
@@ -232,11 +300,100 @@ function refreshDynamicActionLabels(lang: 'id' | 'en'): void {
     } else {
       continue;
     }
-    const nextRight = `${cmd.group} · ${cmd.hint}`;
     if (leftEl.textContent !== cmd.label) leftEl.textContent = cmd.label;
-    if (rightEl.textContent !== nextRight) rightEl.textContent = nextRight;
+    if (rightEl.textContent !== cmd.hint) rightEl.textContent = cmd.hint;
     entry.searchText = `${cmd.label} ${cmd.group} ${cmd.hint}`.toLowerCase();
   }
+}
+
+function createFooterHint(keyText: string, descText: string): HTMLSpanElement {
+  const wrap = document.createElement('span');
+  wrap.className = 'inline-flex items-center gap-1.5';
+  const kbd = document.createElement('kbd');
+  kbd.className =
+    'inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container border border-outline/20 font-mono text-[10px] text-primary';
+  kbd.textContent = keyText;
+  const label = document.createElement('span');
+  label.textContent = descText;
+  wrap.appendChild(kbd);
+  wrap.appendChild(label);
+  return wrap;
+}
+
+function buildDialogStructure(dialog: HTMLDialogElement, lang: 'id' | 'en'): void {
+  const isId = lang === 'id';
+  const shell = document.createElement('div');
+  shell.className = 'flex flex-col max-h-[75vh]';
+
+  // Header Input Bar
+  const header = document.createElement('div');
+  header.className = 'flex items-center gap-3 px-4 py-3.5 border-b border-outline/15';
+
+  const searchIcon = createSvgIcon(
+    ['M20 20l-3.5-3.5'],
+    'w-[18px] h-[18px] fill-none stroke-current text-secondary shrink-0',
+    [11, 11, 7]
+  );
+
+  const label = document.createElement('label');
+  label.htmlFor = 'cmd-palette-input';
+  label.className = 'sr-only';
+  label.textContent = isId ? 'Cari proyek, bagian, atau aksi' : 'Search projects, sections, or actions';
+
+  const input = document.createElement('input');
+  input.id = 'cmd-palette-input';
+  input.type = 'text';
+  input.autocomplete = 'off';
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-expanded', 'true');
+  input.setAttribute('aria-controls', 'cmd-palette-list');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.placeholder = isId ? 'Cari proyek, bagian, atau aksi...' : 'Search projects, sections, or actions...';
+  input.className =
+    'w-full bg-transparent text-sm sm:text-[15px] text-primary placeholder:text-on-surface-variant/60 focus:outline-none';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.id = 'cmd-palette-close';
+  closeBtn.className =
+    'shrink-0 inline-flex items-center justify-center px-2 py-1 rounded-md bg-surface-container border border-outline/20 font-mono text-[10px] tracking-wider text-on-surface-variant hover:text-primary hover:border-outline/40 transition-colors cursor-pointer';
+  closeBtn.setAttribute('aria-label', isId ? 'Tutup menu perintah' : 'Close command palette');
+  closeBtn.textContent = 'ESC';
+
+  header.appendChild(searchIcon);
+  header.appendChild(label);
+  header.appendChild(input);
+  header.appendChild(closeBtn);
+
+  // Results List
+  const list = document.createElement('div');
+  list.id = 'cmd-palette-list';
+  list.setAttribute('role', 'listbox');
+  list.className = 'cmd-palette-scroll p-2 overflow-y-auto flex flex-col gap-0.5 max-h-[55vh]';
+
+  // Empty State
+  const empty = document.createElement('div');
+  empty.id = 'cmd-palette-empty';
+  empty.className = 'hidden px-4 py-8 text-center font-mono text-xs text-on-surface-variant';
+  empty.textContent = isId ? 'Tidak ada hasil yang cocok.' : 'No matching commands.';
+
+  // Keyboard Hint Footer
+  const footer = document.createElement('div');
+  footer.className =
+    'border-t border-outline/15 bg-surface-container-lowest/40 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-on-surface-variant';
+  const leftHints = document.createElement('div');
+  leftHints.className = 'flex items-center gap-3';
+  leftHints.appendChild(createFooterHint('↑↓', isId ? 'Navigasi' : 'Navigate'));
+  leftHints.appendChild(createFooterHint('↵', isId ? 'Pilih' : 'Select'));
+  const rightHint = createFooterHint('ESC', isId ? 'Tutup' : 'Close');
+  footer.appendChild(leftHints);
+  footer.appendChild(rightHint);
+
+  shell.appendChild(header);
+  shell.appendChild(list);
+  shell.appendChild(empty);
+  shell.appendChild(footer);
+  dialog.replaceChildren(shell);
 }
 
 function ensurePaletteDom(lang: 'id' | 'en'): void {
@@ -251,19 +408,8 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
       dialog.setAttribute('aria-modal', 'true');
       dialog.setAttribute('aria-label', isId ? 'Menu perintah cepat' : 'Quick command palette');
       dialog.className =
-        'project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/40 rounded-2xl p-0 max-w-lg w-[92vw] text-on-surface shadow-2xl m-auto z-[220] focus:outline-none';
-      dialog.innerHTML = `
-        <div class="flex flex-col max-h-[75vh]">
-          <div class="flex items-center gap-2 px-4 py-3 border-b border-outline-variant/25">
-            <span class="font-mono text-xs text-secondary font-bold" aria-hidden="true">&gt;_</span>
-            <label for="cmd-palette-input" class="sr-only">${isId ? 'Cari proyek, bagian, atau aksi' : 'Search projects, sections, or actions'}</label>
-            <input id="cmd-palette-input" type="text" autocomplete="off" placeholder="${isId ? 'Cari proyek, bagian, atau aksi...' : 'Search projects, sections, or actions...'}" class="w-full bg-transparent text-sm text-primary placeholder:text-outline focus:outline-none" />
-            <button type="button" id="cmd-palette-close" class="px-2 py-1 rounded bg-surface-container-high font-mono text-[11px] text-outline hover:text-primary min-h-[36px] cursor-pointer" aria-label="${isId ? 'Tutup menu perintah' : 'Close command palette'}">ESC</button>
-          </div>
-          <div id="cmd-palette-list" role="listbox" class="p-2 overflow-y-auto flex flex-col gap-1 max-h-[55vh]"></div>
-          <div id="cmd-palette-empty" class="hidden px-3 py-6 text-center font-mono text-xs text-outline">${isId ? 'Tidak ada hasil yang cocok.' : 'No matching commands.'}</div>
-        </div>
-      `;
+        'project-dialog cmd-palette-dialog backdrop:bg-black/75 bg-surface-container-low border border-outline/20 rounded-2xl p-0 max-w-[580px] w-[calc(100%-2rem)] mt-[11vh] mb-auto mx-auto text-on-surface shadow-[var(--elevation-hero)] overflow-hidden z-[220] focus:outline-none';
+      buildDialogStructure(dialog, lang);
       document.body.appendChild(dialog);
       cachedDialog = dialog;
     }
@@ -283,6 +429,21 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
       entry.cmd.run();
     });
 
+    cachedList.addEventListener(
+      'pointermove',
+      (e) => {
+        const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button[data-cmd-idx]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-cmd-idx'));
+        const nextPos = visibleIndices.indexOf(idx);
+        if (nextPos !== -1 && nextPos !== activeVisiblePos) {
+          updateActiveVisual(activeVisiblePos, nextPos, false);
+          activeVisiblePos = nextPos;
+        }
+      },
+      { passive: true }
+    );
+
     cachedInput.addEventListener('input', () => {
       const val = cachedInput?.value || '';
       isFilterDirty = val.trim().length > 0;
@@ -293,12 +454,12 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
       if (e.key === 'ArrowDown' && visibleIndices.length > 0) {
         e.preventDefault();
         const next = (activeVisiblePos + 1) % visibleIndices.length;
-        updateActiveVisual(activeVisiblePos, next);
+        updateActiveVisual(activeVisiblePos, next, true);
         activeVisiblePos = next;
       } else if (e.key === 'ArrowUp' && visibleIndices.length > 0) {
         e.preventDefault();
         const next = (activeVisiblePos - 1 + visibleIndices.length) % visibleIndices.length;
-        updateActiveVisual(activeVisiblePos, next);
+        updateActiveVisual(activeVisiblePos, next, true);
         activeVisiblePos = next;
       } else if (e.key === 'Enter' && document.activeElement === cachedInput && visibleIndices.length > 0) {
         e.preventDefault();
@@ -345,32 +506,81 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
     cachedLang = lang;
     const cmds = buildCommands(lang);
     const frag = document.createDocumentFragment();
-    cachedEntries = cmds.map((cmd, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = `cmd-opt-${cmd.id}`;
-      btn.setAttribute('data-cmd-idx', String(idx));
-      btn.setAttribute('role', 'option');
-      btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
-      btn.className = idx === 0 ? BTN_ACTIVE : BTN_INACTIVE;
-      const leftEl = document.createElement('span');
-      leftEl.className = 'truncate';
-      leftEl.textContent = cmd.label;
-      const rightEl = document.createElement('span');
-      rightEl.className = 'font-mono text-[11px] opacity-75 shrink-0';
-      rightEl.textContent = `${cmd.group} · ${cmd.hint}`;
-      btn.appendChild(leftEl);
-      btn.appendChild(rightEl);
-      frag.appendChild(btn);
-      return {
-        cmd,
-        searchText: `${cmd.label} ${cmd.group} ${cmd.hint}`.toLowerCase(),
-        btn,
-        leftEl,
-        rightEl
-      };
-    });
+    cachedEntries = new Array(cmds.length);
+    cachedGroups = [];
+
+    const order: CommandCategory[] = ['proj', 'nav', 'act'];
+    const groupedIndices: Record<CommandCategory, number[]> = { proj: [], nav: [], act: [] };
+    cmds.forEach((cmd, idx) => groupedIndices[cmd.category].push(idx));
+
+    let isFirst = true;
+    for (const cat of order) {
+      const indices = groupedIndices[cat];
+      if (indices.length === 0) continue;
+      const groupWrap = document.createElement('div');
+      groupWrap.setAttribute('role', 'group');
+      const headingId = `cmd-grp-${cat}`;
+      groupWrap.setAttribute('aria-labelledby', headingId);
+
+      const heading = document.createElement('div');
+      heading.id = headingId;
+      heading.setAttribute('role', 'presentation');
+      heading.className =
+        'text-[11px] font-mono uppercase tracking-wider text-on-surface-variant/70 px-3 pt-2.5 pb-1 select-none';
+      heading.textContent = cmds[indices[0]].group;
+      groupWrap.appendChild(heading);
+
+      for (const idx of indices) {
+        const cmd = cmds[idx];
+        const activeInit = isFirst;
+        isFirst = false;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `cmd-opt-${cmd.id}`;
+        btn.setAttribute('data-cmd-idx', String(idx));
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', activeInit ? 'true' : 'false');
+        btn.className = activeInit ? BTN_ACTIVE : BTN_INACTIVE;
+
+        const leftWrap = document.createElement('span');
+        leftWrap.className = 'flex items-center gap-2.5 min-w-0';
+        const iconEl = createCategoryIcon(cmd.category, activeInit ? ICON_ACTIVE : ICON_INACTIVE);
+        const leftEl = document.createElement('span');
+        leftEl.className = 'truncate';
+        leftEl.textContent = cmd.label;
+        leftWrap.appendChild(iconEl);
+        leftWrap.appendChild(leftEl);
+
+        const rightEl = document.createElement('span');
+        rightEl.className =
+          'font-mono text-[11px] px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant/85 shrink-0';
+        rightEl.textContent = cmd.hint;
+
+        btn.appendChild(leftWrap);
+        btn.appendChild(rightEl);
+        groupWrap.appendChild(btn);
+
+        cachedEntries[idx] = {
+          cmd,
+          searchText: `${cmd.label} ${cmd.group} ${cmd.hint}`.toLowerCase(),
+          btn,
+          iconEl,
+          leftEl,
+          rightEl
+        };
+      }
+
+      cachedGroups.push({ el: groupWrap, indices });
+      frag.appendChild(groupWrap);
+    }
+
     cachedList.replaceChildren(frag);
+    visibleIndices = cmds.map((_, i) => i);
+    activeVisiblePos = 0;
+    if (cachedEntries[0]) {
+      cachedInput?.setAttribute('aria-activedescendant', cachedEntries[0].btn.id);
+    }
   }
 }
 

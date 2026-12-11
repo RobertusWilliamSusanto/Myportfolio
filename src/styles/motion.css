@@ -785,6 +785,42 @@ dialog.project-dialog[open]::backdrop {
   }
 }
 
+dialog#cmd-palette-dialog {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0) scale(0.97);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+dialog#cmd-palette-dialog[open] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@starting-style {
+  dialog#cmd-palette-dialog[open] {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.97);
+  }
+}
+
+html[data-perf="lite"] dialog#cmd-palette-dialog,
+html[data-perf="lite"] dialog#cmd-palette-dialog::backdrop {
+  transition: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog#cmd-palette-dialog,
+  dialog#cmd-palette-dialog::backdrop {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
 /* --- Simplified Crossfade Theme View Transition --- */
 html:not([data-motion="reduced"]) ::view-transition-old(root),
 html:not([data-motion="reduced"]) ::view-transition-new(root) {
@@ -841,7 +877,9 @@ html[data-motion="reduced"] .hero-portrait-layer,
 html[data-motion="reduced"] .cta-coral-glow::before,
 html[data-motion="reduced"] .site-header,
 html[data-motion="reduced"] dialog.project-dialog,
-html[data-motion="reduced"] dialog.project-dialog::backdrop {
+html[data-motion="reduced"] dialog.project-dialog::backdrop,
+html[data-motion="reduced"] dialog#cmd-palette-dialog,
+html[data-motion="reduced"] dialog#cmd-palette-dialog::backdrop {
   transition: none !important;
   filter: none !important;
   transform: none !important;
