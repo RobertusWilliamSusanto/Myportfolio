@@ -36,8 +36,8 @@ export default function ProjectFilter({ lang = 'id' }: Props) {
     const gRect = group.getBoundingClientRect();
     const bRect = btn.getBoundingClientRect();
     if (bRect.width === 0) return;
-    const x = Math.round((bRect.left - gRect.left + 12) * 10) / 10;
-    const y = Math.round((bRect.bottom - gRect.top - 2) * 10) / 10;
+    const x = Math.round((bRect.left - gRect.left + group.scrollLeft + 12) * 10) / 10;
+    const y = Math.round((bRect.bottom - gRect.top + group.scrollTop - 2) * 10) / 10;
     const w = Math.max(12, Math.round((bRect.width - 24) * 10) / 10);
     indicator.style.transform = `translate3d(${x}px, ${y}px, 0) scaleX(${w})`;
     indicator.style.opacity = '1';
@@ -126,6 +126,10 @@ export default function ProjectFilter({ lang = 'id' }: Props) {
     if (filterId === active) return;
     setActive(filterId);
     applyFilterToGrid(filterId, true);
+    const btn = chipRefs.current[filterId];
+    if (btn && window.innerWidth < 1024) {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    }
   };
 
   useEffect(() => {
@@ -189,10 +193,10 @@ export default function ProjectFilter({ lang = 'id' }: Props) {
       : `Showing ${visibleCount} of ${totalCount} projects (${activeLabel})`;
 
   return (
-    <div class="flex flex-col gap-2 pt-2 pb-1">
+    <div class="flex flex-col gap-2 pt-2 pb-1 min-w-0">
       <div
         ref={groupRef}
-        class="relative flex flex-wrap items-center gap-2 pb-1"
+        class="no-scrollbar relative flex flex-nowrap overflow-x-auto py-1.5 px-1 lg:px-0 lg:pt-0 lg:pb-1 lg:flex-wrap lg:overflow-visible items-center gap-2 max-w-full min-w-0"
         role="group"
         aria-label={ariaLabel}
       >
@@ -201,7 +205,7 @@ export default function ProjectFilter({ lang = 'id' }: Props) {
           aria-hidden="true"
           class="filter-indicator-pill pointer-events-none"
         />
-        <span class="font-mono text-[11px] uppercase tracking-wider text-outline mr-1 hidden sm:inline">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-outline mr-1 hidden sm:inline shrink-0">
           FILTER:
         </span>
         {filters.map((f) => {
@@ -216,7 +220,7 @@ export default function ProjectFilter({ lang = 'id' }: Props) {
               type="button"
               data-filter-btn={f.id}
               onClick={() => handleSelect(f.id)}
-              class={`px-3 lg:px-3.5 py-2 rounded-full font-mono text-[11px] sm:text-xs transition-colors duration-200 flex items-center gap-1.5 lg:gap-2 min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+              class={`shrink-0 whitespace-nowrap px-3 lg:px-3.5 py-2 rounded-full font-mono text-[11px] sm:text-xs transition-colors duration-200 flex items-center gap-1.5 lg:gap-2 min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
                 isActive
                   ? 'bg-secondary-container text-secondary-fixed border border-secondary/35 font-semibold'
                   : 'bg-surface-container text-on-surface-variant hover:text-primary hover:bg-surface-container-high border border-outline-variant/20'

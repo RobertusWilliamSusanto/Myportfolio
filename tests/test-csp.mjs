@@ -143,9 +143,17 @@ async function main() {
           await page.keyboard.press('Escape');
           await page.waitForFunction(() => !document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)'), { timeout: 5000 });
 
-          // Open & close Command Palette
+          // Open & close Command Palette (hidden in mobile top bar, triggered via Ctrl+K on <1024px)
           step = 'cmd-palette';
-          await page.click('#cmd-palette-open');
+          if (vp.width >= 1024) {
+            await page.click('#cmd-palette-open');
+          } else {
+            const cmdDisplay = await page.$eval('#cmd-palette-open', (el) => getComputedStyle(el).display);
+            assert.equal(cmdDisplay, 'none', `[${vp.name} ${locale}] Expected #cmd-palette-open hidden on mobile`);
+            await page.keyboard.down('Control');
+            await page.keyboard.press('KeyK');
+            await page.keyboard.up('Control');
+          }
           await page.waitForSelector('#cmd-palette-dialog[open]', { timeout: 6000 });
           await page.keyboard.press('Escape');
           await page.waitForFunction(() => !document.getElementById('cmd-palette-dialog')?.hasAttribute('open'), { timeout: 5000 });

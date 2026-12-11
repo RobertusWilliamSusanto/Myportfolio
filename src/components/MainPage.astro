@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from './Navbar.astro';
-import MobileDrawer from './MobileDrawer.astro';
 import Hero from './Hero.astro';
 import About from './About.astro';
 import Projects from './Projects.astro';
@@ -47,9 +46,6 @@ const pageDesc = lang === 'id'
 <BaseLayout lang={lang} title={pageTitle} description={pageDesc}>
   <!-- Header / Navigation -->
   <Navbar lang={lang} />
-
-  <!-- Mobile Drawer Overlay Menu -->
-  <MobileDrawer lang={lang} />
 
   <!-- Main Content Landmark -->
   <main id="main-content" class="w-full pt-16 bg-surface min-h-screen">

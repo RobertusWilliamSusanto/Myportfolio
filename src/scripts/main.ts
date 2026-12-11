@@ -207,37 +207,7 @@ function initMainUi(): void {
     });
   });
 
-  // 2. Mobile drawer navigation
-  const drawer = document.getElementById('mobile-drawer');
-  const drawerOpenBtn = document.getElementById('mobile-drawer-open');
-  const drawerCloseBtn = document.getElementById('mobile-drawer-close');
-  const drawerLinks = drawer ? drawer.querySelectorAll('a') : [];
-
-  const openDrawer = () => {
-    if (drawer && drawer.classList.contains('hidden')) {
-      drawer.classList.remove('hidden');
-      drawer.setAttribute('aria-hidden', 'false');
-      window.__smoothScroll?.stop();
-      drawerCloseBtn?.focus();
-    }
-  };
-
-  const closeDrawer = () => {
-    if (drawer && !drawer.classList.contains('hidden')) {
-      drawer.classList.add('hidden');
-      drawer.setAttribute('aria-hidden', 'true');
-      window.__smoothScroll?.start();
-      drawerOpenBtn?.focus();
-    }
-  };
-
-  drawerOpenBtn?.addEventListener('click', openDrawer);
-  drawerCloseBtn?.addEventListener('click', closeDrawer);
-  drawerLinks.forEach((link) => {
-    link.addEventListener('click', closeDrawer);
-  });
-
-  // 3. Zero-Reflow IntersectionObserver for Active Section Highlighting + Transform Indicator
+  // 2. Zero-Reflow IntersectionObserver for Active Section Highlighting + Transform Indicator
   const desktopNav = document.getElementById('desktop-nav');
   const desktopNavLinks = document.querySelectorAll<HTMLAnchorElement>('#desktop-nav a');
   const desktopIndicator = document.getElementById('desktop-nav-indicator');
@@ -259,7 +229,8 @@ function initMainUi(): void {
 
   function measureNavGroup(
     container: HTMLElement | null,
-    links: NodeListOf<HTMLAnchorElement>
+    links: NodeListOf<HTMLAnchorElement>,
+    inset = 0
   ): Record<string, NavMetric> {
     const map: Record<string, NavMetric> = {};
     if (!container) return map;
@@ -269,9 +240,10 @@ function initMainUi(): void {
       const href = a.getAttribute('href');
       const r = a.getBoundingClientRect();
       if (href && r.width > 0) {
+        const clampedInset = Math.min(inset, Math.max(0, (r.width - 12) / 2));
         map[href] = {
-          x: Math.round((r.left - cRect.left) * 10) / 10,
-          w: Math.round(r.width * 10) / 10
+          x: Math.round((r.left - cRect.left + clampedInset) * 10) / 10,
+          w: Math.round((r.width - clampedInset * 2) * 10) / 10
         };
       }
     });
@@ -292,8 +264,8 @@ function initMainUi(): void {
     hasMeasured = true;
     measureScheduled = false;
     const isDesktop = window.innerWidth >= 1024;
-    navCache.desktop = isDesktop ? measureNavGroup(desktopNav, desktopNavLinks) : {};
-    navCache.bottom = isDesktop ? {} : measureNavGroup(bottomTrack, bottomNavLinks);
+    navCache.desktop = isDesktop ? measureNavGroup(desktopNav, desktopNavLinks, 0) : {};
+    navCache.bottom = isDesktop ? {} : measureNavGroup(bottomTrack, bottomNavLinks, 14);
     if (currentActiveId) {
       applyIndicator(desktopIndicator, navCache.desktop['#' + currentActiveId]);
       applyIndicator(bottomIndicator, navCache.bottom['#' + currentActiveId]);

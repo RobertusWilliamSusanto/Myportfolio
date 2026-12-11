@@ -336,11 +336,15 @@ async function run() {
       for (const w of [360, 390, 768, 1440]) {
         await p.setViewport({ width: w, height: 844 });
         await p.goto(idUrl, { waitUntil: 'load' });
-        const overflow = await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-        if (overflow) throw new Error(`Horizontal overflow detected at width ${w}px`);
+        const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        if (overflow) throw new Error(`Horizontal overflow detected on ID at width ${w}px`);
         const brandHeight = await p.$eval('header a[href="#about"] span', (el) => el.getBoundingClientRect().height);
         if (brandHeight > 26) throw new Error(`Navbar brand wrapped onto multiple lines at width ${w}px (${brandHeight}px)`);
       }
+      await p.setViewport({ width: 390, height: 844 });
+      await p.goto(enUrl, { waitUntil: 'load' });
+      const enMobileOverflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      if (enMobileOverflow) throw new Error('Horizontal overflow detected on EN at width 390px');
       // Verify adaptive default + OS prefers-reduced-motion: reduce => lite + paused infinite animations, single Command Palette toggle, and ?perf= URL overrides
       await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
       await p.setViewport({ width: 1440, height: 844, isMobile: false, hasTouch: false });
@@ -691,10 +695,38 @@ async function run() {
       }
       await cleanPage.goto(idUrl, { waitUntil: 'networkidle0' });
 
-      // W4.4: 3x open/close cycles of ProjectModal, CommandPalette, and mobile drawer -> scrollLockCount === 0 & focus restored
+      // W4.4: Verify mobile floating pill & filter layout + 3x open/close cycles of CommandPalette & ProjectModal -> scrollLockCount === 0
+      const mobileLayoutState = await cleanPage.evaluate(() => {
+        const drawerBtn = document.getElementById('mobile-drawer-open');
+        const cmdBtn = document.getElementById('cmd-palette-open');
+        const bottomNav = document.getElementById('bottom-nav');
+        const filterGroup = document.querySelector('#projects [role="group"]');
+        const bnCs = bottomNav ? getComputedStyle(bottomNav) : null;
+        const fgCs = filterGroup ? getComputedStyle(filterGroup) : null;
+        return {
+          hasDrawerBtn: Boolean(drawerBtn),
+          cmdDisplay: cmdBtn ? getComputedStyle(cmdBtn).display : 'missing',
+          bottomBackdrop: bnCs ? bnCs.backdropFilter : 'missing',
+          bottomRadius: bnCs ? Number.parseFloat(bnCs.borderRadius) : 0,
+          filterWrap: fgCs ? fgCs.flexWrap : 'missing',
+          filterOverflowX: fgCs ? fgCs.overflowX : 'missing'
+        };
+      });
+      if (
+        mobileLayoutState.hasDrawerBtn ||
+        mobileLayoutState.cmdDisplay !== 'none' ||
+        mobileLayoutState.bottomBackdrop !== 'none' ||
+        mobileLayoutState.bottomRadius < 100 ||
+        mobileLayoutState.filterWrap !== 'nowrap' ||
+        mobileLayoutState.filterOverflowX !== 'auto'
+      ) {
+        throw new Error(`Mobile layout state verification failed: ${JSON.stringify(mobileLayoutState)}`);
+      }
+
       for (let cycle = 0; cycle < 3; cycle++) {
-        await cleanPage.focus('#cmd-palette-open');
-        await cleanPage.click('#cmd-palette-open');
+        await cleanPage.keyboard.down('Control');
+        await cleanPage.keyboard.press('KeyK');
+        await cleanPage.keyboard.up('Control');
         await cleanPage.waitForSelector('#cmd-palette-dialog[open]', { timeout: 3000 });
         await cleanPage.click('#cmd-palette-close');
         await cleanPage.waitForFunction(() => !document.getElementById('cmd-palette-dialog')?.hasAttribute('open'), { timeout: 2000 });
@@ -704,18 +736,13 @@ async function run() {
         await cleanPage.waitForSelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)', { timeout: 3000 });
         await cleanPage.keyboard.press('Escape');
         await cleanPage.waitForFunction(() => !document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)'), { timeout: 2000 });
-
-        await cleanPage.click('#mobile-drawer-open');
-        await cleanPage.waitForFunction(() => !document.getElementById('mobile-drawer')?.classList.contains('hidden'), { timeout: 2000 });
-        await cleanPage.click('#mobile-drawer-close');
-        await cleanPage.waitForFunction(() => document.getElementById('mobile-drawer')?.classList.contains('hidden'), { timeout: 2000 });
       }
       const lockState = await cleanPage.evaluate(() => ({
         debug: window.__smoothScroll?.getDebugInfo?.(),
-        activeId: document.activeElement?.id || null,
+        restoredTrigger: Boolean(document.activeElement?.hasAttribute('data-project-trigger')),
         modalLockedClass: document.documentElement.classList.contains('modal-scroll-locked')
       }));
-      if (lockState.debug?.scrollLockCount !== 0 || lockState.modalLockedClass || lockState.activeId !== 'mobile-drawer-open') {
+      if (lockState.debug?.scrollLockCount !== 0 || lockState.modalLockedClass || !lockState.restoredTrigger) {
         throw new Error(`W4 scrollLockCount/focus restore failed: ${JSON.stringify(lockState)}`);
       }
       await cleanPage.close();

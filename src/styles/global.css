@@ -319,17 +319,13 @@ html[data-perf="lite"].light .surface-glass {
   background-color: rgba(255, 255, 255, 0.94);
 }
 
-html[data-perf="lite"] .site-header.is-scrolled,
-html[data-perf="lite"] #bottom-nav,
-html[data-perf="lite"] #mobile-drawer {
+html[data-perf="lite"] .site-header.is-scrolled {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background-color: rgba(5, 19, 14, 0.96);
 }
 
-html[data-perf="lite"].light .site-header.is-scrolled,
-html[data-perf="lite"].light #bottom-nav,
-html[data-perf="lite"].light #mobile-drawer {
+html[data-perf="lite"].light .site-header.is-scrolled {
   background-color: rgba(244, 250, 247, 0.96);
 }
 
@@ -355,19 +351,6 @@ html[data-perf="rich"] .surface-glass {
 html[data-perf="rich"].light .surface-glass {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(232, 243, 238, 0.88) 100%);
   border-color: rgba(5, 19, 14, 0.14);
-}
-
-html[data-perf="rich"] #bottom-nav,
-html[data-perf="rich"] #mobile-drawer {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: linear-gradient(180deg, rgba(8, 28, 21, 0.94) 0%, rgba(5, 19, 14, 0.97) 100%);
-  box-shadow: inset 0 1px 0 var(--specular-top);
-}
-
-html[data-perf="rich"].light #bottom-nav,
-html[data-perf="rich"].light #mobile-drawer {
-  background: linear-gradient(180deg, rgba(244, 250, 247, 0.95) 0%, rgba(232, 243, 238, 0.97) 100%);
 }
 
 html[data-perf="rich"] [class*="backdrop-blur"] {
@@ -443,7 +426,7 @@ html[data-perf="rich"].light #site-header.is-scrolled {
 
 @media (max-width: 1023.98px) {
   .footer-bottom-safe {
-    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px) + 2rem);
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   #cmd-palette-dialog {
@@ -476,3 +459,11 @@ html[data-perf="rich"] .bg-dot-grid-masked,
 html[data-perf="lite"] .bg-dot-grid-masked { bottom: auto; height: 1400px; }
 html[data-perf="rich"] .card-interactive,
 html[data-perf="lite"] .card-interactive { contain: layout style; }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

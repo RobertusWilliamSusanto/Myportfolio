@@ -42,14 +42,14 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
     </nav>
 
     <!-- Action Buttons -->
-    <div class="flex items-center gap-1 sm:gap-2 lg:gap-3 shrink-0">
+    <div class="flex items-center gap-2 lg:gap-3 shrink-0">
       <!-- Quick Command Palette Trigger (Ctrl/Cmd+K; falls back to #projects without JS) -->
       <a
         id="cmd-palette-open"
         href="#projects"
         data-cmd-open
         aria-label={cmdAria}
-        class="btn-interactive inline-flex items-center justify-center gap-1.5 w-11 h-11 min-w-[44px] min-h-[44px] sm:w-auto sm:px-2.5 rounded-lg bg-transparent border border-transparent hover:bg-surface-container sm:bg-surface-container sm:border-outline-variant/15 text-on-surface-variant hover:text-primary cursor-pointer"
+        class="btn-interactive hidden lg:inline-flex items-center justify-center gap-1.5 w-11 h-11 min-w-[44px] min-h-[44px] sm:w-auto sm:px-2.5 rounded-lg bg-transparent border border-transparent hover:bg-surface-container sm:bg-surface-container sm:border-outline-variant/15 text-on-surface-variant hover:text-primary cursor-pointer"
       >
         <svg class="w-4 h-4 fill-none stroke-current shrink-0" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
@@ -96,16 +96,9 @@ const cmdAria = lang === 'id' ? 'Ctrl+K — Menu perintah cepat' : 'Ctrl+K — Q
       <ThemeToggle />
 
       <!-- Connect CTA -->
-      <a data-magnetic class="btn-interactive cta-coral-glow hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-semibold hover:opacity-95 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" data-action="open-email">
+      <a data-magnetic class="btn-interactive cta-coral-glow hidden lg:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent text-on-accent text-xs font-semibold hover:opacity-95 min-h-[44px]" href="https://mail.google.com/mail/?view=cm&fs=1&to=robertuswilliamsusanto@gmail.com" target="_blank" rel="noopener noreferrer" data-action="open-email">
         {connectCta}
       </a>
-
-      <!-- Mobile Drawer Hamburger Button -->
-      <button type="button" id="mobile-drawer-open" aria-label={lang === 'id' ? 'Buka menu navigasi' : 'Open navigation menu'} class="btn-interactive lg:hidden w-11 h-11 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-transparent border border-transparent hover:bg-surface-container sm:bg-surface-container sm:border-outline-variant/15 text-on-surface-variant hover:text-on-surface cursor-pointer">
-        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
-        </svg>
-      </button>
     </div>
 
   </div>
