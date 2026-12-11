@@ -175,8 +175,8 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
 }
 
 const BTN_BASE =
-  'w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-xs sm:text-sm min-h-[44px] border transition-colors duration-150 cursor-pointer';
-const BTN_ACTIVE = `${BTN_BASE} bg-surface-container-high border-secondary/35 text-primary font-medium`;
+  'w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs sm:text-sm min-h-[44px] border transition-colors duration-150 cursor-pointer';
+const BTN_ACTIVE = `${BTN_BASE} bg-surface-container-high border-secondary/40 text-primary font-medium`;
 const BTN_INACTIVE = `${BTN_BASE} bg-transparent border-transparent text-on-surface hover:bg-surface-container hover:text-primary`;
 const ICON_ACTIVE = 'w-4 h-4 shrink-0 fill-none stroke-current text-secondary';
 const ICON_INACTIVE = 'w-4 h-4 shrink-0 fill-none stroke-current text-on-surface-variant/75';
@@ -197,6 +197,7 @@ interface CachedGroup {
 
 let cachedLang: 'id' | 'en' | null = null;
 let cachedDialog: HTMLDialogElement | null = null;
+let cachedShell: HTMLElement | null = null;
 let cachedInput: HTMLInputElement | null = null;
 let cachedList: HTMLElement | null = null;
 let cachedEmpty: HTMLElement | null = null;
@@ -323,11 +324,13 @@ function createFooterHint(keyText: string, descText: string): HTMLSpanElement {
 function buildDialogStructure(dialog: HTMLDialogElement, lang: 'id' | 'en'): void {
   const isId = lang === 'id';
   const shell = document.createElement('div');
-  shell.className = 'flex flex-col max-h-[75vh]';
+  shell.setAttribute('data-cmd-shell', '');
+  shell.className = 'flex flex-col max-h-[78vh]';
 
-  // Header Input Bar
-  const header = document.createElement('div');
-  header.className = 'flex items-center gap-3 px-4 py-3.5 border-b border-outline/15';
+  // Part 1: Detached Floating Pill Input Bar
+  const pillBar = document.createElement('div');
+  pillBar.className =
+    'flex items-center gap-3 rounded-full px-5 py-3.5 bg-surface-container-low border border-outline/30 shadow-[var(--elevation-hero)] focus-within:border-secondary/60 focus-within:ring-1 focus-within:ring-secondary/40 transition-colors';
 
   const searchIcon = createSvgIcon(
     ['M20 20l-3.5-3.5'],
@@ -350,49 +353,56 @@ function buildDialogStructure(dialog: HTMLDialogElement, lang: 'id' | 'en'): voi
   input.setAttribute('aria-autocomplete', 'list');
   input.placeholder = isId ? 'Cari proyek, bagian, atau aksi...' : 'Search projects, sections, or actions...';
   input.className =
-    'w-full bg-transparent text-sm sm:text-[15px] text-primary placeholder:text-on-surface-variant/60 focus:outline-none';
+    'w-full bg-transparent border-0 outline-none text-sm sm:text-[15px] text-primary placeholder:text-on-surface-variant/60 focus:outline-none focus-visible:outline-none';
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.id = 'cmd-palette-close';
   closeBtn.className =
-    'shrink-0 inline-flex items-center justify-center px-2 py-1 rounded-md bg-surface-container border border-outline/20 font-mono text-[10px] tracking-wider text-on-surface-variant hover:text-primary hover:border-outline/40 transition-colors cursor-pointer';
+    'shrink-0 inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-surface-container border border-outline/25 font-mono text-xs tracking-wider text-on-surface-variant hover:text-primary hover:border-outline/45 transition-colors cursor-pointer';
   closeBtn.setAttribute('aria-label', isId ? 'Tutup menu perintah' : 'Close command palette');
   closeBtn.textContent = 'ESC';
 
-  header.appendChild(searchIcon);
-  header.appendChild(label);
-  header.appendChild(input);
-  header.appendChild(closeBtn);
+  pillBar.appendChild(searchIcon);
+  pillBar.appendChild(label);
+  pillBar.appendChild(input);
+  pillBar.appendChild(closeBtn);
 
-  // Results List
+  // Part 2: Detached Results Panel
+  const panel = document.createElement('div');
+  panel.className =
+    'mt-2.5 rounded-2xl bg-surface-container-low border border-outline/25 shadow-[var(--elevation-card)] overflow-hidden flex flex-col min-h-0';
+
   const list = document.createElement('div');
   list.id = 'cmd-palette-list';
   list.setAttribute('role', 'listbox');
-  list.className = 'cmd-palette-scroll p-2 overflow-y-auto flex flex-col gap-0.5 max-h-[55vh]';
+  list.className = 'cmd-palette-scroll p-2 overflow-y-auto flex flex-col gap-0.5 max-h-[52vh]';
 
-  // Empty State
   const empty = document.createElement('div');
   empty.id = 'cmd-palette-empty';
   empty.className = 'hidden px-4 py-8 text-center font-mono text-xs text-on-surface-variant';
   empty.textContent = isId ? 'Tidak ada hasil yang cocok.' : 'No matching commands.';
 
-  // Keyboard Hint Footer
   const footer = document.createElement('div');
   footer.className =
-    'border-t border-outline/15 bg-surface-container-lowest/40 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-on-surface-variant';
-  const leftHints = document.createElement('div');
-  leftHints.className = 'flex items-center gap-3';
-  leftHints.appendChild(createFooterHint('↑↓', isId ? 'Navigasi' : 'Navigate'));
-  leftHints.appendChild(createFooterHint('↵', isId ? 'Pilih' : 'Select'));
-  const rightHint = createFooterHint('ESC', isId ? 'Tutup' : 'Close');
-  footer.appendChild(leftHints);
-  footer.appendChild(rightHint);
+    'border-t border-outline/15 bg-surface-container-lowest/40 px-4 py-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-on-surface-variant';
+  const dot1 = document.createElement('span');
+  dot1.setAttribute('aria-hidden', 'true');
+  dot1.className = 'text-outline/50';
+  dot1.textContent = '·';
+  const dot2 = dot1.cloneNode(true) as HTMLSpanElement;
+  footer.appendChild(createFooterHint('↑↓', isId ? 'Navigasi' : 'Navigate'));
+  footer.appendChild(dot1);
+  footer.appendChild(createFooterHint('↵', isId ? 'Pilih' : 'Select'));
+  footer.appendChild(dot2);
+  footer.appendChild(createFooterHint('ESC', isId ? 'Tutup' : 'Close'));
 
-  shell.appendChild(header);
-  shell.appendChild(list);
-  shell.appendChild(empty);
-  shell.appendChild(footer);
+  panel.appendChild(list);
+  panel.appendChild(empty);
+  panel.appendChild(footer);
+
+  shell.appendChild(pillBar);
+  shell.appendChild(panel);
   dialog.replaceChildren(shell);
 }
 
@@ -408,12 +418,13 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
       dialog.setAttribute('aria-modal', 'true');
       dialog.setAttribute('aria-label', isId ? 'Menu perintah cepat' : 'Quick command palette');
       dialog.className =
-        'project-dialog cmd-palette-dialog backdrop:bg-black/75 bg-surface-container-low border border-outline/20 rounded-2xl p-0 max-w-[580px] w-[calc(100%-2rem)] mt-[11vh] mb-auto mx-auto text-on-surface shadow-[var(--elevation-hero)] overflow-hidden z-[220] focus:outline-none';
+        'project-dialog cmd-palette-dialog backdrop:bg-black/75 bg-transparent border-0 p-0 shadow-none max-w-[680px] w-[calc(100%-2rem)] mt-[12vh] mb-auto mx-auto text-on-surface overflow-visible z-[220] focus:outline-none';
       buildDialogStructure(dialog, lang);
       document.body.appendChild(dialog);
       cachedDialog = dialog;
     }
 
+    cachedShell = cachedDialog.querySelector<HTMLElement>('[data-cmd-shell]');
     cachedInput = cachedDialog.querySelector<HTMLInputElement>('#cmd-palette-input')!;
     cachedList = cachedDialog.querySelector<HTMLElement>('#cmd-palette-list')!;
     cachedEmpty = cachedDialog.querySelector<HTMLElement>('#cmd-palette-empty')!;
@@ -497,7 +508,7 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
       }
     });
     cachedDialog.addEventListener('click', (e: MouseEvent) => {
-      if (e.target === cachedDialog) closePalette(true);
+      if (e.target === cachedDialog || e.target === cachedShell) closePalette(true);
     });
     cachedCloseBtn.addEventListener('click', () => closePalette(true));
   }

@@ -787,7 +787,7 @@ dialog.project-dialog[open]::backdrop {
 
 dialog#cmd-palette-dialog {
   opacity: 0;
-  transform: translate3d(0, -8px, 0) scale(0.97);
+  transform: translate3d(0, -8px, 0) scale(0.98);
   transition:
     opacity var(--duration-fast) var(--ease-standard),
     transform var(--duration-base) var(--ease-standard),
@@ -803,7 +803,7 @@ dialog#cmd-palette-dialog[open] {
 @starting-style {
   dialog#cmd-palette-dialog[open] {
     opacity: 0;
-    transform: translate3d(0, -8px, 0) scale(0.97);
+    transform: translate3d(0, -8px, 0) scale(0.98);
   }
 }
 
