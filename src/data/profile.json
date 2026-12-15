@@ -648,7 +648,7 @@
         "public": true
       },
       "items": {
-        "value": ["Python", "C++", "TypeScript"],
+        "value": ["Python", "C++", "TypeScript", "Rust"],
         "public": true
       }
     },
@@ -682,7 +682,7 @@
         "public": true
       },
       "items": {
-        "value": ["NumPy", "Matplotlib", "Figma", "Canva"],
+        "value": ["NumPy", "Matplotlib", "Figma", "Canva", "React"],
         "public": true
       }
     },
