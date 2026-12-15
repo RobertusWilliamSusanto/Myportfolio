@@ -423,6 +423,60 @@
           "public": false
         }
       }
+    },
+    {
+      "id": "unduhin",
+      "title": {
+        "value": {
+          "id": "unduhin — Utilitas Media & Konversi Offline",
+          "en": "unduhin — Offline Media & Conversion Utility"
+        },
+        "public": true
+      },
+      "badge": {
+        "value": "TAURI v2 + RUST",
+        "public": true
+      },
+      "category": {
+        "value": "DESKTOP UTILITY",
+        "public": true
+      },
+      "flagship": {
+        "value": false,
+        "public": true
+      },
+      "description": {
+        "value": {
+          "id": "Aplikasi desktop Windows (Tauri v2: Rust, React, TypeScript) untuk unduhan YouTube dan konversi 2 arah 100% offline. Memproses video/audio lewat FFmpeg LGPL & ffprobe serta gambar/PDF lewat Rust image/pdf-writer dan pdfjs-dist lokal, dilengkapi installer ~4,2 MB, verifikasi SHA-256, dan isolasi Windows Job Object.",
+          "en": "Local-first Windows desktop utility built with Tauri v2 (Rust, React, TypeScript) for YouTube URL downloads and 100% offline two-way conversion. Handles video/audio via FFmpeg LGPL & ffprobe and Image/PDF via Rust image/pdf-writer and local pdfjs-dist, with a ~4.2 MB installer, SHA-256 verification, and Windows Job Object isolation."
+        },
+        "public": true
+      },
+      "tech_stack": {
+        "value": ["Tauri v2", "Rust", "React", "TypeScript", "FFmpeg/FFprobe", "PDF.js", "GitHub Actions"],
+        "public": true
+      },
+      "assets": {
+        "image": {
+          "source": null,
+          "alt": null,
+          "public": true
+        }
+      },
+      "links": {
+        "github": {
+          "url": "https://github.com/RobertusWilliamSusanto/unduhin",
+          "status": "VERIFIED_200",
+          "note": "Public open-source repository for unduhin",
+          "public": true
+        },
+        "release": {
+          "url": "https://github.com/RobertusWilliamSusanto/unduhin/releases/latest",
+          "status": "VERIFIED_200",
+          "note": "Windows v1.0.0 installer release (~4.2 MB)",
+          "public": true
+        }
+      }
     }
   ],
   "experience": [

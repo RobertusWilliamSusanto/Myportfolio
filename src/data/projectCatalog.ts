@@ -168,6 +168,36 @@ const SPECS_MAP: Record<
         'Direct PDF document export, physical project progress tracking, and automated shopping deficit lists'
       ]
     }
+  },
+  unduhin: {
+    metrics: {
+      id: 'Installer ~4,2 MB, konversi 2 arah 100% offline, lazy download SHA-256 & Windows Job Object',
+      en: '~4.2 MB installer, 100% offline two-way conversion, SHA-256 lazy downloads & Windows Job Object'
+    },
+    highlights: {
+      id: [
+        'Video/audio via FFmpeg LGPL shared & ffprobe; gambar/PDF via Rust image/pdf-writer & pdfjs-dist lokal',
+        'Tema sidebar Warm Cream, lazy engine terverifikasi SHA-256, & isolasi proses Windows Job Object'
+      ],
+      en: [
+        'Video/audio via FFmpeg LGPL shared & ffprobe; Image/PDF via Rust image/pdf-writer & local pdfjs-dist',
+        'Warm Cream sidebar UI, SHA-256 verified lazy engine downloads, & Windows Job Object isolation'
+      ]
+    },
+    modalHighlights: {
+      id: [
+        'Antarmuka desktop Windows Tauri v2 (React + TypeScript) dengan tema sidebar Warm Cream dan unduhan URL YouTube',
+        'Konversi 2 arah 100% offline untuk Video/Audio melalui FFmpeg LGPL shared & ffprobe lokal',
+        'Konversi 2 arah 100% offline untuk Gambar/PDF memakai Rust image/pdf-writer dan pdfjs-dist lokal',
+        'Distribusi installer ringan ~4,2 MB, lazy download engine terverifikasi SHA-256, dan isolasi pohon proses Windows Job Object'
+      ],
+      en: [
+        'Windows desktop app built with Tauri v2 (React + TypeScript), Warm Cream sidebar UI, and YouTube URL downloader',
+        '100% offline two-way Video/Audio conversion powered by local FFmpeg LGPL shared & ffprobe',
+        '100% offline two-way Image/PDF conversion using Rust image/pdf-writer and local pdfjs-dist',
+        'Lightweight ~4.2 MB installer, SHA-256 verified lazy engine downloads, and Windows Job Object process-tree isolation'
+      ]
+    }
   }
 };
 
@@ -177,7 +207,8 @@ const TRIGGER_MAP: Record<string, string> = {
   'kriptografi-klasik-security': 'kriptografi',
   'digital-portfolio-web-apps': 'portfolio',
   'expense-tracker-automation': 'expense-tracker',
-  'partsbin-inventory-bom': 'partsbin'
+  'partsbin-inventory-bom': 'partsbin',
+  'unduhin': 'unduhin'
 };
 
 const DOMAIN_MAP: Record<string, string[]> = {
@@ -186,7 +217,8 @@ const DOMAIN_MAP: Record<string, string[]> = {
   kriptografi: ['security'],
   portfolio: ['web'],
   'expense-tracker': ['web'],
-  partsbin: ['web', 'backend']
+  partsbin: ['web', 'backend'],
+  unduhin: ['web']
 };
 
 export function getPublicProjectCatalog(lang: Lang): ProjectCatalogItem[] {
@@ -195,7 +227,7 @@ export function getPublicProjectCatalog(lang: Lang): ProjectCatalogItem[] {
     .map((p) => {
       const triggerId = TRIGGER_MAP[p.id] || p.id;
       const links = p.links || {};
-      const demoEntry = links.live_demo || links.portfolio_live;
+      const demoEntry = links.live_demo || links.portfolio_live || links.release;
       const todoEntry = links.todo_live;
       const repoEntry = links.github;
       const specs = SPECS_MAP[triggerId];

@@ -112,6 +112,23 @@
       ],
       "description_id": "Progressive Web App manajemen inventaris komponen elektronika pribadi yang terintegrasi dengan kalkulator Bill of Materials (BOM) untuk menghitung kesiapan rakit, estimasi biaya, dan daftar belanja kekurangan komponen secara live.",
       "description_en": "Progressive Web App for personal electronics component inventory management integrated with a live Bill of Materials (BOM) calculator to compute build readiness, cost estimates, and component shortage shopping lists."
+    },
+    {
+      "id": "unduhin",
+      "title_id": "unduhin — Utilitas Media & Konversi Offline",
+      "title_en": "unduhin — Offline Media & Conversion Utility",
+      "badge": "TAURI v2 + RUST",
+      "tags": [
+        "Tauri v2",
+        "Rust",
+        "React",
+        "TypeScript",
+        "FFmpeg/FFprobe",
+        "PDF.js",
+        "GitHub Actions"
+      ],
+      "description_id": "Aplikasi desktop Windows (Tauri v2: Rust, React, TypeScript) untuk unduhan YouTube dan konversi 2 arah 100% offline. Memproses video/audio lewat FFmpeg LGPL & ffprobe serta gambar/PDF lewat Rust image/pdf-writer dan pdfjs-dist lokal, dilengkapi installer ~4,2 MB, verifikasi SHA-256, dan isolasi Windows Job Object.",
+      "description_en": "Local-first Windows desktop utility built with Tauri v2 (Rust, React, TypeScript) for YouTube URL downloads and 100% offline two-way conversion. Handles video/audio via FFmpeg LGPL & ffprobe and Image/PDF via Rust image/pdf-writer and local pdfjs-dist, with a ~4.2 MB installer, SHA-256 verification, and Windows Job Object isolation."
     }
   ],
   "experience": [

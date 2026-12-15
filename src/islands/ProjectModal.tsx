@@ -161,7 +161,10 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   const highlightsLabel = lang === 'id' ? 'Sorotan Arsitektur Teknis' : 'Technical Architecture Highlights';
   const techLabel = lang === 'id' ? 'Teknologi & Pustaka' : 'Technologies & Libraries';
   const escLabel = lang === 'id' ? '[Tekan ESC untuk menutup]' : '[ESC to close]';
-  const liveLabel = lang === 'id' ? 'Buka Live Demo' : 'Live App / Portal';
+  const isRelease = Boolean(project?.demoUrl?.includes('/releases'));
+  const liveLabel = isRelease
+    ? (lang === 'id' ? 'Unduh Installer' : 'Download Release')
+    : (lang === 'id' ? 'Buka Live Demo' : 'Live App / Portal');
   const repoLabel = lang === 'id' ? 'Lihat Source Code' : 'Repository';
   const tabs: Array<{ key: ModalTab; label: string }> =
     lang === 'id'
