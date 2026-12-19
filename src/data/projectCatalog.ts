@@ -198,6 +198,38 @@ const SPECS_MAP: Record<
         'Lightweight ~4.2 MB installer, SHA-256 verified lazy engine downloads, and Windows Job Object process-tree isolation'
       ]
     }
+  },
+  cutroom: {
+    metrics: {
+      id: 'v1.0.0 (2026, MIT) • 100% lokal (Rp0), installer inti NSIS < 15 MB, selisih overlay 0 px & tanpa telemetry',
+      en: 'v1.0.0 (2026, MIT) • 100% local (Rp0), < 15 MB core NSIS installer, 0 px overlay drift & zero telemetry'
+    },
+    highlights: {
+      id: [
+        'Thin UI + Pure Rust Core (cutroom-core): pemrosesan piksel, ICC->sRGB (moxcms), zero-copy crop, & batas memori adaptif (sysinfo) di Rust native',
+        'Cross-Language Golden Vector: shared/golden-vectors/grid.json diuji serentak via cargo test (proptest) & vitest (selisih 0 px)',
+        'Modular AI Pack & Zero Telemetry: installer NSIS < 15 MB, AI pack DirectML/CPU terpisah (Range resume + SHA-256), ORT_DISABLE_TELEMETRY=1 & CSP connect-src \'none\''
+      ],
+      en: [
+        'Thin UI + Pure Rust Core (cutroom-core): pixel processing, ICC->sRGB (moxcms), zero-copy slicing, & adaptive memory caps (sysinfo) in native Rust',
+        'Cross-Language Golden Vector: shared/golden-vectors/grid.json verified concurrently via cargo test (proptest) & vitest (0 px drift)',
+        'Modular AI Pack & Zero Telemetry: < 15 MB NSIS installer, opt-in DirectML/CPU AI pack (Range resume + SHA-256), ORT_DISABLE_TELEMETRY=1 & CSP connect-src \'none\''
+      ]
+    },
+    modalHighlights: {
+      id: [
+        'Thin UI + Pure Rust Core (cutroom-core): UI React/TS tipis hanya merender kanvas dan overlay; seluruh pemrosesan piksel, konversi profil warna ICC ke sRGB (moxcms), pemotongan zero-copy, dan batas memori adaptif (sysinfo) berjalan di Rust native',
+        'Cross-Language Golden Vector: kontrak uji shared/golden-vectors/grid.json diverifikasi serentak oleh cargo test (proptest) dan vitest untuk menjamin selisih 0 px antara garis overlay UI dan potongan piksel Rust',
+        'Modular AI Pack & Zero Telemetry: installer inti NSIS tetap ringan (< 15 MB) karena runtime ONNX DirectML x64 dan model (isnet-general-use, u2netp, modnet_fp16) diunduh terpisah atas konfirmasi pengguna dengan HTTP Range resume & pin SHA-256',
+        'Privasi keras tanpa telemetry: ORT_DISABLE_TELEMETRY=1 dan WebView2 CSP connect-src \'none\' untuk alur kerja 100% lokal (v1.0.0, 2026, Open-Source MIT, Rp0)'
+      ],
+      en: [
+        'Thin UI + Pure Rust Core (cutroom-core): thin React/TS UI renders only canvas and overlays; all pixel processing, ICC-to-sRGB color conversion (moxcms), zero-copy slicing, and adaptive memory limits (sysinfo) run in native Rust',
+        'Cross-Language Golden Vector: shared/golden-vectors/grid.json contract verified concurrently by cargo test (proptest) and vitest to guarantee 0 px drift between UI overlay guides and Rust pixel slices',
+        'Modular AI Pack & Zero Telemetry: core NSIS installer stays lightweight (< 15 MB) by downloading the x64 ONNX DirectML runtime and models (isnet-general-use, u2netp, modnet_fp16) separately on user consent with HTTP Range resume & SHA-256 pinning',
+        'Hard zero-telemetry posture: ORT_DISABLE_TELEMETRY=1 and WebView2 CSP connect-src \'none\' for a 100% local workflow (v1.0.0, 2026, Open-Source MIT, Rp0)'
+      ]
+    }
   }
 };
 
@@ -208,7 +240,8 @@ const TRIGGER_MAP: Record<string, string> = {
   'digital-portfolio-web-apps': 'portfolio',
   'expense-tracker-automation': 'expense-tracker',
   'partsbin-inventory-bom': 'partsbin',
-  'unduhin': 'unduhin'
+  'unduhin': 'unduhin',
+  'cutroom': 'cutroom'
 };
 
 const DOMAIN_MAP: Record<string, string[]> = {
@@ -218,7 +251,8 @@ const DOMAIN_MAP: Record<string, string[]> = {
   portfolio: ['web'],
   'expense-tracker': ['web'],
   partsbin: ['web', 'backend'],
-  unduhin: ['web']
+  unduhin: ['web'],
+  cutroom: ['ai']
 };
 
 export function getPublicProjectCatalog(lang: Lang): ProjectCatalogItem[] {

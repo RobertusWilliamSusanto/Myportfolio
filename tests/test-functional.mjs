@@ -152,7 +152,7 @@ async function testPage(pageUrl, lang) {
       indOpacity: ind ? getComputedStyle(ind).opacity : '0'
     };
   });
-  if (filterState.shown !== 4 || filterState.hidden !== 3 || Number.parseFloat(filterState.indOpacity) < 0.99) {
+  if (filterState.shown !== 4 || filterState.hidden !== 4 || Number.parseFloat(filterState.indOpacity) < 0.99) {
     throw new Error(`[${lang}] Filter interaction failed: ${JSON.stringify(filterState)}`);
   }
   await page.click('#projects [data-filter-btn="all"]');
@@ -192,8 +192,8 @@ async function testPage(pageUrl, lang) {
     throw new Error(`[${lang}] CipherPreview Caesar(ABC) expected DEF, got "${customOut}"`);
   }
   const archStrips = await page.$$('#projects .arch-strip');
-  if (archStrips.length !== 5) {
-    throw new Error(`[${lang}] Expected 5 architecture preview strips, got ${archStrips.length}`);
+  if (archStrips.length !== 6) {
+    throw new Error(`[${lang}] Expected 6 architecture preview strips, got ${archStrips.length}`);
   }
   console.log(`  ✓ [${lang}] CipherPreview & ArchitectureStrips verified (${customOut}, ${archStrips.length} strips)`);
 
@@ -262,6 +262,43 @@ async function testPage(pageUrl, lang) {
   await page.keyboard.press('Escape');
   await new Promise(r => setTimeout(r, 250));
   console.log(`  ✓ [${lang}] unduhin ProjectModal links & trigger verified`);
+
+  const cutroomTrigger = await page.$('#projects [data-project-trigger="cutroom"]');
+  if (!cutroomTrigger) {
+    throw new Error(`[${lang}] cutroom modal trigger not found`);
+  }
+  await cutroomTrigger.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await cutroomTrigger.click();
+  await page.waitForSelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)', { timeout: 3000 });
+  const cutroomDialogState = await page.evaluate(() => {
+    const dlg = document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)');
+    const title = dlg?.querySelector('#project-dialog-title')?.textContent?.trim() || '';
+    const anchors = Array.from(dlg?.querySelectorAll('a[href]') || []).map((a) => ({
+      href: a.getAttribute('href'),
+      target: a.getAttribute('target'),
+      rel: a.getAttribute('rel')
+    }));
+    return { title, anchors };
+  });
+  const hasCutroomRepo = cutroomDialogState.anchors.some(
+    (a) =>
+      a.href === 'https://github.com/RobertusWilliamSusanto/Cutroom' &&
+      a.target === '_blank' &&
+      a.rel === 'noopener noreferrer'
+  );
+  const hasCutroomRelease = cutroomDialogState.anchors.some(
+    (a) =>
+      a.href === 'https://github.com/RobertusWilliamSusanto/Cutroom/releases/latest' &&
+      a.target === '_blank' &&
+      a.rel === 'noopener noreferrer'
+  );
+  if (!cutroomDialogState.title.includes('Cutroom') || !hasCutroomRepo || !hasCutroomRelease) {
+    throw new Error(`[${lang}] cutroom ProjectModal verification failed: ${JSON.stringify(cutroomDialogState)}`);
+  }
+  await page.keyboard.press('Escape');
+  await new Promise(r => setTimeout(r, 250));
+  console.log(`  ✓ [${lang}] cutroom ProjectModal links & trigger verified`);
 
   // 4. Copy email button functional
   const emailBtn = await page.$('button[data-action="copy-email"]');

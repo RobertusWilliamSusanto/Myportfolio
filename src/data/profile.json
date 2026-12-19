@@ -477,6 +477,60 @@
           "public": true
         }
       }
+    },
+    {
+      "id": "cutroom",
+      "title": {
+        "value": {
+          "id": "Cutroom — Toolkit Gambar Desktop AI Lokal",
+          "en": "Cutroom — Local AI Desktop Image Toolkit"
+        },
+        "public": true
+      },
+      "badge": {
+        "value": "TAURI v2 + ONNX",
+        "public": true
+      },
+      "category": {
+        "value": "AI DESKTOP TOOLKIT",
+        "public": true
+      },
+      "flagship": {
+        "value": false,
+        "public": true
+      },
+      "description": {
+        "value": {
+          "id": "Aplikasi desktop Windows 10/11 (x64) 100% lokal dan tanpa telemetry untuk kreator konten dan UMKM: Potong Grid sadar rasio Instagram (Asli/3:4/4:5/1:1, mode Crop & Fit Padding, Carousel hingga 20 slide), Hapus Background AI lokal satuan & batch ke ZIP via ONNX Runtime DirectML/CPU, ekstrak Palet Warna + ekspor kartu JPEG, Resize/Crop preset, serta Kompres sRGB & Strip Metadata (EXIF/GPS).",
+          "en": "A 100% local, zero-telemetry Windows 10/11 (x64) desktop image toolkit for content creators and SMEs featuring Instagram-aware Grid Slicing (Original/3:4/4:5/1:1, Crop & Fit Padding, up to 20-slide Carousel), local single & batch AI Background Removal to ZIP via ONNX Runtime DirectML/CPU, Color Palette extraction with JPEG card export, preset Resize/Crop, and sRGB Compression with Metadata Stripping (EXIF/GPS)."
+        },
+        "public": true
+      },
+      "tech_stack": {
+        "value": ["Tauri v2", "Rust", "ONNX Runtime (DirectML/CPU)", "React", "TypeScript", "Tailwind CSS", "Zustand", "Proptest", "Vitest", "GitHub Actions"],
+        "public": true
+      },
+      "assets": {
+        "image": {
+          "source": null,
+          "alt": null,
+          "public": true
+        }
+      },
+      "links": {
+        "github": {
+          "url": "https://github.com/RobertusWilliamSusanto/Cutroom",
+          "status": "VERIFIED_200",
+          "note": "Public open-source MIT repository for Cutroom (v1.0.0, 2026)",
+          "public": true
+        },
+        "release": {
+          "url": "https://github.com/RobertusWilliamSusanto/Cutroom/releases/latest",
+          "status": "VERIFIED_200",
+          "note": "Windows 10/11 (x64) v1.0.0 NSIS installer release (< 15 MB core)",
+          "public": true
+        }
+      }
     }
   ],
   "experience": [
@@ -642,13 +696,13 @@
       },
       "description": {
         "value": {
-          "id": "Bahasa pemrograman utama untuk algoritma dan pengembangan backend.",
-          "en": "Core programming languages for algorithms and backend development."
+          "id": "Bahasa pemrograman inti dan framework frontend untuk algoritma, sistem, dan antarmuka web.",
+          "en": "Core programming languages and frontend frameworks for algorithms, systems, and web interfaces."
         },
         "public": true
       },
       "items": {
-        "value": ["Python", "C++", "TypeScript", "Rust"],
+        "value": ["Python", "C++", "TypeScript", "Rust", "React", "Astro"],
         "public": true
       }
     },
@@ -659,13 +713,13 @@
       },
       "description": {
         "value": {
-          "id": "Framework deteksi objek, neural network, dan pemrosesan data visual.",
-          "en": "Object detection frameworks, neural nets, and visual data processing."
+          "id": "Framework deteksi objek, neural network, pemrosesan data visual, dan inferensi lokal.",
+          "en": "Object detection frameworks, neural nets, visual data processing, and local inference."
         },
         "public": true
       },
       "items": {
-        "value": ["CNN", "YOLO", "Image Processing"],
+        "value": ["CNN", "YOLO", "Image Processing", "ONNX Runtime"],
         "public": true
       }
     },
@@ -682,7 +736,7 @@
         "public": true
       },
       "items": {
-        "value": ["NumPy", "Matplotlib", "Figma", "Canva", "React"],
+        "value": ["NumPy", "Matplotlib", "Figma", "Canva"],
         "public": true
       }
     },
@@ -710,13 +764,13 @@
       },
       "description": {
         "value": {
-          "id": "Framework backend produksi, ORM, dan basis data dari pengalaman magang.",
-          "en": "Production backend frameworks, ORMs, and databases from intern experience."
+          "id": "Framework backend produksi, ORM, basis data, dan runtime desktop Rust.",
+          "en": "Production backend frameworks, ORMs, databases, and Rust desktop runtimes."
         },
         "public": true
       },
       "items": {
-        "value": ["NestJS", "Prisma ORM", "PostgreSQL", "Cloudinary"],
+        "value": ["NestJS", "Prisma ORM", "PostgreSQL", "Cloudinary", "Tauri v2"],
         "public": true
       }
     },

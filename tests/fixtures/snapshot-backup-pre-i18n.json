@@ -129,6 +129,26 @@
       ],
       "description_id": "Aplikasi desktop Windows (Tauri v2: Rust, React, TypeScript) untuk unduhan YouTube dan konversi 2 arah 100% offline. Memproses video/audio lewat FFmpeg LGPL & ffprobe serta gambar/PDF lewat Rust image/pdf-writer dan pdfjs-dist lokal, dilengkapi installer ~4,2 MB, verifikasi SHA-256, dan isolasi Windows Job Object.",
       "description_en": "Local-first Windows desktop utility built with Tauri v2 (Rust, React, TypeScript) for YouTube URL downloads and 100% offline two-way conversion. Handles video/audio via FFmpeg LGPL & ffprobe and Image/PDF via Rust image/pdf-writer and local pdfjs-dist, with a ~4.2 MB installer, SHA-256 verification, and Windows Job Object isolation."
+    },
+    {
+      "id": "cutroom",
+      "title_id": "Cutroom — Toolkit Gambar Desktop AI Lokal",
+      "title_en": "Cutroom — Local AI Desktop Image Toolkit",
+      "badge": "TAURI v2 + ONNX",
+      "tags": [
+        "Tauri v2",
+        "Rust",
+        "ONNX Runtime (DirectML/CPU)",
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Zustand",
+        "Proptest",
+        "Vitest",
+        "GitHub Actions"
+      ],
+      "description_id": "Aplikasi desktop Windows 10/11 (x64) 100% lokal dan tanpa telemetry untuk kreator konten dan UMKM: Potong Grid sadar rasio Instagram (Asli/3:4/4:5/1:1, mode Crop & Fit Padding, Carousel hingga 20 slide), Hapus Background AI lokal satuan & batch ke ZIP via ONNX Runtime DirectML/CPU, ekstrak Palet Warna + ekspor kartu JPEG, Resize/Crop preset, serta Kompres sRGB & Strip Metadata (EXIF/GPS).",
+      "description_en": "A 100% local, zero-telemetry Windows 10/11 (x64) desktop image toolkit for content creators and SMEs featuring Instagram-aware Grid Slicing (Original/3:4/4:5/1:1, Crop & Fit Padding, up to 20-slide Carousel), local single & batch AI Background Removal to ZIP via ONNX Runtime DirectML/CPU, Color Palette extraction with JPEG card export, preset Resize/Crop, and sRGB Compression with Metadata Stripping (EXIF/GPS)."
     }
   ],
   "experience": [

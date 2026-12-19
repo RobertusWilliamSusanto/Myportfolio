@@ -65,7 +65,13 @@ async function extractPageData(filePath) {
 
     const certifications = Array.from(document.querySelectorAll('#education ul li span:last-child')).map(s => clean(s.textContent));
 
-    return { projects, experiences, education, certifications };
+    const skills = Array.from(document.querySelectorAll('#skills .grid > div')).map(card => ({
+      category: clean(card.querySelector('h3')?.textContent),
+      description: clean(card.querySelector('p')?.textContent),
+      items: Array.from(card.querySelectorAll('.skill-chip')).map(chip => clean(chip.textContent))
+    }));
+
+    return { projects, experiences, education, certifications, skills };
   });
 
   await browser.close();
@@ -235,6 +241,61 @@ async function runParityAudit() {
       errors.push(`Certification ${idx + 1} EN mismatch: expected "${fc.en}", got "${enCert}"`);
     }
   });
+
+  // Check 6: Skills parity (6 categories & synced chips against profile.json)
+  console.log('6. Checking skills parity (6 categories & synced chips)...');
+  const getLoc = (field, lang) => {
+    const val = field && typeof field === 'object' && 'value' in field ? field.value : field;
+    if (typeof val === 'string') return val;
+    if (val && typeof val === 'object') return val[lang] || val.id || '';
+    return '';
+  };
+  const skillKeys = ['programming', 'ai_ml', 'tools_design', 'hardware_embedded', 'backend_cloud', 'languages'];
+  if (idRes.data.skills.length !== skillKeys.length) {
+    errors.push(`Expected ${skillKeys.length} skill categories on ID page, got ${idRes.data.skills.length}`);
+  }
+  if (enRes.data.skills.length !== skillKeys.length) {
+    errors.push(`Expected ${skillKeys.length} skill categories on EN page, got ${enRes.data.skills.length}`);
+  }
+  skillKeys.forEach((key, idx) => {
+    const expected = profile.skills[key];
+    const idSkill = idRes.data.skills[idx];
+    const enSkill = enRes.data.skills[idx];
+    if (!expected || !idSkill || !enSkill) return;
+
+    const expCatId = getLoc(expected.category, 'id');
+    const expCatEn = getLoc(expected.category, 'en');
+    const expDescId = getLoc(expected.description, 'id');
+    const expDescEn = getLoc(expected.description, 'en');
+
+    if (idSkill.category !== expCatId) errors.push(`Skill "${key}" ID category mismatch: expected "${expCatId}", got "${idSkill.category}"`);
+    if (enSkill.category !== expCatEn) errors.push(`Skill "${key}" EN category mismatch: expected "${expCatEn}", got "${enSkill.category}"`);
+    if (idSkill.description !== expDescId) errors.push(`Skill "${key}" ID description mismatch: expected "${expDescId}", got "${idSkill.description}"`);
+    if (enSkill.description !== expDescEn) errors.push(`Skill "${key}" EN description mismatch: expected "${expDescEn}", got "${enSkill.description}"`);
+
+    if (key === 'languages') {
+      if (idSkill.items.length !== 2) errors.push(`Skill "languages" ID expected 2 chips, got ${idSkill.items.length}`);
+      if (enSkill.items.length !== 2) errors.push(`Skill "languages" EN expected 2 chips, got ${enSkill.items.length}`);
+    } else {
+      const expItems = expected.items.value;
+      if (JSON.stringify(idSkill.items) !== JSON.stringify(expItems)) {
+        errors.push(`Skill "${key}" ID items mismatch: expected ${JSON.stringify(expItems)}, got ${JSON.stringify(idSkill.items)}`);
+      }
+      if (JSON.stringify(enSkill.items) !== JSON.stringify(expItems)) {
+        errors.push(`Skill "${key}" EN items mismatch: expected ${JSON.stringify(expItems)}, got ${JSON.stringify(enSkill.items)}`);
+      }
+    }
+  });
+  const progId = idRes.data.skills[0]?.items || [];
+  const aiId = idRes.data.skills[1]?.items || [];
+  const toolsId = idRes.data.skills[2]?.items || [];
+  const backendId = idRes.data.skills[4]?.items || [];
+  for (const reqChip of ['Rust', 'React', 'Astro']) {
+    if (!progId.includes(reqChip)) errors.push(`Skill "programming" missing required chip "${reqChip}"`);
+  }
+  if (!aiId.includes('ONNX Runtime')) errors.push('Skill "ai_ml" missing required chip "ONNX Runtime"');
+  if (!backendId.includes('Tauri v2')) errors.push('Skill "backend_cloud" missing required chip "Tauri v2"');
+  if (toolsId.includes('React')) errors.push('Skill "tools_design" must not include "React"');
 
   console.log('=== AUDIT RESULT ===');
   if (errors.length > 0) {
