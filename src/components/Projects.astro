@@ -29,8 +29,7 @@ const card8 = projects[7];
 const card9 = projects[8];
 
 const openLiveDemoText = lang === 'id' ? 'Buka Live Demo' : 'Open Live Demo';
-const downloadInstallerText = lang === 'id' ? 'Unduh Installer (v1.0.0)' : 'Download Installer (v1.0.0)';
-const downloadRobiText = lang === 'id' ? 'Unduh Aplikasi (v0.2.0)' : 'Download App (v0.2.0)';
+const downloadInstallerText = lang === 'id' ? 'Unduh Installer' : 'Download Installer';
 const sourceCodeText = lang === 'id' ? 'Lihat Source Code' : 'Source Code';
 const archLabel = lang === 'id' ? 'ALUR ARSITEKTUR SISTEM' : 'SYSTEM ARCHITECTURE FLOW';
 
@@ -421,8 +420,8 @@ const archFlows = {
               <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">{getLocalized(card8.badge, lang)}</span>
               <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px] whitespace-nowrap">{getLocalized(card8.category, lang)}</span>
             </div>
-            <button type="button" data-project-trigger="cutroom" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'v1.0.0 • MIT — Lihat rincian spesifikasi Cutroom' : 'v1.0.0 • MIT — View Cutroom project specifications'}>
-              <span>v1.0.0 • MIT</span>
+            <button type="button" data-project-trigger="cutroom" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'OPEN SOURCE • MIT — Lihat rincian spesifikasi Cutroom' : 'OPEN SOURCE • MIT — View Cutroom project specifications'}>
+              <span>OPEN SOURCE • MIT</span>
               <span class="text-secondary" aria-hidden="true">↗</span>
             </button>
           </div>
@@ -473,8 +472,8 @@ const archFlows = {
               <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">{getLocalized(card9.badge, lang)}</span>
               <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px] whitespace-nowrap">{getLocalized(card9.category, lang)}</span>
             </div>
-            <button type="button" data-project-trigger="robi" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'v0.2.0 • MIT — Lihat rincian spesifikasi Robi' : 'v0.2.0 • MIT — View Robi project specifications'}>
-              <span>v0.2.0 • MIT</span>
+            <button type="button" data-project-trigger="robi" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'OPEN SOURCE • MIT — Lihat rincian spesifikasi Robi' : 'OPEN SOURCE • MIT — View Robi project specifications'}>
+              <span>OPEN SOURCE • MIT</span>
               <span class="text-secondary" aria-hidden="true">↗</span>
             </button>
           </div>
@@ -502,7 +501,7 @@ const archFlows = {
               <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/>
               </svg>
-              <span>{downloadRobiText}</span>
+              <span>{downloadInstallerText}</span>
             </a>
             <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/Robi" target="_blank" rel="noopener noreferrer">
               <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">

@@ -201,8 +201,8 @@ const SPECS_MAP: Record<
   },
   cutroom: {
     metrics: {
-      id: 'v1.0.0 (2026, MIT) • 100% lokal (Rp0), installer inti NSIS < 15 MB, selisih overlay 0 px & tanpa telemetry',
-      en: 'v1.0.0 (2026, MIT) • 100% local (Rp0), < 15 MB core NSIS installer, 0 px overlay drift & zero telemetry'
+      id: 'Open-Source MIT • 100% lokal (Rp0), installer inti NSIS < 15 MB, selisih overlay 0 px & tanpa telemetry',
+      en: 'Open-Source MIT • 100% local (Rp0), < 15 MB core NSIS installer, 0 px overlay drift & zero telemetry'
     },
     highlights: {
       id: [
@@ -221,20 +221,20 @@ const SPECS_MAP: Record<
         'Thin UI + Pure Rust Core (cutroom-core): UI React/TS tipis hanya merender kanvas dan overlay; seluruh pemrosesan piksel, konversi profil warna ICC ke sRGB (moxcms), pemotongan zero-copy, dan batas memori adaptif (sysinfo) berjalan di Rust native',
         'Cross-Language Golden Vector: kontrak uji shared/golden-vectors/grid.json diverifikasi serentak oleh cargo test (proptest) dan vitest untuk menjamin selisih 0 px antara garis overlay UI dan potongan piksel Rust',
         'Modular AI Pack & Zero Telemetry: installer inti NSIS tetap ringan (< 15 MB) karena runtime ONNX DirectML x64 dan model (isnet-general-use, u2netp, modnet_fp16) diunduh terpisah atas konfirmasi pengguna dengan HTTP Range resume & pin SHA-256',
-        'Privasi keras tanpa telemetry: ORT_DISABLE_TELEMETRY=1 dan WebView2 CSP connect-src \'none\' untuk alur kerja 100% lokal (v1.0.0, 2026, Open-Source MIT, Rp0)'
+        'Privasi keras tanpa telemetry: ORT_DISABLE_TELEMETRY=1 dan WebView2 CSP connect-src \'none\' untuk alur kerja 100% lokal (Open-Source MIT, Rp0)'
       ],
       en: [
         'Thin UI + Pure Rust Core (cutroom-core): thin React/TS UI renders only canvas and overlays; all pixel processing, ICC-to-sRGB color conversion (moxcms), zero-copy slicing, and adaptive memory limits (sysinfo) run in native Rust',
         'Cross-Language Golden Vector: shared/golden-vectors/grid.json contract verified concurrently by cargo test (proptest) and vitest to guarantee 0 px drift between UI overlay guides and Rust pixel slices',
         'Modular AI Pack & Zero Telemetry: core NSIS installer stays lightweight (< 15 MB) by downloading the x64 ONNX DirectML runtime and models (isnet-general-use, u2netp, modnet_fp16) separately on user consent with HTTP Range resume & SHA-256 pinning',
-        'Hard zero-telemetry posture: ORT_DISABLE_TELEMETRY=1 and WebView2 CSP connect-src \'none\' for a 100% local workflow (v1.0.0, 2026, Open-Source MIT, Rp0)'
+        'Hard zero-telemetry posture: ORT_DISABLE_TELEMETRY=1 and WebView2 CSP connect-src \'none\' for a 100% local workflow (Open-Source MIT, Rp0)'
       ]
     }
   },
   robi: {
     metrics: {
-      id: 'v0.2.0 (MIT) • Biner native < 1 MB (~603 KB), idle CPU 0,0%, 0 frame idle, verifikasi SHA-256',
-      en: 'v0.2.0 (MIT) • Native binary < 1 MB (~603 KB), 0.0% idle CPU, 0 idle frames, SHA-256 verified'
+      id: 'Open-Source MIT • Biner native < 1 MB (~603 KB), idle CPU 0,0%, 0 frame idle, verifikasi SHA-256',
+      en: 'Open-Source MIT • Native binary < 1 MB (~603 KB), 0.0% idle CPU, 0 idle frames, SHA-256 verified'
     },
     highlights: {
       id: [

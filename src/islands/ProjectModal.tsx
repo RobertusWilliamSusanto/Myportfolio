@@ -163,7 +163,7 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   const escLabel = lang === 'id' ? '[Tekan ESC untuk menutup]' : '[ESC to close]';
   const isRelease = Boolean(project?.demoUrl?.includes('/releases'));
   const liveLabel = isRelease
-    ? (lang === 'id' ? 'Unduh Installer' : 'Download Release')
+    ? (lang === 'id' ? 'Unduh Installer' : 'Download Installer')
     : (lang === 'id' ? 'Buka Live Demo' : 'Live App / Portal');
   const repoLabel = lang === 'id' ? 'Lihat Source Code' : 'Repository';
   const tabs: Array<{ key: ModalTab; label: string }> =
