@@ -531,6 +531,60 @@
           "public": true
         }
       }
+    },
+    {
+      "id": "robi",
+      "title": {
+        "value": {
+          "id": "Robi — Dynamic Island Native Rust untuk Windows",
+          "en": "Robi — Native Rust Dynamic Island for Windows"
+        },
+        "public": true
+      },
+      "badge": {
+        "value": "RUST + WIN32",
+        "public": true
+      },
+      "category": {
+        "value": "NATIVE DESKTOP UTILITY",
+        "public": true
+      },
+      "flagship": {
+        "value": false,
+        "public": true
+      },
+      "description": {
+        "value": {
+          "id": "Utilitas desktop Windows 10/11 (x64) single-process berbasis native Rust (Win32, Direct2D, DirectWrite, DirectComposition, dan WinHTTP) tanpa browser engine maupun async runtime, dengan biner < 1 MB dan idle CPU 0,0%. Menyediakan 5 modul on-demand: Pomodoro, Hardware Monitor (PDH aman hybrid-GPU), Kontrol Brightness (WMI & DDC/CI), Kurs Mata Uang (Frankfurter v2), serta Quick Translate & Ask AI (Gemini DPAPI atau Ollama lokal).",
+          "en": "Single-process Windows 10/11 (x64) desktop utility in native Rust (Win32, Direct2D, DirectWrite, DirectComposition, and WinHTTP) with zero browser engines or async runtimes, packing a < 1 MB binary at 0.0% idle CPU. Ships 5 on-demand modules: Pomodoro, hybrid-GPU-safe Hardware Monitor (PDH), Display Brightness (WMI & DDC/CI), Currency FX (Frankfurter v2), and Quick Translate & Ask AI (Gemini DPAPI or local Ollama)."
+        },
+        "public": true
+      },
+      "tech_stack": {
+        "value": ["Rust", "Win32 API", "Direct2D / DirectComposition", "DirectWrite", "WinHTTP", "Windows DPAPI", "WMI & DDC/CI", "Gemini / Ollama"],
+        "public": true
+      },
+      "assets": {
+        "image": {
+          "source": null,
+          "alt": null,
+          "public": true
+        }
+      },
+      "links": {
+        "github": {
+          "url": "https://github.com/RobertusWilliamSusanto/Robi",
+          "status": "VERIFIED_200",
+          "note": "Public open-source MIT repository for Robi",
+          "public": true
+        },
+        "release": {
+          "url": "https://github.com/RobertusWilliamSusanto/Robi/releases/latest",
+          "status": "VERIFIED_200",
+          "note": "Windows 10/11 (x64) v0.2.0 portable robi.exe release (< 1 MB, ~603 KB) with SHA-256",
+          "public": true
+        }
+      }
     }
   ],
   "experience": [

@@ -8,8 +8,8 @@ interface FilterOption {
 }
 
 const DEFAULT_FILTERS: FilterOption[] = [
-  { id: 'all', label: { id: 'Semua Artefak', en: 'All Artifacts' }, count: 8 },
-  { id: 'ai', label: { id: 'AI & Vision', en: 'AI & Vision' }, count: 2 },
+  { id: 'all', label: { id: 'Semua Artefak', en: 'All Artifacts' }, count: 9 },
+  { id: 'ai', label: { id: 'AI & Vision', en: 'AI & Vision' }, count: 3 },
   { id: 'backend', label: { id: 'Backend & Cloud', en: 'Backend & Cloud' }, count: 2 },
   { id: 'security', label: { id: 'Security & Math', en: 'Security & Math' }, count: 1 },
   { id: 'web', label: { id: 'Aplikasi Web', en: 'Web Applications' }, count: 4 }
@@ -22,8 +22,8 @@ interface Props {
 export default function ProjectFilter({ lang = 'id' }: Props) {
   const [active, setActive] = useState<string>('all');
   const [filters, setFilters] = useState<FilterOption[]>(DEFAULT_FILTERS);
-  const [visibleCount, setVisibleCount] = useState<number>(8);
-  const [totalCount, setTotalCount] = useState<number>(8);
+  const [visibleCount, setVisibleCount] = useState<number>(9);
+  const [totalCount, setTotalCount] = useState<number>(9);
   const groupRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});

@@ -230,6 +230,38 @@ const SPECS_MAP: Record<
         'Hard zero-telemetry posture: ORT_DISABLE_TELEMETRY=1 and WebView2 CSP connect-src \'none\' for a 100% local workflow (v1.0.0, 2026, Open-Source MIT, Rp0)'
       ]
     }
+  },
+  robi: {
+    metrics: {
+      id: 'v0.2.0 (MIT) • Biner native < 1 MB (~603 KB), idle CPU 0,0%, 0 frame idle, verifikasi SHA-256',
+      en: 'v0.2.0 (MIT) • Native binary < 1 MB (~603 KB), 0.0% idle CPU, 0 idle frames, SHA-256 verified'
+    },
+    highlights: {
+      id: [
+        'Event loop blocking GetMessageW + worker thread on-demand (Arc<AtomicBool> & generation ID) tanpa PeekMessageW busy loop atau tokio',
+        'Pipeline grafis Direct3D 11 iGPU (DXGI_GPU_PREFERENCE_MINIMUM_POWER) -> Direct2D -> DirectComposition dengan pemulihan device-lost',
+        'Penyimpanan atomik (MoveFileExW), mode portabel (robi.portable), enkripsi API key Windows DPAPI, dan auto-hide layar penuh (SetWinEventHook)'
+      ],
+      en: [
+        'Blocking GetMessageW event loop + on-demand worker threads (Arc<AtomicBool> & generation ID) with no PeekMessageW busy loops or tokio',
+        'Direct3D 11 iGPU (DXGI_GPU_PREFERENCE_MINIMUM_POWER) -> Direct2D -> DirectComposition render pipeline with device-lost recovery',
+        'Atomic disk writes (MoveFileExW), portable mode (robi.portable), Windows DPAPI key encryption, and fullscreen auto-hide (SetWinEventHook)'
+      ]
+    },
+    modalHighlights: {
+      id: [
+        '4 lapisan tanpa bloat (UI Shell, Render Engine, Module Controllers, Platform Services): hanya memakai crate windows + serde/serde_json tanpa Electron, Tauri, WebView2, atau async runtime',
+        'Model thread & IPC aman: UI thread COM STA berhenti di GetMessageW (0,0% CPU idle), sementara worker Brightness (COM MTA), Hardware (PDH 1 dtk saat tab aktif), Currency, dan AI melapor lewat VecDeque<WorkerEvent> + WM_APP_WORKER_EVENT',
+        'Render DirectComposition ramah laptop hybrid-GPU: swap chain fixed-size dengan IDCompositionRectangleClip, dirty-flag WM_PAINT (0 Present saat idle), serta owned popup HWND EDIT agar input teks tetap mendukung IME tanpa merusak WS_EX_NOREDIRECTIONBITMAP',
+        'Keamanan & persistensi lokal: kunci Gemini dienkripsi lewat Windows DPAPI (CryptProtectData) dan dikirim hanya pada header x-goog-api-key, konfigurasi/cache disimpan atomik via MoveFileExW, serta rilis portabel robi.exe (~603 KB) disertai checksum SHA-256'
+      ],
+      en: [
+        'Four lean layers (UI Shell, Render Engine, Module Controllers, Platform Services): depends only on windows + serde/serde_json with zero Electron, Tauri, WebView2, or async runtime overhead',
+        'Thread & IPC isolation: COM STA UI thread parks on GetMessageW (0.0% idle CPU), while Brightness (COM MTA), Hardware (1s PDH on active tab only), Currency, and AI workers post results via VecDeque<WorkerEvent> + WM_APP_WORKER_EVENT',
+        'Hybrid-GPU-safe DirectComposition pipeline: fixed-size swap chain clipped with IDCompositionRectangleClip, dirty-flag WM_PAINT (0 idle Present calls), plus an owned popup HWND EDIT preserving native IME and focus rules on WS_EX_NOREDIRECTIONBITMAP',
+        'Local security & atomic persistence: Gemini keys stay encrypted with Windows DPAPI (CryptProtectData) and travel only in x-goog-api-key headers, JSON state writes atomically via MoveFileExW, and portable robi.exe (~603 KB) ships with a SHA-256 checksum'
+      ]
+    }
   }
 };
 
@@ -241,7 +273,8 @@ const TRIGGER_MAP: Record<string, string> = {
   'expense-tracker-automation': 'expense-tracker',
   'partsbin-inventory-bom': 'partsbin',
   'unduhin': 'unduhin',
-  'cutroom': 'cutroom'
+  'cutroom': 'cutroom',
+  'robi': 'robi'
 };
 
 const DOMAIN_MAP: Record<string, string[]> = {
@@ -252,7 +285,8 @@ const DOMAIN_MAP: Record<string, string[]> = {
   'expense-tracker': ['web'],
   partsbin: ['web', 'backend'],
   unduhin: ['web'],
-  cutroom: ['ai']
+  cutroom: ['ai'],
+  robi: ['ai']
 };
 
 export function getPublicProjectCatalog(lang: Lang): ProjectCatalogItem[] {

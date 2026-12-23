@@ -149,6 +149,24 @@
       ],
       "description_id": "Aplikasi desktop Windows 10/11 (x64) 100% lokal dan tanpa telemetry untuk kreator konten dan UMKM: Potong Grid sadar rasio Instagram (Asli/3:4/4:5/1:1, mode Crop & Fit Padding, Carousel hingga 20 slide), Hapus Background AI lokal satuan & batch ke ZIP via ONNX Runtime DirectML/CPU, ekstrak Palet Warna + ekspor kartu JPEG, Resize/Crop preset, serta Kompres sRGB & Strip Metadata (EXIF/GPS).",
       "description_en": "A 100% local, zero-telemetry Windows 10/11 (x64) desktop image toolkit for content creators and SMEs featuring Instagram-aware Grid Slicing (Original/3:4/4:5/1:1, Crop & Fit Padding, up to 20-slide Carousel), local single & batch AI Background Removal to ZIP via ONNX Runtime DirectML/CPU, Color Palette extraction with JPEG card export, preset Resize/Crop, and sRGB Compression with Metadata Stripping (EXIF/GPS)."
+    },
+    {
+      "id": "robi",
+      "title_id": "Robi — Dynamic Island Native Rust untuk Windows",
+      "title_en": "Robi — Native Rust Dynamic Island for Windows",
+      "badge": "RUST + WIN32",
+      "tags": [
+        "Rust",
+        "Win32 API",
+        "Direct2D / DirectComposition",
+        "DirectWrite",
+        "WinHTTP",
+        "Windows DPAPI",
+        "WMI & DDC/CI",
+        "Gemini / Ollama"
+      ],
+      "description_id": "Utilitas desktop Windows 10/11 (x64) single-process berbasis native Rust (Win32, Direct2D, DirectWrite, DirectComposition, dan WinHTTP) tanpa browser engine maupun async runtime, dengan biner < 1 MB dan idle CPU 0,0%. Menyediakan 5 modul on-demand: Pomodoro, Hardware Monitor (PDH aman hybrid-GPU), Kontrol Brightness (WMI & DDC/CI), Kurs Mata Uang (Frankfurter v2), serta Quick Translate & Ask AI (Gemini DPAPI atau Ollama lokal).",
+      "description_en": "Single-process Windows 10/11 (x64) desktop utility in native Rust (Win32, Direct2D, DirectWrite, DirectComposition, and WinHTTP) with zero browser engines or async runtimes, packing a < 1 MB binary at 0.0% idle CPU. Ships 5 on-demand modules: Pomodoro, hybrid-GPU-safe Hardware Monitor (PDH), Display Brightness (WMI & DDC/CI), Currency FX (Frankfurter v2), and Quick Translate & Ask AI (Gemini DPAPI or local Ollama)."
     }
   ],
   "experience": [
