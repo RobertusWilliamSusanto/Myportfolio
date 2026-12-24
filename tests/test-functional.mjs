@@ -152,7 +152,7 @@ async function testPage(pageUrl, lang) {
       indOpacity: ind ? getComputedStyle(ind).opacity : '0'
     };
   });
-  if (filterState.shown !== 4 || filterState.hidden !== 5 || Number.parseFloat(filterState.indOpacity) < 0.99) {
+  if (filterState.shown !== 5 || filterState.hidden !== 5 || Number.parseFloat(filterState.indOpacity) < 0.99) {
     throw new Error(`[${lang}] Filter interaction failed: ${JSON.stringify(filterState)}`);
   }
   await page.click('#projects [data-filter-btn="all"]');
@@ -192,8 +192,8 @@ async function testPage(pageUrl, lang) {
     throw new Error(`[${lang}] CipherPreview Caesar(ABC) expected DEF, got "${customOut}"`);
   }
   const archStrips = await page.$$('#projects .arch-strip');
-  if (archStrips.length !== 7) {
-    throw new Error(`[${lang}] Expected 7 architecture preview strips, got ${archStrips.length}`);
+  if (archStrips.length !== 8) {
+    throw new Error(`[${lang}] Expected 8 architecture preview strips, got ${archStrips.length}`);
   }
   console.log(`  ✓ [${lang}] CipherPreview & ArchitectureStrips verified (${customOut}, ${archStrips.length} strips)`);
 
@@ -225,6 +225,43 @@ async function testPage(pageUrl, lang) {
   await page.keyboard.press('Escape');
   await new Promise(r => setTimeout(r, 250));
   console.log(`  ✓ [${lang}] ProjectModal tabs, open dialog & Escape close functional`);
+
+  const rgraphTrigger = await page.$('#projects [data-project-trigger="rgraph"]');
+  if (!rgraphTrigger) {
+    throw new Error(`[${lang}] rgraph modal trigger not found`);
+  }
+  await rgraphTrigger.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await rgraphTrigger.click();
+  await page.waitForSelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)', { timeout: 3000 });
+  const rgraphDialogState = await page.evaluate(() => {
+    const dlg = document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)');
+    const title = dlg?.querySelector('#project-dialog-title')?.textContent?.trim() || '';
+    const anchors = Array.from(dlg?.querySelectorAll('a[href]') || []).map((a) => ({
+      href: a.getAttribute('href'),
+      target: a.getAttribute('target'),
+      rel: a.getAttribute('rel')
+    }));
+    return { title, anchors };
+  });
+  const hasRgraphDemo = rgraphDialogState.anchors.some(
+    (a) =>
+      a.href === 'https://rgraph-nypst2a29-robertuswilliamsusantos-projects.vercel.app/' &&
+      a.target === '_blank' &&
+      a.rel === 'noopener noreferrer'
+  );
+  const hasRgraphRepo = rgraphDialogState.anchors.some(
+    (a) =>
+      a.href === 'https://github.com/RobertusWilliamSusanto/rgraph' &&
+      a.target === '_blank' &&
+      a.rel === 'noopener noreferrer'
+  );
+  if (!rgraphDialogState.title.includes('Rgraph') || !hasRgraphDemo || !hasRgraphRepo) {
+    throw new Error(`[${lang}] rgraph ProjectModal verification failed: ${JSON.stringify(rgraphDialogState)}`);
+  }
+  await page.keyboard.press('Escape');
+  await new Promise(r => setTimeout(r, 250));
+  console.log(`  ✓ [${lang}] rgraph ProjectModal links & trigger verified`);
 
   const unduhinTrigger = await page.$('#projects [data-project-trigger="unduhin"]');
   if (!unduhinTrigger) {
@@ -363,8 +400,27 @@ async function testPage(pageUrl, lang) {
   await page.keyboard.press('KeyK');
   await page.keyboard.up('Control');
   await page.waitForSelector('#cmd-palette-dialog[open]', { timeout: 3000 });
+  await page.focus('#cmd-palette-input');
+  for (const kw of ['Next.js', 'AI', 'PDF', 'IndexedDB', 'Web Worker', 'Semantic Search']) {
+    await page.$eval('#cmd-palette-input', (el) => {
+      el.select();
+    });
+    await page.keyboard.press('Backspace');
+    await page.type('#cmd-palette-input', kw);
+    const rgraphVisible = await page.evaluate(() => {
+      const opt = document.getElementById('cmd-opt-proj-rgraph');
+      return Boolean(opt && !opt.hidden);
+    });
+    if (!rgraphVisible) {
+      throw new Error(`[${lang}] Command Palette search for "${kw}" did not surface Rgraph`);
+    }
+  }
+  await page.$eval('#cmd-palette-input', (el) => {
+    el.select();
+  });
+  await page.keyboard.press('Backspace');
   await page.keyboard.press('Escape');
-  console.log(`  ✓ [${lang}] Lazy Command Palette (button + Ctrl+K + Esc) verified`);
+  console.log(`  ✓ [${lang}] Lazy Command Palette (button + Ctrl+K + Rgraph keyword search + Esc) verified`);
 
   await browser.close();
 }

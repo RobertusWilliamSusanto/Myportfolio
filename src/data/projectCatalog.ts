@@ -25,6 +25,38 @@ const SPECS_MAP: Record<
     modalHighlights: { id: string[]; en: string[] };
   }
 > = {
+  rgraph: {
+    metrics: {
+      id: '100% client-side • First Load JS route / turun 40,3% (243 kB -> 145 kB), ranking 70/30 semantik-leksikal',
+      en: '100% client-side • Route / First Load JS cut 40.3% (243 kB -> 145 kB), 70/30 semantic-lexical ranking'
+    },
+    highlights: {
+      id: [
+        'Zero-upload privacy: ekstraksi PDF via pdf.worker.min.mjs lokal, chunking teks, & simpan permanen di IndexedDB (Dexie)',
+        'Hybrid ranking 70% cosine similarity (all-MiniLM-L6-v2 ONNX Web Worker) + 30% skor leksikal dengan fallback offline otomatis',
+        'Validasi magic bytes %PDF-, ekspor sitasi 1-klik (APA, IEEE, MLA), & unit test regresi di Vitest'
+      ],
+      en: [
+        'Zero-upload privacy: local pdf.worker.min.mjs extraction, text chunking, & persistent IndexedDB storage (Dexie)',
+        '70% semantic cosine similarity (all-MiniLM-L6-v2 ONNX Web Worker) + 30% lexical scoring with automatic offline fallback',
+        '%PDF- magic-byte validation, 1-click citation export (APA, IEEE, MLA), & Vitest regression suite'
+      ]
+    },
+    modalHighlights: {
+      id: [
+        'Zero-upload privacy: browser mengekstrak teks PDF memakai pdf.worker.min.mjs lokal, memecahnya menjadi chunk, dan menyimpan indeks permanen di IndexedDB (Dexie) tanpa pengiriman file ke server',
+        'Hybrid ranking adaptif: menggabungkan 70% semantic cosine similarity dari model ONNX all-MiniLM-L6-v2 (Transformers.js/WASM di Web Worker) dan 30% lexical scoring, lalu turun otomatis ke mode leksikal saat offline atau model belum siap',
+        'Optimasi bundle produksi: dynamic import pdfjs-dist memangkas First Load JS pada route / sebesar 40,3% (dari 243 kB menjadi 145 kB)',
+        'Keandalan & alur riset: validasi header magic bytes %PDF-, ekspor sitasi 1-klik format APA, IEEE, dan MLA, serta unit test regresi menggunakan Vitest'
+      ],
+      en: [
+        'Zero-upload privacy: extracts PDF pages via local pdf.worker.min.mjs, chunks text, and persists indexes in IndexedDB (Dexie) without sending files to a server',
+        'Adaptive hybrid ranking: blends 70% semantic cosine similarity from all-MiniLM-L6-v2 ONNX embeddings (Transformers.js/WASM in a Web Worker) with 30% lexical scoring, falling back to lexical search offline or while the model loads',
+        'Production bundle optimization: dynamically importing pdfjs-dist cuts Route / First Load JS by 40.3% (243 kB to 145 kB)',
+        'Reliability & research workflow: validates %PDF- magic bytes on ingest, exports 1-click citations in APA, IEEE, and MLA formats, and guards regressions with Vitest unit tests'
+      ]
+    }
+  },
   yolo: {
     metrics: {
       id: '>90% evaluasi pada eksperimen, regresi bounding box multi-kelas',
@@ -266,6 +298,7 @@ const SPECS_MAP: Record<
 };
 
 const TRIGGER_MAP: Record<string, string> = {
+  'rgraph': 'rgraph',
   'yolo-object-detection': 'yolo',
   'sibarista-tourism-system': 'sibarista',
   'kriptografi-klasik-security': 'kriptografi',
@@ -278,6 +311,7 @@ const TRIGGER_MAP: Record<string, string> = {
 };
 
 const DOMAIN_MAP: Record<string, string[]> = {
+  rgraph: ['ai', 'web'],
   yolo: ['ai'],
   sibarista: ['backend'],
   kriptografi: ['security'],

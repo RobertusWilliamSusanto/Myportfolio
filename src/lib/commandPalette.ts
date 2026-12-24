@@ -6,6 +6,7 @@ export interface PaletteCommand {
   group: string;
   label: string;
   hint: string;
+  keywords?: string;
   run: () => void;
 }
 
@@ -92,12 +93,18 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     const title = titleBtn?.textContent?.trim() || triggerBtn?.textContent?.trim() || '';
     if (!triggerId || !title || seenTriggers.has(triggerId)) return;
     seenTriggers.add(triggerId);
+    const descText = card.querySelector('p')?.textContent || '';
+    const monoText = Array.from(card.querySelectorAll<HTMLElement>('span.font-mono'))
+      .map((el) => el.textContent || '')
+      .join(' ');
+    const keywords = `${descText} ${monoText}`.replace(/\s+/g, ' ').trim();
     projCmds.push({
       id: `proj-${triggerId}`,
       category: 'proj',
       group: projGroup,
       label: title,
       hint: card.getAttribute('data-domain') || '',
+      keywords,
       run: () => triggerBtn?.click()
     });
   });
@@ -574,7 +581,10 @@ function ensurePaletteDom(lang: 'id' | 'en'): void {
 
         cachedEntries[idx] = {
           cmd,
-          searchText: `${cmd.label} ${cmd.group} ${cmd.hint}`.toLowerCase(),
+          searchText: `${cmd.label} ${cmd.group} ${cmd.hint}${cmd.keywords ? ` ${cmd.keywords}` : ''}`
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase(),
           btn,
           iconEl,
           leftEl,

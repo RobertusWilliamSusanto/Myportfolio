@@ -108,6 +108,63 @@
   ],
   "projects": [
     {
+      "id": "rgraph",
+      "title": {
+        "value": {
+          "id": "Rgraph — Mesin Pencari PDF Semantik Lokal",
+          "en": "Rgraph — Local-First Hybrid PDF Semantic Search"
+        },
+        "public": true
+      },
+      "badge": {
+        "value": "NEXT.JS 15 + ONNX",
+        "public": true
+      },
+      "category": {
+        "value": "AI / SEMANTIC SEARCH",
+        "public": true
+      },
+      "flagship": {
+        "value": true,
+        "public": true
+      },
+      "description": {
+        "value": {
+          "id": "Mesin pencari PDF hybrid (semantik + leksikal) 100% client-side berbasis Next.js 15, IndexedDB (Dexie), PDF.js, dan ONNX embeddings (all-MiniLM-L6-v2) di dalam Web Worker tanpa unggah file ke server. Dynamic import pdfjs-dist memangkas First Load JS route / sebesar 40,3% (243 kB ke 145 kB), dilengkapi fallback leksikal otomatis saat offline dan ekspor sitasi 1-klik (APA, IEEE, MLA).",
+          "en": "100% client-side local-first PDF hybrid search engine built with Next.js 15, IndexedDB (Dexie), PDF.js, and in-browser ONNX embeddings (all-MiniLM-L6-v2) inside a Web Worker with zero file uploads. Dynamic pdfjs-dist import cuts Route / First Load JS by 40.3% (243 kB to 145 kB), paired with automatic offline lexical fallback and 1-click citation export (APA, IEEE, MLA)."
+        },
+        "public": true
+      },
+      "tech_stack": {
+        "value": ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS", "Zustand", "Dexie (IndexedDB)", "PDF.js", "Transformers.js (ONNX/WASM)", "Web Workers", "Vitest"],
+        "public": true
+      },
+      "assets": {
+        "image": {
+          "source": "/project-rgraph.jpg",
+          "alt": {
+            "id": "Antarmuka Rgraph menampilkan pencarian PDF hybrid lokal dengan status model Xenova/all-MiniLM-L6-v2 dan IndexedDB",
+            "en": "Rgraph interface showing local-first hybrid PDF search with Xenova/all-MiniLM-L6-v2 embedding engine and IndexedDB storage"
+          },
+          "public": true
+        }
+      },
+      "links": {
+        "live_demo": {
+          "url": "https://rgraph-nypst2a29-robertuswilliamsusantos-projects.vercel.app/",
+          "status": "VERIFIED_200",
+          "note": "Production Vercel deployment for Rgraph",
+          "public": true
+        },
+        "github": {
+          "url": "https://github.com/RobertusWilliamSusanto/rgraph",
+          "status": "VERIFIED_200",
+          "note": "Public open-source repository for Rgraph",
+          "public": true
+        }
+      }
+    },
+    {
       "id": "yolo-object-detection",
       "title": {
         "value": {
@@ -756,7 +813,7 @@
         "public": true
       },
       "items": {
-        "value": ["Python", "C++", "TypeScript", "Rust", "React", "Astro"],
+        "value": ["Python", "C++", "TypeScript", "Rust", "React", "Next.js", "Astro", "Web Workers"],
         "public": true
       }
     },
@@ -773,7 +830,7 @@
         "public": true
       },
       "items": {
-        "value": ["CNN", "YOLO", "Image Processing", "ONNX Runtime"],
+        "value": ["CNN", "YOLO", "Image Processing", "ONNX Runtime", "Transformers.js"],
         "public": true
       }
     },
@@ -824,7 +881,7 @@
         "public": true
       },
       "items": {
-        "value": ["NestJS", "Prisma ORM", "PostgreSQL", "Cloudinary", "Tauri v2"],
+        "value": ["NestJS", "Prisma ORM", "PostgreSQL", "IndexedDB", "Cloudinary", "Tauri v2"],
         "public": true
       }
     },

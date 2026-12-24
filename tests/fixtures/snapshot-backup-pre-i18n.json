@@ -24,6 +24,26 @@
   },
   "projects": [
     {
+      "id": "rgraph",
+      "title_id": "Rgraph — Mesin Pencari PDF Semantik Lokal",
+      "title_en": "Rgraph — Local-First Hybrid PDF Semantic Search",
+      "badge": "NEXT.JS 15 + ONNX",
+      "tags": [
+        "Next.js 15",
+        "React 19",
+        "TypeScript",
+        "Tailwind CSS",
+        "Zustand",
+        "Dexie (IndexedDB)",
+        "PDF.js",
+        "Transformers.js (ONNX/WASM)",
+        "Web Workers",
+        "Vitest"
+      ],
+      "description_id": "Mesin pencari PDF hybrid (semantik + leksikal) 100% client-side berbasis Next.js 15, IndexedDB (Dexie), PDF.js, dan ONNX embeddings (all-MiniLM-L6-v2) di dalam Web Worker tanpa unggah file ke server. Dynamic import pdfjs-dist memangkas First Load JS route / sebesar 40,3% (243 kB ke 145 kB), dilengkapi fallback leksikal otomatis saat offline dan ekspor sitasi 1-klik (APA, IEEE, MLA).",
+      "description_en": "100% client-side local-first PDF hybrid search engine built with Next.js 15, IndexedDB (Dexie), PDF.js, and in-browser ONNX embeddings (all-MiniLM-L6-v2) inside a Web Worker with zero file uploads. Dynamic pdfjs-dist import cuts Route / First Load JS by 40.3% (243 kB to 145 kB), paired with automatic offline lexical fallback and 1-click citation export (APA, IEEE, MLA)."
+    },
+    {
       "id": "yolo-object-detection",
       "title_id": "Object Detection dengan YOLO",
       "title_en": "Object Detection with YOLO",
