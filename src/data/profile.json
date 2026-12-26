@@ -109,6 +109,7 @@
   "projects": [
     {
       "id": "rgraph",
+      "room": "web",
       "title": {
         "value": {
           "id": "Rgraph — Mesin Pencari PDF Semantik Lokal",
@@ -128,6 +129,13 @@
         "value": true,
         "public": true
       },
+      "impact": {
+        "value": {
+          "id": "Pencarian PDF semantik dan leksikal 100% di browser tanpa unggah dokumen, memangkas First Load JS route utama hingga 40,3%.",
+          "en": "100% in-browser hybrid PDF semantic search with zero file uploads, cutting main route First Load JS by 40.3%."
+        },
+        "public": true
+      },
       "description": {
         "value": {
           "id": "Mesin pencari PDF hybrid (semantik + leksikal) 100% client-side berbasis Next.js 15, IndexedDB (Dexie), PDF.js, dan ONNX embeddings (all-MiniLM-L6-v2) di dalam Web Worker tanpa unggah file ke server. Dynamic import pdfjs-dist memangkas First Load JS route / sebesar 40,3% (243 kB ke 145 kB), dilengkapi fallback leksikal otomatis saat offline dan ekspor sitasi 1-klik (APA, IEEE, MLA).",
@@ -141,7 +149,8 @@
       },
       "assets": {
         "image": {
-          "source": "/project-rgraph.jpg",
+          "source": "/images/projects/rgraph.webp",
+          "orientation": "landscape",
           "alt": {
             "id": "Antarmuka Rgraph menampilkan pencarian PDF hybrid lokal dengan status model Xenova/all-MiniLM-L6-v2 dan IndexedDB",
             "en": "Rgraph interface showing local-first hybrid PDF search with Xenova/all-MiniLM-L6-v2 embedding engine and IndexedDB storage"
@@ -166,6 +175,7 @@
     },
     {
       "id": "yolo-object-detection",
+      "room": "ai",
       "title": {
         "value": {
           "id": "Object Detection dengan YOLO",
@@ -183,6 +193,13 @@
       },
       "flagship": {
         "value": true,
+        "public": true
+      },
+      "impact": {
+        "value": {
+          "id": "Model deteksi objek berbasis YOLO dan CNN dengan akurasi evaluasi di atas 90% untuk identifikasi penyakit tumbuhan dan manusia.",
+          "en": "YOLO and CNN object detection model achieving >90% evaluation accuracy for plant and human disease identification."
+        },
         "public": true
       },
       "description": {
@@ -220,6 +237,7 @@
     },
     {
       "id": "sibarista-tourism-system",
+      "room": "web",
       "title": {
         "value": "SIBARISTA Tourism Info System",
         "public": true
@@ -236,6 +254,13 @@
         "value": false,
         "public": true
       },
+      "impact": {
+        "value": {
+          "id": "Backend produksi portal desa wisata Kota Semarang dengan autentikasi JWT/RBAC, paginasi API, dan manajemen media Cloudinary.",
+          "en": "Production backend for Semarang tourism villages with JWT/RBAC auth, paginated APIs, and Cloudinary media pipelines."
+        },
+        "public": true
+      },
       "description": {
         "value": {
           "id": "Arsitektur backend sistem informasi desa wisata SIBARISTA menggunakan NestJS, TypeScript, Prisma ORM, dan PostgreSQL (Neon). Dilengkapi autentikasi JWT & RBAC, Public API pagination, dan integrasi Cloudinary.",
@@ -249,8 +274,12 @@
       },
       "assets": {
         "image": {
-          "source": null,
-          "alt": null,
+          "source": "/images/projects/sibarista.webp",
+          "orientation": "landscape",
+          "alt": {
+            "id": "Halaman utama portal SIBARISTA Desa Wisata Kota Semarang",
+            "en": "SIBARISTA Semarang tourism village portal landing page"
+          },
           "public": true
         }
       },
@@ -271,6 +300,7 @@
     },
     {
       "id": "kriptografi-klasik-security",
+      "room": "web",
       "title": {
         "value": {
           "id": "Kriptografi Klasik & Security Tools",
@@ -290,6 +320,13 @@
         "value": false,
         "public": true
       },
+      "impact": {
+        "value": {
+          "id": "Aplikasi enkripsi 5 cipher klasik dengan validasi determinan matriks Hill 2×2 otomatis serta ekspor-impor riwayat JSON.",
+          "en": "Five-cipher encryption web app with automated Hill 2×2 modular inverse validation and JSON session export/import."
+        },
+        "public": true
+      },
       "description": {
         "value": {
           "id": "Aplikasi web untuk enkripsi dan dekripsi teks dengan lima cipher klasik: Hill 2×2, Vigenère, Playfair, Affine, dan Caesar. Dilengkapi validasi matriks kunci Hill (determinan dan invers modular), riwayat sesi yang bisa dicari, serta ekspor/impor JSON.",
@@ -303,8 +340,12 @@
       },
       "assets": {
         "image": {
-          "source": "/Kriptografi.jpg",
-          "alt": "Classic cryptography calculator tool interface",
+          "source": "/images/projects/kriptografi.webp",
+          "orientation": "landscape",
+          "alt": {
+            "id": "Antarmuka CryptographyKu menampilkan validasi matriks kunci Hill 2x2 dan riwayat sesi JSON",
+            "en": "CryptographyKu interface displaying Hill 2x2 key matrix validation and JSON session history"
+          },
           "public": true
         }
       },
@@ -325,6 +366,7 @@
     },
     {
       "id": "digital-portfolio-web-apps",
+      "room": "web",
       "title": {
         "value": "Digital Portfolio & Web Applications",
         "public": true
@@ -341,6 +383,13 @@
         "value": false,
         "public": true
       },
+      "impact": {
+        "value": {
+          "id": "Portofolio bilingual Astro 7 berkinerja tinggi dan aplikasi To-Do responsif hasil migrasi alur otomatisasi Python ke web modern.",
+          "en": "High-performance bilingual Astro 7 portfolio and responsive To-Do web app migrated from Python automation workflows."
+        },
+        "public": true
+      },
       "description": {
         "value": {
           "id": "Digital portfolio dan aplikasi To-Do List otomatis yang dikembangkan dengan Python lalu dikonversi menjadi aplikasi web responsif modern menggunakan framework JavaScript, React/Next.js, dan Tailwind CSS.",
@@ -354,8 +403,12 @@
       },
       "assets": {
         "image": {
-          "source": "/project-todo.jpg",
-          "alt": "Task management and web application interface",
+          "source": "/images/projects/portfolio.webp",
+          "orientation": "landscape",
+          "alt": {
+            "id": "Pratinjau antarmuka aplikasi manajemen tugas dan portofolio web modern",
+            "en": "Preview of task management and modern web portfolio application interface"
+          },
           "public": true
         }
       },
@@ -379,6 +432,7 @@
     },
     {
       "id": "expense-tracker-automation",
+      "room": "web",
       "title": {
         "value": "Expense Tracker & Automation Tools",
         "public": true
@@ -395,6 +449,13 @@
         "value": false,
         "public": true
       },
+      "impact": {
+        "value": {
+          "id": "Aplikasi pelacak pengeluaran dan anggaran pribadi otomatis untuk mencatat transaksi harian secara cepat dan terstruktur.",
+          "en": "Automated personal expense and budget tracker designed for fast daily entry and structured financial summaries."
+        },
+        "public": true
+      },
       "description": {
         "value": {
           "id": "Aplikasi pelacak pengeluaran otomatis dan perkakas produktivitas berbasis Python untuk pembukuan terstruktur dan penganggaran keuangan pribadi.",
@@ -408,8 +469,12 @@
       },
       "assets": {
         "image": {
-          "source": null,
-          "alt": null,
+          "source": "/images/projects/expense-tracker.webp",
+          "orientation": "portrait",
+          "alt": {
+            "id": "Tampilan mobile aplikasi pelacak pengeluaran BETPAY dengan kategori cepat",
+            "en": "BETPAY mobile expense tracker interface with quick category chips"
+          },
           "public": true
         }
       },
@@ -429,6 +494,7 @@
     },
     {
       "id": "partsbin-inventory-bom",
+      "room": "web",
       "title": {
         "value": {
           "id": "PartsBin — Katalog Komponen & Kalkulator BOM",
@@ -448,6 +514,13 @@
         "value": false,
         "public": true
       },
+      "impact": {
+        "value": {
+          "id": "PWA inventaris komponen elektronika dengan kalkulator BOM live untuk menghitung kesiapan rakit, estimasi biaya, dan defisit stok.",
+          "en": "Electronics inventory PWA with a live BOM calculator computing build readiness, total cost, and stock shortage lists."
+        },
+        "public": true
+      },
       "description": {
         "value": {
           "id": "Progressive Web App manajemen inventaris komponen elektronika pribadi yang terintegrasi dengan kalkulator Bill of Materials (BOM) untuk menghitung kesiapan rakit, estimasi biaya, dan daftar belanja kekurangan komponen secara live.",
@@ -461,8 +534,12 @@
       },
       "assets": {
         "image": {
-          "source": null,
-          "alt": null,
+          "source": "/images/projects/partsbin.webp",
+          "orientation": "portrait",
+          "alt": {
+            "id": "Tampilan mobile dashboard meja kerja PartsBin dengan status proyek elektronika",
+            "en": "PartsBin mobile workbench dashboard showing electronics project status"
+          },
           "public": true
         }
       },
@@ -483,6 +560,7 @@
     },
     {
       "id": "unduhin",
+      "room": "desktop",
       "title": {
         "value": {
           "id": "unduhin — Utilitas Media & Konversi Offline",
@@ -502,6 +580,19 @@
         "value": false,
         "public": true
       },
+      "impact": {
+        "value": {
+          "id": "Utilitas Windows 100% offline berbasis Tauri v2 dan Rust untuk unduhan YouTube serta konversi 2 arah media dan PDF dalam installer ~4,2 MB.",
+          "en": "100% offline Windows utility in Tauri v2 and Rust for YouTube downloads and two-way media/PDF conversion in a ~4.2 MB installer."
+        },
+        "public": true
+      },
+      "release_meta": {
+        "version": "v1.0.0",
+        "os": "Windows",
+        "size": "~4,2 MB",
+        "public": true
+      },
       "description": {
         "value": {
           "id": "Aplikasi desktop Windows (Tauri v2: Rust, React, TypeScript) untuk unduhan YouTube dan konversi 2 arah 100% offline. Memproses video/audio lewat FFmpeg LGPL & ffprobe serta gambar/PDF lewat Rust image/pdf-writer dan pdfjs-dist lokal, dilengkapi installer ~4,2 MB, verifikasi SHA-256, dan isolasi Windows Job Object.",
@@ -515,8 +606,12 @@
       },
       "assets": {
         "image": {
-          "source": null,
-          "alt": null,
+          "source": "/images/projects/unduhin.webp",
+          "orientation": "landscape",
+          "alt": {
+            "id": "Antarmuka aplikasi desktop unduhin menampilkan fitur unduh video dan audio YouTube lokal",
+            "en": "unduhin desktop app interface showing local YouTube video and audio downloader"
+          },
           "public": true
         }
       },
@@ -537,6 +632,7 @@
     },
     {
       "id": "cutroom",
+      "room": "desktop",
       "title": {
         "value": {
           "id": "Cutroom — Toolkit Gambar Desktop AI Lokal",
@@ -556,6 +652,19 @@
         "value": false,
         "public": true
       },
+      "impact": {
+        "value": {
+          "id": "Toolkit gambar Windows berbasis Rust dan ONNX lokal tanpa telemetry untuk potong grid Instagram, hapus background AI batch, dan kompresi sRGB.",
+          "en": "Zero-telemetry Windows image toolkit in Rust and local ONNX for Instagram grid slicing, batch AI background removal, and sRGB compression."
+        },
+        "public": true
+      },
+      "release_meta": {
+        "version": "v1.0.0",
+        "os": "Windows 10/11 (x64)",
+        "size": "< 15 MB",
+        "public": true
+      },
       "description": {
         "value": {
           "id": "Aplikasi desktop Windows 10/11 (x64) 100% lokal dan tanpa telemetry untuk kreator konten dan UMKM: Potong Grid sadar rasio Instagram (Asli/3:4/4:5/1:1, mode Crop & Fit Padding, Carousel hingga 20 slide), Hapus Background AI lokal satuan & batch ke ZIP via ONNX Runtime DirectML/CPU, ekstrak Palet Warna + ekspor kartu JPEG, Resize/Crop preset, serta Kompres sRGB & Strip Metadata (EXIF/GPS).",
@@ -569,8 +678,12 @@
       },
       "assets": {
         "image": {
-          "source": null,
-          "alt": null,
+          "source": "/images/projects/cutroom.webp",
+          "orientation": "landscape",
+          "alt": {
+            "id": "Antarmuka desktop Cutroom menampilkan modul Potong Grid Instagram dan pengaturan ekspor lokal",
+            "en": "Cutroom desktop interface showing Instagram Grid Slicing module and local export settings"
+          },
           "public": true
         }
       },
@@ -591,6 +704,7 @@
     },
     {
       "id": "robi",
+      "room": "desktop",
       "title": {
         "value": {
           "id": "Robi — Dynamic Island Native Rust untuk Windows",
@@ -610,6 +724,19 @@
         "value": false,
         "public": true
       },
+      "impact": {
+        "value": {
+          "id": "Dynamic Island native Rust (Win32 + DirectComposition) berukuran ~603 KB dengan 0,0% idle CPU dan 5 modul utilitas on-demand.",
+          "en": "Native Rust (Win32 + DirectComposition) Dynamic Island packing ~603 KB at 0.0% idle CPU with 5 on-demand utility modules."
+        },
+        "public": true
+      },
+      "release_meta": {
+        "version": "v0.2.0",
+        "os": "Windows 10/11 (x64)",
+        "size": "~603 KB",
+        "public": true
+      },
       "description": {
         "value": {
           "id": "Utilitas desktop Windows 10/11 (x64) single-process berbasis native Rust (Win32, Direct2D, DirectWrite, DirectComposition, dan WinHTTP) tanpa browser engine maupun async runtime, dengan biner < 1 MB dan idle CPU 0,0%. Menyediakan 5 modul on-demand: Pomodoro, Hardware Monitor (PDH aman hybrid-GPU), Kontrol Brightness (WMI & DDC/CI), Kurs Mata Uang (Frankfurter v2), serta Quick Translate & Ask AI (Gemini DPAPI atau Ollama lokal).",
@@ -623,8 +750,12 @@
       },
       "assets": {
         "image": {
-          "source": null,
-          "alt": null,
+          "source": "/images/projects/robi.webp",
+          "orientation": "landscape",
+          "alt": {
+            "id": "Panel aktif Pomodoro pada utilitas desktop Robi berbasis native Rust untuk Windows",
+            "en": "Active Pomodoro panel in Robi native Rust desktop utility for Windows"
+          },
           "public": true
         }
       },

@@ -18,8 +18,18 @@ export const PublicFieldSchema = <T extends z.ZodType>(valueSchema: T) =>
 
 export const LocalizedPublicField = PublicFieldSchema(LocalizedStringSchema);
 
+export const ProjectRoomSchema = z.enum(['web', 'desktop', 'ai']);
+export type ProjectRoom = z.infer<typeof ProjectRoomSchema>;
+
+export const ReleaseMetaSchema = z.object({
+  version: z.string(),
+  os: z.string(),
+  size: z.string(),
+  public: z.boolean()
+});
+
 export const ProjectLinkItemSchema = z.object({
-  url: z.string().nullable().optional(),
+  url: z.url().refine((u) => u.startsWith('https://'), 'URL must use https://').nullable().optional(),
   status: z.string().optional(),
   note: z.string().optional(),
   public: z.boolean()
@@ -27,16 +37,20 @@ export const ProjectLinkItemSchema = z.object({
 
 export const ProjectItemSchema = z.object({
   id: z.string(),
+  room: ProjectRoomSchema,
   title: LocalizedPublicField,
   badge: PublicFieldSchema(LocalizedStringSchema.optional()).optional(),
   category: LocalizedPublicField,
   flagship: PublicFieldSchema(z.boolean().optional()).optional(),
+  impact: LocalizedPublicField,
   description: LocalizedPublicField,
   tech_stack: PublicFieldSchema(z.array(z.string())),
+  release_meta: ReleaseMetaSchema.optional(),
   assets: z.object({
     image: z.object({
       source: z.string().nullable().optional(),
       alt: LocalizedStringSchema.nullable().optional(),
+      orientation: z.enum(['landscape', 'portrait']).optional(),
       public: z.boolean()
     }).optional()
   }).optional(),

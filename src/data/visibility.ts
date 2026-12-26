@@ -62,14 +62,17 @@ export interface ProfileLike {
   }>;
   projects: Array<{
     id: string;
+    room?: string;
     title: PublicTagged;
     badge?: PublicTagged;
     category: PublicTagged;
     flagship?: PublicTagged;
+    impact?: PublicTagged;
     description: PublicTagged;
     tech_stack: PublicTagged & { value: string[] };
+    release_meta?: PublicTagged & { version: string; os: string; size: string };
     assets?: {
-      image?: PublicTagged & { source?: string | null; alt?: unknown };
+      image?: PublicTagged & { source?: string | null; alt?: unknown; orientation?: string };
     };
     links?: Record<string, PublicTagged & { url?: string | null }>;
   }>;
@@ -142,8 +145,10 @@ export function filterPublicProfile<T extends ProfileLike>(raw: T): T {
       badge: proj.badge ? sanitizeField(proj.badge, '') : undefined,
       category: sanitizeField(proj.category, ''),
       flagship: proj.flagship ? sanitizeField(proj.flagship, false) : undefined,
+      impact: proj.impact ? sanitizeField(proj.impact, '') : undefined,
       description: sanitizeField(proj.description, ''),
       tech_stack: sanitizeField(proj.tech_stack, []),
+      release_meta: proj.release_meta && isPublicEntry(proj.release_meta) ? proj.release_meta : undefined,
       assets: proj.assets
         ? {
             image:
