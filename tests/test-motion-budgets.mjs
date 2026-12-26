@@ -225,13 +225,13 @@ async function assertNetworkOrderReducedMotionAnd4xCpu(sizes) {
       throw new Error(`Deferred Preact island chunk(s) loaded BEFORE LCP: ${JSON.stringify(earlyIslands)}`);
     }
 
-    // Exercise interactive transitions under 4x CPU
+    // Exercise interactive transitions under 4x CPU (door switch + modal)
     await pPerf.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
     await new Promise((r) => setTimeout(r, 500));
-    const filterBtns = await pPerf.$$('#projects button[aria-pressed]');
-    if (filterBtns[1]) await filterBtns[1].click();
-    await new Promise((r) => setTimeout(r, 300));
-    const modalTrigger = await pPerf.$('[data-project-trigger]');
+    const desktopDoor = await pPerf.$('#door-desktop');
+    if (desktopDoor) await desktopDoor.click();
+    await new Promise((r) => setTimeout(r, 400));
+    const modalTrigger = await pPerf.$('#room-desktop [data-project-trigger]');
     if (modalTrigger) await modalTrigger.click();
     await new Promise((r) => setTimeout(r, 300));
 

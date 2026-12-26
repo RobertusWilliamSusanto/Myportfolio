@@ -414,20 +414,26 @@ async function runSingleCpuPass(browser, cpuRate, url) {
   };
 
   await measureClickToPaint(
-    'useProjectFilter',
+    'switchProjectDoor',
     async () => {
       await page.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
-      await page.waitForSelector('#projects [data-filter-btn="web"]', { timeout: 5000 });
+      await page.waitForSelector('#door-desktop', { timeout: 5000 });
+      await page.waitForFunction(() => Boolean(window.__projectDoors), { timeout: 5000 });
     },
     async () => {
-      await page.click('#projects [data-filter-btn="web"]');
+      await page.click('#door-desktop');
       await page.waitForFunction(
-        () => document.getElementById('projects-grid')?.getAttribute('data-active-filter') === 'web',
+        () => document.documentElement.getAttribute('data-active-room') === 'desktop' && !document.getElementById('room-desktop')?.hidden,
         { timeout: 3000 }
       );
     },
     async () => {
-      await page.click('#projects [data-filter-btn="all"]');
+      await page.click('#door-ai');
+      await page.waitForFunction(
+        () => document.documentElement.getAttribute('data-active-room') === 'ai',
+        { timeout: 2000 }
+      );
+      await page.click('#door-web');
     }
   );
 
@@ -688,7 +694,7 @@ async function main() {
     );
     console.log(
       `4x INP-style: modal=${cpu4x.interactions.openProjectModal.clickToPaintMs}ms (evt ${cpu4x.interactions.openProjectModal.maxEventObserverMs}ms) | ` +
-      `filter=${cpu4x.interactions.useProjectFilter.clickToPaintMs}ms (evt ${cpu4x.interactions.useProjectFilter.maxEventObserverMs}ms) | ` +
+      `door=${cpu4x.interactions.switchProjectDoor.clickToPaintMs}ms (evt ${cpu4x.interactions.switchProjectDoor.maxEventObserverMs}ms) | ` +
       `cmd=${cpu4x.interactions.openCommandPalette.clickToPaintMs}ms (evt ${cpu4x.interactions.openCommandPalette.maxEventObserverMs}ms) | ` +
       `theme=${cpu4x.interactions.toggleTheme.clickToPaintMs}ms (evt ${cpu4x.interactions.toggleTheme.maxEventObserverMs}ms) | ` +
       `lang=${cpu4x.interactions.switchLanguage.navigationLoadMs}ms`
@@ -718,7 +724,7 @@ async function main() {
       if (cpu4x.mainThread.postLoadTbtMs >= BUDGETS.tbt4xMaxMs) {
         failures.push(`4x post-load scroll TBT ${cpu4x.mainThread.postLoadTbtMs} ms >= ${BUDGETS.tbt4xMaxMs} ms`);
       }
-      for (const key of ['openProjectModal', 'useProjectFilter', 'openCommandPalette', 'toggleTheme']) {
+      for (const key of ['openProjectModal', 'switchProjectDoor', 'openCommandPalette', 'toggleTheme']) {
         const item = cpu4x.interactions[key];
         const evtMs = typeof item?.maxEventObserverMs === 'number' ? item.maxEventObserverMs : (item?.clickToPaintMs ?? 0);
         if (evtMs > BUDGETS.interactionMaxMs) {

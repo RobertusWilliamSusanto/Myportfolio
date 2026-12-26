@@ -2,7 +2,7 @@
 
 ## 1. Project Snapshot
 Bilingual (`id` default at `/`, `en` at `/en`) static personal portfolio for Robertus William Susanto, deployed on Vercel (`dist/`).
-Built with **Astro 7.4.1** (`output: 'static'`), **Preact 11.0.1** islands, **Tailwind CSS 4.2.1**, **Zod 4.6.7**, and **TypeScript 5.9.3**.
+Built with **Astro 7.4.1** (`output: 'static'`), **Preact 11.0.1** islands (2 active: `YoloDemo`, `ProjectModal`), **Tailwind CSS 4.3.3**, **Zod 4.6.7**, and **TypeScript 5.9.3**.
 Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance, strict content accuracy, and WCAG 2.2 AA accessibility.
 
 ---
@@ -17,8 +17,8 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 | Preview build | `npm run preview` | Runs `astro preview` serving `dist/`. |
 | Typecheck (`.astro` + `.ts`/`.tsx`) | `npm run check` (`astro check && tsc --noEmit`) | Exit `0` (`0` errors, `0` warnings, `1` intentional `execCommand` fallback hint across `36` files). |
 | Lint | `npm run lint` (`eslint --max-warnings=0 src tests scripts`) | Exit `0` (`0` errors, `0` warnings via ESLint v10 flat config). |
-| Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` (supports `--url` override) and verifies default adaptive `rich` tier (`0` Lenis/GSAP), `HeroFocusConsole`, filter FLIP/Peek, `CipherPreview`, `ProjectModal` tabs, `CommandPalette`, single footer switch, `[data-action]` email controls, No-JS SSR, `:has()` hover, and `360..1440px`. |
-| Content parity test | `node tests/test-content-parity.mjs` | **Passes** (`exit 0`); dynamically checks 6 projects, 6 certifications, and 15 forbidden terms. |
+| Functional tests | `node tests/test-functional.mjs` | **Passes** (`exit 0`); serves `dist/` on `127.0.0.1:4177` (supports `--url` override) and verifies default adaptive `rich` tier (`0` Lenis/GSAP), Three Architectural Doors (`role="tablist"`, Back, keyboard, Escape, rapid clicks, deep links, lang switch), `ProjectModal` tabs, `CommandPalette` keyword search, single footer switch, `[data-action]` email controls, No-JS 10-card SSR, `:has()` hover, and `360..1440px`. |
+| Content parity test | `node tests/test-content-parity.mjs` | **Passes** (`exit 0`); dynamically checks 10 projects (compact cards `<= 4` tags + full `#project-catalog-data`), 6 certifications, 6 skill groups, and 15 forbidden terms. |
 | Public visibility test | `node tests/test-public-visibility.mjs` | **Passes** (`exit 0`); verifies `public: false` synthetic filtering in `src/data/visibility.ts` and absence in built `dist/` HTML. |
 | CSP & security header test | `node tests/test-csp.mjs` | **Passes** (`exit 0`); verifies 4-hash CSP parity against `vercel.json`, `0` inline `on*=`, and `0` CSP/console errors on `390`/`1280` ID/EN + functional suite. |
 | Sync CSP script hashes | `npm run csp:update` | Recomputes inline `<script>` SHA-256 hashes from `dist/` and updates `vercel.json` `Content-Security-Policy` `script-src`. Always re-run after modifying inline scripts in `BaseLayout.astro`. |
@@ -26,10 +26,10 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 | Scroll-timeline test | `node tests/test-scroll-timelines.mjs` | **Passes** (`exit 0`); verifies computed `animationName`/`animationTimeline`, monotonic `0..600..maxY` progression, reduced-motion, Governor `noparallax`, and `lite` reveals post-minify. |
 | No-timeline fallback test | `node tests/test-no-timeline.mjs` | **Passes** (`exit 0`); verifies `rich` tier IO fallback when `CSS.supports('animation-timeline')` is false (`0` hidden reveals, `.timeline-progress-fill` `ratio=1`, `#scroll-progress` `scaleX=1`, `0` errors). |
 | Tier matrix test | `node tests/test-motion-matrix.mjs` | **Passes** (`exit 0`); verifies pre-paint vs runtime `window.__motion` resolution, legacy storage/`?perf=full`/`?fx=3` cleanup, and live `matchMedia`. |
-| Motion & budget gate | `npm run test:motion` | **Passes** (`exit 0`); asserts tiered JS/CSS gzip deltas (`Critical JS 6,970 B`, `Deferred JS 26,027 B` / tightened `+8,192 B` cap), `afterLcp` chunk order, compositor CSS, `4x-CPU TBT < 320 ms`, and `prefers-reduced-motion`. |
-| Performance & tier guard | `npm run test:perf` | **Passes** (`exit 0`); asserts desktop `rich fx=2` (`0` ScrollTriggers, `0` idle rAF/s, `hasLenis=false`), mobile JS (`29,416 B <= 45 KB`), `4x p95` (`<= 16.7 ms` or `<= 18.2 ms` on 60Hz VSync), `scrollLoAF <= 8`, and Governor `fx=2->1->lite`. |
-| Desktop pixel parity | `node scripts/desktop-parity.mjs` | **Passes** (`exit 0`); verifies `1280x900` & `1440x900` (`fold`+`full`, deterministic infinite-animation freezer) against `screenshots/before/` (`0%` diff, limit `<= 0.01%`). |
-| Quality gate (Lighthouse) | `node scripts/run-quality-gate.mjs --query ?perf=rich` | Runs 5× mobile Lighthouse + console check on `dist/` (median `Perf 94`, `LCP 2,633 ms`, `TBT 11 ms`, `CLS 0.0002`, `A11y/BP/SEO 100`). |
+| Motion & budget gate | `npm run test:motion` | **Passes** (`exit 0`); asserts tiered JS/CSS gzip deltas (`Critical JS 7,337 B`, `Deferred JS 25,983 B` / `+6,198 / +8,192 B` cap), `afterLcp` chunk order, compositor CSS, `4x-CPU TBT 102 ms < 320 ms`, and `prefers-reduced-motion`. |
+| Performance & tier guard | `npm run test:perf` | **Passes** (`exit 0`); asserts desktop `rich fx=2` (`0` ScrollTriggers, `0` idle rAF/s, `hasLenis=false`), mobile JS (`27,944 B <= 45 KB`), `4x p95 16.9 ms` (`<= 18.2 ms` on 60Hz VSync), `scrollLoAF=0 <= 8`, `4x INP door=280 ms`, and Governor `fx=2->1->lite`. |
+| Desktop pixel parity | `node scripts/desktop-parity.mjs` | Pixel parity check on `1280x900` & `1440x900` against local gitignored `screenshots/before/` (limit `<= 0.01%`). |
+| Quality gate (Lighthouse) | `node scripts/run-quality-gate.mjs --query ?perf=rich` | Runs 5× mobile Lighthouse + console check on `dist/` (median `Perf 93`, `LCP 2,706 ms`, `TBT 0 ms`, `CLS 0.0002`, `A11y/BP/SEO 100`). |
 | Scroll & LoAF trace | `node scripts/measure-scroll.mjs --check` | 4x/6x CPU mobile scroll frames, LoAF count, INP-style interaction latencies, optional Chrome trace. |
 | Security audit | `npm audit` | **`0` vulnerabilities** (`found 0 vulnerabilities`). |
 
@@ -53,9 +53,9 @@ Goal: showcase AI/software engineering artifacts with 99+ Lighthouse performance
 See [ARCHITECTURE.md](ARCHITECTURE.md) §4 for the full annotated tree. Key active paths:
 - `src/pages/{index,en/index}.astro` — Route entrypoints (`id`, `en`)
 - `src/layouts/BaseLayout.astro` — `<head>`, SEO/JSON-LD, anti-FOUC theme & unified `window.__motion` script, hashed script imports
-- `src/components/*.astro` — Zero-JS UI sections (`MainPage.astro` composes all sections; `ProjectPeek.astro`, `ArchitectureStrip.astro` enrich project cards)
-- `src/islands/{HeroFocusConsole,ProjectFilter,CipherPreview,YoloDemo,ProjectModal}.tsx` — 5 hydrated Preact islands
-- `src/scripts/{main,motion,smoothMotion,commandPaletteLoader}.ts` — Vite-hashed client controllers (`dist/_astro/*.js`)
+- `src/components/*.astro` — Zero-JS UI sections (`MainPage.astro` composes all sections; `Projects.astro` renders Three Architectural Doors dynamically from `projectCatalog.ts`)
+- `src/islands/{YoloDemo,ProjectModal}.tsx` — 2 hydrated Preact islands
+- `src/scripts/{main,motion,smoothMotion,commandPaletteLoader,projectDoorsLoader,projectDoors}.ts` — Vite-hashed client controllers (`dist/_astro/*.js`; `projectDoors.ts` lazy-loads after LCP)
 - `src/lib/{lazyMotion,commandPalette}.ts` — Native WAAPI helper & cached vanilla command palette (`0 B` critical path)
 - `src/data/{profile.json,schema.ts,profile.ts,projectCatalog.ts}` — Zod-validated bilingual profile & unified public project catalog
 - `src/styles/{global,motion}.css` — Tailwind v4 `@theme` tokens & tiered motion CSS (`[UNVERIFIED on Safari/Firefox]` for `animation-timeline`, `@starting-style`, `:has()`, View Transitions)
@@ -92,12 +92,12 @@ const sectionTag = lang === 'id' ? 'LANDASAN AKADEMIK' : 'ACADEMIC FOUNDATION';
 ---
 ```
 
-**Pattern 2 — Preact Island (`src/islands/ProjectFilter.tsx`):**
-```tsx
-  const applyFilterToGrid = useCallback((filterId: string, animate: boolean) => {
-    const grid = document.getElementById('projects-grid');
-    if (!grid) return;
-    grid.setAttribute('data-active-filter', filterId);
+**Pattern 2 — Architectural Doors Switcher (`src/scripts/projectDoors.ts`):**
+```ts
+export function openProjectRoom(room: RoomId, opts: OpenRoomOptions = {}): void {
+  cancelActiveAnimations();
+  activeRoom = room;
+  const activePanel = syncDomState(room);
 ```
 
 ---
@@ -130,11 +130,11 @@ const sectionTag = lang === 'id' ? 'LANDASAN AKADEMIK' : 'ACADEMIC FOUNDATION';
 ## 7. Task Playbooks
 
 - **Add a Project** *(via `src/data/projectCatalog.ts`)*:
-  1. Add project entry in `src/data/profile.json` (`projects[]`), matching `ProjectItemSchema` (`src/data/schema.ts:28-44`).
-  2. Add `<slug>` details/metrics/highlights/stack in `src/data/projectCatalog.ts` (`PROJECT_SPECS` / `getPublicProjectCatalog`).
-  3. Add `<article data-domain="...">` card in `src/components/Projects.astro` with `data-project-trigger="<slug>"` and optional `<ProjectPeek>` / `<ArchitectureStrip>`.
-  4. Update filter chips in `src/islands/ProjectFilter.tsx` if introducing a new domain filter, and update `tests/test-content-parity.mjs` + fixture if count/copy changed.
-  5. Run `npm run build && npx tsc --noEmit` + `node tests/test-functional.mjs` + `node tests/test-content-parity.mjs` + `npm run test:motion`.
+  1. Add project entry in `src/data/profile.json` (`projects[]`) matching `ProjectItemSchema` (`src/data/schema.ts`), including `room: 'web'|'desktop'|'ai'`, bilingual 1-sentence `impact`, `https://` `links`, optional `release_meta`, and `assets.image` with `orientation`.
+  2. Add `<slug>` specs, highlights, and `archFlow` in `src/data/projectCatalog.ts` (`SPECS_MAP` / `ARCH_FLOW_MAP`).
+  3. Add an optimized `< 50 KB` WebP thumbnail under `public/images/projects/`.
+  4. Update `tests/fixtures/snapshot-backup-pre-i18n.json` with verified facts (door counts update automatically).
+  5. Run `npm run check && npm run lint && npm run build && npm test && npm run test:motion`.
 
 - **Add a Blog Post / Page**:
   1. Create `src/pages/<slug>.astro` and `src/pages/en/<slug>.astro` wrapped in `BaseLayout.astro` with localized `title`/`description`/`lang`.
@@ -182,11 +182,11 @@ const sectionTag = lang === 'id' ? 'LANDASAN AKADEMIK' : 'ACADEMIC FOUNDATION';
 - **Lighthouse**: Performance >= `93` (`>= 92` hard floor), Accessibility = `100` (`0` failing audits), Best Practices = `100`, SEO = `100`.
 - **Core Web Vitals & Scroll Budgets**: `LCP <= 2.8s` (mobile Slow-4G), `TBT <= 150 ms` (Lighthouse, `0 ms` achieved), `INP <= 300 ms` (`maxEventObserverMs`), `CLS < 0.05`, `p95 frame time <= 16.7 ms` (`<= 18.2 ms` on 60Hz VSync hosts), `scrollLoAF <= 8` (`fx=2`).
 - **Tiered Motion & Bundle Caps (`npm run test:motion` & `npm run test:perf`)**:
-  - Critical JS `<= +5,120 B` vs `aa90c9b` (currently `8,692 B`, delta `+4,228 B`);
-  - Deferred JS page-total `77,562 B` (mobile `rich fx=2` loads `31,689 B <= 45,000 B` gz over network);
-  - Inline CSS `<= +8,192 B` vs `aa90c9b` (currently `15,672 B`, delta `+4,906 B`);
+  - Critical JS `<= +5,120 B` vs `aa90c9b` (currently `7,337 B`, delta `+2,873 B`);
+  - Deferred JS page-total `25,983 B` (delta `+6,198 / +8,192 B`; mobile `rich fx=2` loads `27,944 B <= 45,000 B` gz over network);
+  - Inline CSS `<= +8,192 B` vs `aa90c9b` (currently `16,205 B`, delta `+5,439 B`);
   - `afterLcp` network order enforced, `0` ScrollTriggers and `0` idle rAF/s on default adaptive `rich` / `lite`.
-  - Optimized images `< 150 KB` AVIF/WebP; `project-ai.jpg` never loaded on modern browsers.
+  - Optimized images `< 50 KB` WebP thumbnails (`public/images/projects/*.webp`) and `< 150 KB` AVIF/WebP (`YoloDemo`); `project-ai.jpg` never loaded on modern browsers.
 
 ---
 
@@ -200,9 +200,9 @@ const sectionTag = lang === 'id' ? 'LANDASAN AKADEMIK' : 'ACADEMIC FOUNDATION';
 1. **Dual codebase trap (`F-003`)**: `app/`, `components/`, `next.config.ts`, `_legacy/`, and root `images/`/`sitemap.xml` are **not built** by `npm run build`. Always edit `src/` and `public/`.
 2. **Remaining split data (`F-007`)**: Project cards, peek specs, and `ProjectModal` share `src/data/projectCatalog.ts` + `profile.json`, whereas `About.astro`, `Experience.astro` pills, and `Skills.astro` still hardcode items.
 3. **Hero LCP element & offscreen `<input>` hazard**: Lighthouse identifies Hero subtitle `<p>` (and portrait) as LCP—never start them at `opacity: 0`. Never mount eager `<input>` controls inside offscreen `.scroll-reveal` cards (triggers heavy initial `styleLayout` / `TBT`); keep them behind click triggers (`[Edit Text]`, `CommandPalette`).
-4. **Mutually exclusive scroll & `:has()` rules**: `animation-timeline: view()` (`animation-fill-mode: both`) sits above normal author declarations in Chrome's cascade; target `> *` inside `#projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover)` and keep `transition: none !important; opacity: 1 !important;` under `prefers-reduced-motion`.
+4. **Mutually exclusive scroll & `:has()` rules**: `animation-timeline: view()` (`animation-fill-mode: both`) sits above normal author declarations in Chrome's cascade; cards inside `[data-room-panel]` never use `.scroll-reveal` or `view()` so switching rooms never traps opacity at `0`, sibling spotlight targets `.projects-room-grid .card-interactive > *`, and `prefers-reduced-motion` enforces `transition: none !important; opacity: 1 !important;`.
 5. **No fullscreen `<dialog>` `backdrop-blur`**: Avoid `backdrop:backdrop-blur-*` on large `<dialog>` modals (spikes `4x-CPU` compositing TBT); use `backdrop:bg-black/85`.
-6. **Broken ESLint (`F-006`)**: `npx eslint .` still runs legacy Next.js rules over `dist/` and `.astro/` (out-of-scope follow-up).
+6. **ESLint v10 Flat Config**: Run `npm run lint` (`eslint --max-warnings=0 src tests scripts`). `npm run check` (`astro check && tsc --noEmit`) covers `.astro`, `.ts`, and `.tsx`.
 7. **Cross-browser note**: `@starting-style`, `animation-timeline`, `document.startViewTransition`, and `:has()` are `[UNVERIFIED on Safari/Firefox]` (tested in Chromium only).
 
 ---

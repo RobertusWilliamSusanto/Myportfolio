@@ -146,6 +146,13 @@ async function main() {
           hasTouch: vp.hasTouch
         });
         await page.goto(`${baseUrl}${mode}`, { waitUntil: 'networkidle0' });
+        // Open AI room so YoloDemo [data-parallax-media] is visible for view() inspection
+        if (!mode.includes('perf=lite')) {
+          await page.waitForFunction(() => Boolean(window.__projectDoors), { timeout: 4000 });
+          await page.click('#door-ai');
+          await page.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'ai', { timeout: 2000 });
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        }
         failures.push(...(await assertComputedStyles(page, vp.width, mode)));
         await page.close();
       }
@@ -239,6 +246,12 @@ async function main() {
         );
       }
 
+      // Open AI room to verify parallax media view() progresses normally after unhide
+      await page.waitForFunction(() => Boolean(window.__projectDoors), { timeout: 4000 });
+      await page.click('#door-ai');
+      await page.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'ai', { timeout: 2000 });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
       // Parallax media entry vs exit
       const pmBounds = await page.evaluate(() => {
         const pm = document.querySelector('#projects [data-parallax-media]');
@@ -281,6 +294,9 @@ async function main() {
       });
       await page.setViewport({ width: 1280, height: 900 });
       await page.goto(baseUrl, { waitUntil: 'networkidle0' });
+      await page.waitForFunction(() => Boolean(window.__projectDoors), { timeout: 4000 });
+      await page.click('#door-ai');
+      await page.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'ai', { timeout: 2000 });
       const red = await page.evaluate(() => {
         const tl = document.querySelector('#experience .timeline-progress-fill');
         const tlParent = tl?.parentElement;
@@ -322,7 +338,9 @@ async function main() {
       await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
       await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
       await page.goto(baseUrl, { waitUntil: 'networkidle0' });
-      await page.waitForFunction(() => Boolean(window.__smoothScroll?.applyGovernorLevel && window.__aliveReadyMs), { timeout: 5000 });
+      await page.waitForFunction(() => Boolean(window.__smoothScroll?.applyGovernorLevel && window.__aliveReadyMs && window.__projectDoors), { timeout: 5000 });
+      await page.click('#door-ai');
+      await page.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'ai', { timeout: 2000 });
       await page.evaluate(() => window.__smoothScroll.applyGovernorLevel(2));
       await page.waitForFunction(() => document.documentElement.getAttribute('data-rich-noparallax') === '1', { timeout: 2000 });
       const gov = await page.evaluate(() => {

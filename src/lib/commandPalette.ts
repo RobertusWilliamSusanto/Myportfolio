@@ -84,30 +84,84 @@ function buildCommands(lang: 'id' | 'en'): PaletteCommand[] {
     }
   }));
 
+  interface CatalogEntry {
+    triggerId?: string;
+    room?: 'web' | 'desktop' | 'ai';
+    title?: string;
+    badge?: string;
+    category?: string;
+    description?: string;
+    techStack?: string[];
+  }
+
   const seenTriggers = new Set<string>();
   const projCmds: PaletteCommand[] = [];
-  document.querySelectorAll<HTMLElement>('#projects-grid article').forEach((card) => {
-    const titleBtn = card.querySelector<HTMLElement>('h3 button[data-project-trigger]');
-    const triggerBtn = titleBtn || card.querySelector<HTMLElement>('[data-project-trigger]');
-    const triggerId = triggerBtn?.getAttribute('data-project-trigger');
-    const title = titleBtn?.textContent?.trim() || triggerBtn?.textContent?.trim() || '';
-    if (!triggerId || !title || seenTriggers.has(triggerId)) return;
-    seenTriggers.add(triggerId);
-    const descText = card.querySelector('p')?.textContent || '';
-    const monoText = Array.from(card.querySelectorAll<HTMLElement>('span.font-mono'))
-      .map((el) => el.textContent || '')
-      .join(' ');
-    const keywords = `${descText} ${monoText}`.replace(/\s+/g, ' ').trim();
-    projCmds.push({
-      id: `proj-${triggerId}`,
-      category: 'proj',
-      group: projGroup,
-      label: title,
-      hint: card.getAttribute('data-domain') || '',
-      keywords,
-      run: () => triggerBtn?.click()
+  let catalogEntries: CatalogEntry[] = [];
+  const catalogEl = document.getElementById('project-catalog-data');
+  if (catalogEl?.textContent) {
+    try {
+      const parsed = JSON.parse(catalogEl.textContent);
+      if (Array.isArray(parsed)) catalogEntries = parsed as CatalogEntry[];
+    } catch {}
+  }
+
+  if (catalogEntries.length > 0) {
+    for (const item of catalogEntries) {
+      const triggerId = item.triggerId || '';
+      const title = item.title || '';
+      if (!triggerId || !title || seenTriggers.has(triggerId)) continue;
+      seenTriggers.add(triggerId);
+      const room = item.room === 'desktop' || item.room === 'ai' ? item.room : 'web';
+      const keywords = [
+        item.description || '',
+        item.badge || '',
+        item.category || '',
+        Array.isArray(item.techStack) ? item.techStack.join(' ') : ''
+      ]
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      projCmds.push({
+        id: `proj-${triggerId}`,
+        category: 'proj',
+        group: projGroup,
+        label: title,
+        hint: room,
+        keywords,
+        run: () => {
+          if (window.__projectDoors) {
+            window.__projectDoors.open(room, { animate: false, pushHistory: false });
+          } else {
+            document.getElementById(`door-${room}`)?.click();
+          }
+          document.querySelector<HTMLElement>(`[data-project-trigger="${triggerId}"]`)?.click();
+        }
+      });
+    }
+  } else {
+    document.querySelectorAll<HTMLElement>('#projects article[data-project-card]').forEach((card) => {
+      const titleBtn = card.querySelector<HTMLElement>('h3 button[data-project-trigger]');
+      const triggerBtn = titleBtn || card.querySelector<HTMLElement>('[data-project-trigger]');
+      const triggerId = triggerBtn?.getAttribute('data-project-trigger');
+      const title = titleBtn?.textContent?.trim() || triggerBtn?.textContent?.trim() || '';
+      if (!triggerId || !title || seenTriggers.has(triggerId)) return;
+      seenTriggers.add(triggerId);
+      const roomAttr = card.getAttribute('data-room');
+      const room = roomAttr === 'desktop' || roomAttr === 'ai' ? roomAttr : 'web';
+      projCmds.push({
+        id: `proj-${triggerId}`,
+        category: 'proj',
+        group: projGroup,
+        label: title,
+        hint: room,
+        keywords: card.textContent?.replace(/\s+/g, ' ').trim() || '',
+        run: () => {
+          window.__projectDoors?.open(room, { animate: false, pushHistory: false });
+          triggerBtn?.click();
+        }
+      });
     });
-  });
+  }
 
   const isMotionReducedNow = () => {
     const st = window.__motion?.getState();

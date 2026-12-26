@@ -1,20 +1,35 @@
 import { projects, getLocalized, type Lang } from './profile';
+import type { ProjectRoom } from './schema';
+
+export interface ProjectReleaseMeta {
+  version: string;
+  os: string;
+  size: string;
+}
 
 export interface ProjectCatalogItem {
   id: string;
   triggerId: string;
-  domains: string[];
+  room: ProjectRoom;
+  flagship: boolean;
   title: string;
   badge: string;
   category: string;
+  impact: string;
   description: string;
   techStack: string[];
   metrics: string;
   highlights: string[];
   modalHighlights: string[];
+  archFlow: string[];
+  image: string | null;
+  imageAlt: string;
+  imageOrientation: 'landscape' | 'portrait';
   demoUrl: string | null;
   todoUrl: string | null;
   repoUrl: string | null;
+  releaseUrl: string | null;
+  releaseMeta: ProjectReleaseMeta | null;
 }
 
 const SPECS_MAP: Record<
@@ -310,17 +325,30 @@ const TRIGGER_MAP: Record<string, string> = {
   'robi': 'robi'
 };
 
-const DOMAIN_MAP: Record<string, string[]> = {
-  rgraph: ['ai', 'web'],
-  yolo: ['ai'],
-  sibarista: ['backend'],
-  kriptografi: ['security'],
-  portfolio: ['web'],
-  'expense-tracker': ['web'],
-  partsbin: ['web', 'backend'],
-  unduhin: ['web'],
-  cutroom: ['ai'],
-  robi: ['ai']
+const ARCH_FLOW_MAP: Record<string, (lang: Lang) => string[]> = {
+  rgraph: () => ['Local PDF.js Worker', 'Dexie (IndexedDB)', 'ONNX Web Worker (MiniLM)', '70/30 Hybrid Rank'],
+  sibarista: () => ['Public API', 'NestJS + JWT & RBAC', 'Prisma ORM', 'PostgreSQL (Neon) + Cloudinary'],
+  portfolio: () => ['profile.json + Zod', 'Astro 7 SSG', 'Preact Islands', 'Tailwind CSS'],
+  'expense-tracker': (lang) => ['Python', 'Data Management', lang === 'id' ? 'Kalkulasi Anggaran' : 'Budget Calculations'],
+  partsbin: (lang) => [lang === 'id' ? 'Katalog & Laci (Bin)' : 'Catalog & Bins', 'BOM Calculator', 'Supabase PG', 'Workbox PWA'],
+  unduhin: () => [
+    'Tauri v2 UI (React/TS)',
+    'Rust IPC Commands (Job Object + SHA-256)',
+    'FFmpeg/ffprobe LGPL + pdfjs-dist',
+    'Local Downloads (100% Offline)'
+  ],
+  cutroom: () => [
+    'Input Image',
+    'Rust Core (EXIF & ICC->sRGB)',
+    'Grid / ONNX DirectML / Palette',
+    'Local File / ZIP'
+  ],
+  robi: () => [
+    'Win32 UI Shell (GetMessageW)',
+    'Direct2D + DirectComposition (iGPU)',
+    'On-Demand Workers (PDH / WMI / FX / AI)',
+    'WinHTTP + DPAPI + Atomic JSON'
+  ]
 };
 
 export function getPublicProjectCatalog(lang: Lang): ProjectCatalogItem[] {
@@ -329,25 +357,40 @@ export function getPublicProjectCatalog(lang: Lang): ProjectCatalogItem[] {
     .map((p) => {
       const triggerId = TRIGGER_MAP[p.id] || p.id;
       const links = p.links || {};
-      const demoEntry = links.live_demo || links.portfolio_live || links.release;
+      const demoEntry = links.live_demo || links.portfolio_live;
+      const releaseEntry = links.release;
       const todoEntry = links.todo_live;
       const repoEntry = links.github;
       const specs = SPECS_MAP[triggerId];
+      const img = p.assets?.image;
+      const releaseMeta =
+        p.release_meta && p.release_meta.public !== false
+          ? { version: p.release_meta.version, os: p.release_meta.os, size: p.release_meta.size }
+          : null;
+      const archBuilder = ARCH_FLOW_MAP[triggerId];
       return {
         id: p.id,
         triggerId,
-        domains: DOMAIN_MAP[triggerId] || ['web'],
+        room: p.room,
+        flagship: Boolean(p.flagship?.public && p.flagship.value),
         title: getLocalized(p.title, lang),
         badge: p.badge?.public ? getLocalized(p.badge, lang) : '',
         category: p.category?.public ? getLocalized(p.category, lang) : '',
+        impact: p.impact?.public ? getLocalized(p.impact, lang) : '',
         description: p.description?.public ? getLocalized(p.description, lang) : '',
         techStack: p.tech_stack?.public ? p.tech_stack.value : [],
         metrics: specs ? specs.metrics[lang] : '',
         highlights: specs ? specs.highlights[lang] : [],
         modalHighlights: specs ? specs.modalHighlights[lang] : [],
+        archFlow: archBuilder ? archBuilder(lang) : [],
+        image: img?.public && img.source ? img.source : null,
+        imageAlt: img?.public && img.alt ? getLocalized(img.alt, lang) : getLocalized(p.title, lang),
+        imageOrientation: img?.orientation === 'portrait' ? 'portrait' : 'landscape',
         demoUrl: demoEntry?.public && demoEntry.url ? demoEntry.url : null,
         todoUrl: todoEntry?.public && todoEntry.url ? todoEntry.url : null,
-        repoUrl: repoEntry?.public && repoEntry.url ? repoEntry.url : null
+        repoUrl: repoEntry?.public && repoEntry.url ? repoEntry.url : null,
+        releaseUrl: releaseEntry?.public && releaseEntry.url ? releaseEntry.url : null,
+        releaseMeta
       };
     });
 }

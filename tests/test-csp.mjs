@@ -117,24 +117,22 @@ async function main() {
             return Boolean(window.__motion && window.__smoothScroll && modalIsland && !modalIsland.hasAttribute('ssr'));
           }, { timeout: 10000 });
 
-          // Filter projects
-          step = 'filter-scroll';
+          // Switch architectural doors (#door-desktop -> #door-web)
+          step = 'doors-scroll';
           await page.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
-          await page.waitForFunction(() => {
-            const filterIsland = document.querySelector('#projects button[aria-pressed]')?.closest('astro-island');
-            return Boolean(filterIsland && !filterIsland.hasAttribute('ssr'));
-          }, { timeout: 10000 });
-          step = 'filter-click';
-          const filterBtn = await page.$('#projects button[aria-pressed="false"]');
-          if (filterBtn) {
-            await filterBtn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.waitForFunction(() => Boolean(window.__projectDoors), { timeout: 10000 });
+          step = 'doors-click';
+          const desktopDoor = await page.$('#door-desktop');
+          if (desktopDoor) {
+            await desktopDoor.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
             await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-            await filterBtn.click();
+            await desktopDoor.click();
+            await page.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'desktop', { timeout: 4000 });
           }
 
-          // Open & close ProjectModal
+          // Open & close ProjectModal from active room
           step = 'project-modal';
-          const projectTrigger = await page.$('#projects [data-project-trigger]');
+          const projectTrigger = await page.$('#room-desktop [data-project-trigger]');
           assert.ok(projectTrigger, `[${vp.name} ${locale}] #projects [data-project-trigger] missing`);
           await projectTrigger.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
           await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));

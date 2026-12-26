@@ -3,7 +3,7 @@ import type { ProjectCatalogItem } from '../data/projectCatalog';
 import { lazyAnimate, prefersReducedMotion } from '../lib/lazyMotion';
 
 type ModalTab = 'overview' | 'architecture' | 'stack';
-type ModalProjectItem = Omit<ProjectCatalogItem, 'id' | 'domains' | 'highlights' | 'todoUrl'>;
+type ModalProjectItem = Omit<ProjectCatalogItem, 'id' | 'flagship' | 'impact' | 'highlights' | 'image' | 'imageAlt' | 'imageOrientation' | 'todoUrl'>;
 
 interface Props {
   lang?: 'id' | 'en';
@@ -38,6 +38,19 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const clearTimerRef = useRef<number | null>(null);
   const isOpenRef = useRef<boolean>(false);
+  const scrollLockedRef = useRef<boolean>(false);
+
+  const acquireScrollLock = () => {
+    if (scrollLockedRef.current) return;
+    scrollLockedRef.current = true;
+    window.__smoothScroll?.stop();
+  };
+
+  const releaseScrollLock = () => {
+    if (!scrollLockedRef.current) return;
+    scrollLockedRef.current = false;
+    window.__smoothScroll?.start();
+  };
 
   const selectTab = (next: ModalTab, focusIdx?: number) => {
     setActiveTab(next);
@@ -74,9 +87,9 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   };
 
   const handleDialogClose = () => {
+    releaseScrollLock();
     if (!isOpenRef.current) return;
     isOpenRef.current = false;
-    window.__smoothScroll?.start();
     scheduleClearSelected();
     const trigger = lastTriggerRef.current;
     if (trigger && document.contains(trigger)) {
@@ -108,11 +121,11 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
       isOpenRef.current = true;
       dialogRef.current.showModal();
-      requestAnimationFrame(() => {
-        if (isOpenRef.current) window.__smoothScroll?.stop();
-      });
+      acquireScrollLock();
     }
   }, [selectedId, openSeq]);
+
+  useEffect(() => () => releaseScrollLock(), []);
 
   useEffect(() => {
     const warm = () => {
@@ -161,7 +174,8 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   const highlightsLabel = lang === 'id' ? 'Sorotan Arsitektur Teknis' : 'Technical Architecture Highlights';
   const techLabel = lang === 'id' ? 'Teknologi & Pustaka' : 'Technologies & Libraries';
   const escLabel = lang === 'id' ? '[Tekan ESC untuk menutup]' : '[ESC to close]';
-  const isRelease = Boolean(project?.demoUrl?.includes('/releases'));
+  const isRelease = Boolean(project?.releaseUrl);
+  const primaryActionUrl = project?.releaseUrl || project?.demoUrl || null;
   const liveLabel = isRelease
     ? (lang === 'id' ? 'Unduh Installer' : 'Download Installer')
     : (lang === 'id' ? 'Buka Live Demo' : 'Live App / Portal');
@@ -288,7 +302,26 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
             )}
 
             {activeTab === 'architecture' && (
-              <div class="flex flex-col gap-2.5">
+              <div class="flex flex-col gap-3">
+                {project.archFlow && project.archFlow.length > 0 && (
+                  <div class="p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/25 flex flex-col gap-2">
+                    <span class="font-mono text-[10px] uppercase tracking-wider text-outline font-semibold">
+                      {lang === 'id' ? 'Alur Arsitektur Sistem' : 'System Architecture Flow'}
+                    </span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      {project.archFlow.map((node, idx) => (
+                        <>
+                          <code class="px-2 py-0.5 rounded bg-surface-container text-[11px] font-mono text-on-surface border border-outline-variant/30 max-w-full break-words">
+                            {node}
+                          </code>
+                          {idx < project.archFlow.length - 1 && (
+                            <span class="text-secondary text-xs font-mono" aria-hidden="true">→</span>
+                          )}
+                        </>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <h3 class="font-mono text-xs uppercase tracking-wider text-outline font-semibold">
                   {highlightsLabel}
                 </h3>
@@ -322,9 +355,9 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
           {/* Links & Actions */}
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant/20">
             <div class="flex flex-wrap items-center gap-2.5 lg:gap-3">
-              {project.demoUrl && (
+              {primaryActionUrl && (
                 <a
-                  href={project.demoUrl}
+                  href={primaryActionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors min-h-[44px] lg:min-h-[40px]"

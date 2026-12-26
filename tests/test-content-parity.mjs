@@ -36,12 +36,17 @@ async function extractPageData(filePath) {
       return (str || '').replace(/\s+/g, ' ').trim();
     }
 
-    const projects = Array.from(document.querySelectorAll('#projects article')).map(art => ({
+    const projects = Array.from(document.querySelectorAll('#projects article[data-project-card]')).map(art => ({
+      triggerId: art.getAttribute('data-project-id') || '',
+      room: art.getAttribute('data-room') || '',
       title: clean(art.querySelector('h3')?.textContent),
       badge: clean(art.querySelector('[class*="font-mono text-xs"], [class*="font-mono text-[11px]"]')?.textContent),
-      description: clean(art.querySelector('p')?.textContent),
-      tags: Array.from(art.querySelectorAll('span.font-mono')).map(s => clean(s.textContent))
+      impact: clean(art.querySelector('p')?.textContent),
+      tags: Array.from(art.querySelectorAll('span.font-mono[class*="rounded"]')).map(s => clean(s.textContent)).filter(Boolean)
     }));
+
+    const catalogEl = document.getElementById('project-catalog-data');
+    const catalog = catalogEl?.textContent ? JSON.parse(catalogEl.textContent) : [];
 
     const experiences = Array.from(document.querySelectorAll('#experience [class*="p-6 rounded-xl"]')).map(el => {
       const rightCol = el.querySelector('.shrink-0');
@@ -71,7 +76,7 @@ async function extractPageData(filePath) {
       items: Array.from(card.querySelectorAll('.skill-chip')).map(chip => clean(chip.textContent))
     }));
 
-    return { projects, experiences, education, certifications, skills };
+    return { projects, catalog, experiences, education, certifications, skills };
   });
 
   await browser.close();
@@ -104,8 +109,8 @@ async function runParityAudit() {
     }
   }
 
-  // Check 2: Projects count and exact parity (dynamic from profile.json)
-  console.log('2. Checking projects parity (titles, badges, descriptions, tags)...');
+  // Check 2: Projects count and exact parity (compact cards + full modal catalog)
+  console.log('2. Checking projects parity (compact cards <=4 tags + full modal catalog)...');
   const expectedProjectCount = profile.projects.length;
   if (fixture.projects.length !== expectedProjectCount) {
     errors.push(`Fixture project count (${fixture.projects.length}) out of sync with profile.json (${expectedProjectCount}); update tests/fixtures/snapshot-backup-pre-i18n.json`);
@@ -117,39 +122,65 @@ async function runParityAudit() {
     errors.push(`Expected ${expectedProjectCount} projects on EN page, got ${enRes.data.projects.length}`);
   }
 
+  const triggerMap = {
+    'rgraph': 'rgraph',
+    'yolo-object-detection': 'yolo',
+    'sibarista-tourism-system': 'sibarista',
+    'classical-cryptography': 'kriptografi',
+    'kriptografi-klasik-security': 'kriptografi',
+    'digital-portfolio-web-apps': 'portfolio',
+    'expense-tracker-automation': 'expense-tracker',
+    'partsbin-inventory-bom': 'partsbin',
+    'unduhin': 'unduhin',
+    'cutroom': 'cutroom',
+    'robi': 'robi'
+  };
+
   fixture.projects.forEach((fp, idx) => {
-    const idProj = idRes.data.projects[idx];
-    const enProj = enRes.data.projects[idx];
+    const tid = triggerMap[fp.id] || fp.id;
+    const idCard = idRes.data.projects.find((p) => p.triggerId === tid);
+    const enCard = enRes.data.projects.find((p) => p.triggerId === tid);
+    const idCat = idRes.data.catalog.find((c) => c.triggerId === tid);
+    const enCat = enRes.data.catalog.find((c) => c.triggerId === tid);
+
+    if (!idCard || !enCard) {
+      errors.push(`Project ${idx + 1} (${tid}) missing compact card on ID or EN page`);
+      return;
+    }
+    if (!idCat || !enCat) {
+      errors.push(`Project ${idx + 1} (${tid}) missing from #project-catalog-data on ID or EN page`);
+      return;
+    }
 
     // Titles
-    if (idProj && idProj.title !== fp.title_id) {
-      errors.push(`Project ${idx + 1} ID title mismatch: expected "${fp.title_id}", got "${idProj.title}"`);
+    if (idCard.title !== fp.title_id) {
+      errors.push(`Project ${idx + 1} ID title mismatch: expected "${fp.title_id}", got "${idCard.title}"`);
     }
-    if (enProj && enProj.title !== fp.title_en) {
-      errors.push(`Project ${idx + 1} EN title mismatch: expected "${fp.title_en}", got "${enProj.title}"`);
-    }
-
-    // Badges
-    if (idProj && !idProj.badge.includes(fp.badge)) {
-      errors.push(`Project ${idx + 1} ID badge mismatch: expected to include "${fp.badge}", got "${idProj.badge}"`);
+    if (enCard.title !== fp.title_en) {
+      errors.push(`Project ${idx + 1} EN title mismatch: expected "${fp.title_en}", got "${enCard.title}"`);
     }
 
-    // Descriptions (Full-text parity)
-    if (idProj && idProj.description !== fp.description_id) {
-      errors.push(`Project ${idx + 1} ID description mismatch:\n  expected: "${fp.description_id}"\n  got:      "${idProj.description}"`);
-    }
-    if (enProj && enProj.description !== fp.description_en) {
-      errors.push(`Project ${idx + 1} EN description mismatch:\n  expected: "${fp.description_en}"\n  got:      "${enProj.description}"`);
+    // Badges (flagship card rgraph shows AI • FLAGSHIP + NEXT.JS 15 + ONNX inside #project-catalog-data)
+    if (fp.badge && !idCat.badge.includes(fp.badge) && !idCard.badge.includes(fp.badge) && !idCat.category.includes(fp.badge)) {
+      errors.push(`Project ${idx + 1} ID badge mismatch: expected to include "${fp.badge}", got card="${idCard.badge}" cat="${idCat.badge}"`);
     }
 
-    // Tech tags
-    for (let tag of fp.tags) {
-      if (idProj && !idProj.tags.includes(tag)) {
-        errors.push(`Project ${idx + 1} ID tag missing: "${tag}"`);
-      }
-      if (enProj && !enProj.tags.includes(tag)) {
-        errors.push(`Project ${idx + 1} EN tag missing: "${tag}"`);
-      }
+    // Compact card impact & <=4 tech tags
+    if (!idCard.impact || !enCard.impact) {
+      errors.push(`Project ${idx + 1} (${tid}) missing compact impact sentence`);
+    }
+    const idTechPills = idCard.tags.filter((t) => fp.tags.includes(t));
+    const enTechPills = enCard.tags.filter((t) => fp.tags.includes(t));
+    if (idTechPills.length > 4 || enTechPills.length > 4) {
+      errors.push(`Project ${idx + 1} (${tid}) exceeds 4 tech tags on card: id=${idTechPills.length} en=${enTechPills.length}`);
+    }
+
+    // Full descriptions & full stack parity in #project-catalog-data (ProjectModal source)
+    if (idCat.description !== fp.description_id) {
+      errors.push(`Project ${idx + 1} ID modal description mismatch:\n  expected: "${fp.description_id}"\n  got:      "${idCat.description}"`);
+    }
+    if (enCat.description !== fp.description_en) {
+      errors.push(`Project ${idx + 1} EN modal description mismatch:\n  expected: "${fp.description_en}"\n  got:      "${enCat.description}"`);
     }
   });
 

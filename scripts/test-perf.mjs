@@ -183,7 +183,7 @@ function assertReportBudgets(report, expectedFx, scrollLoafCap) {
   if ((m.mainThread?.cls ?? 0) >= 0.05) {
     failures.push(`Mobile CLS ${m.mainThread?.cls} >= 0.05`);
   }
-  for (const key of ['openProjectModal', 'useProjectFilter', 'openCommandPalette', 'toggleTheme']) {
+  for (const key of ['openProjectModal', 'switchProjectDoor', 'openCommandPalette', 'toggleTheme']) {
     const item = m.interactions?.[key];
     const evtMs = typeof item?.maxEventObserverMs === 'number' ? item.maxEventObserverMs : (item?.clickToPaintMs ?? 0);
     if (evtMs > 300) {
