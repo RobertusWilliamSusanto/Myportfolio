@@ -146,25 +146,49 @@ const SPECS_MAP: Record<
   },
   portfolio: {
     metrics: {
-      id: 'Aplikasi portofolio dan produktivitas responsif dengan state lokal persisten',
-      en: 'Responsive portfolio and productivity web apps with persistent state'
+      id: 'Lighthouse Mobile A11y/BP/SEO 100 • strict hash-pinned CSP • budget motion terkontrol',
+      en: 'Mobile Lighthouse A11y/BP/SEO 100 • strict hash-pinned CSP • tiered motion budgets'
     },
     highlights: {
-      id: ['Antarmuka responsif Tailwind CSS + komponen modular', 'Konversi logika otomatisasi Python ke aplikasi web modern'],
-      en: ['Responsive Tailwind CSS UI + modular components', 'Conversion of Python automation logic to modern web apps']
+      id: ['Astro 7 SSG bilingual (ID/EN) + validasi Zod build-time', 'Three Architectural Doors vanilla TS & hash-pinned CSP'],
+      en: ['Bilingual Astro 7 SSG (ID/EN) + build-time Zod validation', 'Vanilla TS Three Architectural Doors & hash-pinned CSP']
     },
     modalHighlights: {
       id: [
-        'Desain antarmuka modern responsif dengan Tailwind CSS',
-        'Konversi fungsionalitas logika otomatisasi Python ke arsitektur web modern',
-        'Manajemen status interaktif untuk daftar tugas dan pencatatan',
-        'Struktur kode modular berbasis komponen yang mudah dikembangkan'
+        'Arsitektur Astro 7 static bilingual (/ dan /en) dengan validasi skema Zod build-time di src/data/schema.ts',
+        'Switcher Three Architectural Doors berbasis vanilla TS + WAAPI compositor-only yang dimuat lazy setelah LCP',
+        'Strict hash-pinned HTTP Content-Security-Policy (4 hash SHA-256) tanpa inline on*= handler',
+        'Skor Lighthouse Mobile A11y/BP/SEO 100 dan dukungan penuh mode reduced-motion / No-JS'
       ],
       en: [
-        'Modern responsive UI design with Tailwind CSS utility classes',
-        'Conversion of Python automation logic into modern web applications',
-        'Interactive state management for tasks and user records',
-        'Modular component-based architecture for maintainability'
+        'Bilingual Astro 7 static architecture (/ and /en) with build-time Zod validation in src/data/schema.ts',
+        'Vanilla TS Three Architectural Doors switcher with compositor-only WAAPI loaded lazily after LCP',
+        'Strict hash-pinned HTTP Content-Security-Policy (4 SHA-256 hashes) with zero inline on*= handlers',
+        'Mobile Lighthouse A11y/BP/SEO 100 scores with full reduced-motion and No-JS fallback support'
+      ]
+    }
+  },
+  oplan: {
+    metrics: {
+      id: 'Daftar tugas Today/Upcoming responsif dengan antarmuka web modern',
+      en: 'Responsive Today/Upcoming task scheduling in a modern web UI'
+    },
+    highlights: {
+      id: ['Tampilan jadwal Today & Upcoming yang ringkas dan mobile-friendly', 'Evolusi alur otomatisasi Python ke antarmuka web responsif'],
+      en: ['Compact, mobile-friendly Today & Upcoming schedule views', 'Evolved from Python automation workflows into a responsive web UI']
+    },
+    modalHighlights: {
+      id: [
+        'Pengelompokan tugas harian Today dan Upcoming dengan penanda waktu yang jelas',
+        'Konversi fungsionalitas logika otomatisasi Python ke antarmuka web responsif',
+        'Antarmuka gelap kontras tinggi yang nyaman digunakan pada layar mobile',
+        'Struktur komponen modular menggunakan JavaScript, React/Next.js, dan Tailwind CSS'
+      ],
+      en: [
+        'Today and Upcoming daily task grouping with clear scheduling timestamps',
+        'Conversion of Python automation logic into a responsive web interface',
+        'High-contrast dark interface tailored for mobile daily planning',
+        'Modular component structure built with JavaScript, React/Next.js, and Tailwind CSS'
       ]
     }
   },
@@ -317,7 +341,8 @@ const TRIGGER_MAP: Record<string, string> = {
   'yolo-object-detection': 'yolo',
   'sibarista-tourism-system': 'sibarista',
   'kriptografi-klasik-security': 'kriptografi',
-  'digital-portfolio-web-apps': 'portfolio',
+  'robertus-portfolio': 'portfolio',
+  'oplan': 'oplan',
   'expense-tracker-automation': 'expense-tracker',
   'partsbin-inventory-bom': 'partsbin',
   'unduhin': 'unduhin',
@@ -329,6 +354,7 @@ const ARCH_FLOW_MAP: Record<string, (lang: Lang) => string[]> = {
   rgraph: () => ['Local PDF.js Worker', 'Dexie (IndexedDB)', 'ONNX Web Worker (MiniLM)', '70/30 Hybrid Rank'],
   sibarista: () => ['Public API', 'NestJS + JWT & RBAC', 'Prisma ORM', 'PostgreSQL (Neon) + Cloudinary'],
   portfolio: () => ['profile.json + Zod', 'Astro 7 SSG', 'Preact Islands', 'Tailwind CSS'],
+  oplan: (lang) => ['Python Logic', 'React/Next.js UI', lang === 'id' ? 'Jadwal Today/Upcoming' : 'Today/Upcoming Views', 'Tailwind CSS'],
   'expense-tracker': (lang) => ['Python', 'Data Management', lang === 'id' ? 'Kalkulasi Anggaran' : 'Budget Calculations'],
   partsbin: (lang) => [lang === 'id' ? 'Katalog & Laci (Bin)' : 'Catalog & Bins', 'BOM Calculator', 'Supabase PG', 'Workbox PWA'],
   unduhin: () => [

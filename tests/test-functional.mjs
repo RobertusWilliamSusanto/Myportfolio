@@ -141,7 +141,7 @@ async function testPage(pageUrl, lang) {
     doorMeta.count !== 3 ||
     doorMeta.hasAriaExpanded ||
     doorMeta.activeRoom !== 'web' ||
-    doorMeta.webCards !== 6 ||
+    doorMeta.webCards !== 7 ||
     doorMeta.webHidden ||
     !doorMeta.desktopHidden ||
     !doorMeta.desktopInert ||
@@ -210,7 +210,7 @@ async function testPage(pageUrl, lang) {
     () => {
       if (document.documentElement.getAttribute('data-active-room') !== 'web') return false;
       const cards = Array.from(document.querySelectorAll('#room-web [data-project-card]'));
-      return cards.length === 6 && cards.every((c) => Number.parseFloat(getComputedStyle(c).opacity) >= 0.99);
+      return cards.length === 7 && cards.every((c) => Number.parseFloat(getComputedStyle(c).opacity) >= 0.99);
     },
     { timeout: 1500 }
   );
@@ -520,7 +520,7 @@ async function run() {
       if (
         noJsState.hasRevealReady ||
         noJsState.h1Len < 10 ||
-        noJsState.noJsCards !== 10 ||
+        noJsState.noJsCards !== 11 ||
         noJsState.hiddenRooms !== 0 ||
         noJsState.aboutOpacity !== '1' ||
         noJsState.aboutFilter !== 'none' ||
