@@ -27,14 +27,15 @@ const HASH_TO_ROOM: Record<string, RoomId> = {
 };
 
 const EASE_STANDARD = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const PANEL_DURATION_MS = 300;
-const CARD_DURATION_MS = 220;
-const CARD_BASE_DELAY_MS = 40;
-const CARD_STAGGER_MS = 35;
+const PANEL_DURATION_MS = 280;
+const CARD_DURATION_MS = 200;
+const CARD_BASE_DELAY_MS = 24;
+const CARD_STAGGER_MS = 30;
 
 let initialized = false;
 let activeRoom: RoomId = 'web';
 let activeAnims: Animation[] = [];
+let pendingAnimRaf = 0;
 let transitionSeq = 0;
 
 export function parseRoomHash(hash: string): RoomId | null {
@@ -56,6 +57,10 @@ function isMotionSimplified(): boolean {
 }
 
 function cancelActiveAnimations(): void {
+  if (pendingAnimRaf) {
+    cancelAnimationFrame(pendingAnimRaf);
+    pendingAnimRaf = 0;
+  }
   for (const anim of activeAnims) {
     try {
       anim.cancel();
@@ -119,59 +124,65 @@ function playRoomTransition(panel: HTMLElement, prevIdx: number, nextIdx: number
   const seq = ++transitionSeq;
   const dir = nextIdx >= prevIdx ? 1 : -1;
 
-  try {
-    const panelAnim = panel.animate(
-      [
-        {
-          opacity: 0,
-          transform: `perspective(1100px) rotateY(${dir * 8}deg) translate3d(0, 6px, 0)`
-        },
-        {
-          opacity: 1,
-          transform: 'perspective(1100px) rotateY(0deg) translate3d(0, 0, 0)'
-        }
-      ],
-      {
-        duration: PANEL_DURATION_MS,
-        easing: EASE_STANDARD,
-        fill: 'none'
-      }
-    );
-    activeAnims.push(panelAnim);
-    void panelAnim.finished
-      .catch(() => {})
-      .finally(() => {
-        if (seq === transitionSeq) {
-          activeAnims = activeAnims.filter((a) => a !== panelAnim);
-        }
-      });
-  } catch {}
+  // Defer WAAPI setup to next frame so synchronous DOM/ARIA swap paints cleanly first (lower 4x INP)
+  pendingAnimRaf = requestAnimationFrame(() => {
+    pendingAnimRaf = 0;
+    if (seq !== transitionSeq) return;
 
-  const cards = Array.from(panel.querySelectorAll<HTMLElement>('[data-project-card]'));
-  cards.forEach((card, idx) => {
-    if (typeof card.animate !== 'function') return;
     try {
-      const cardAnim = card.animate(
+      const panelAnim = panel.animate(
         [
-          { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
-          { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          {
+            opacity: 0,
+            transform: `perspective(1100px) rotateY(${dir * 8}deg) translate3d(0, 6px, 0)`
+          },
+          {
+            opacity: 1,
+            transform: 'perspective(1100px) rotateY(0deg) translate3d(0, 0, 0)'
+          }
         ],
         {
-          duration: CARD_DURATION_MS,
-          delay: CARD_BASE_DELAY_MS + Math.min(idx, 5) * CARD_STAGGER_MS,
+          duration: PANEL_DURATION_MS,
           easing: EASE_STANDARD,
           fill: 'none'
         }
       );
-      activeAnims.push(cardAnim);
-      void cardAnim.finished
+      activeAnims.push(panelAnim);
+      void panelAnim.finished
         .catch(() => {})
         .finally(() => {
           if (seq === transitionSeq) {
-            activeAnims = activeAnims.filter((a) => a !== cardAnim);
+            activeAnims = activeAnims.filter((a) => a !== panelAnim);
           }
         });
     } catch {}
+
+    const cards = Array.from(panel.querySelectorAll<HTMLElement>('[data-project-card]'));
+    cards.forEach((card, idx) => {
+      if (typeof card.animate !== 'function') return;
+      try {
+        const cardAnim = card.animate(
+          [
+            { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ],
+          {
+            duration: CARD_DURATION_MS,
+            delay: CARD_BASE_DELAY_MS + Math.min(idx, 5) * CARD_STAGGER_MS,
+            easing: EASE_STANDARD,
+            fill: 'none'
+          }
+        );
+        activeAnims.push(cardAnim);
+        void cardAnim.finished
+          .catch(() => {})
+          .finally(() => {
+            if (seq === transitionSeq) {
+              activeAnims = activeAnims.filter((a) => a !== cardAnim);
+            }
+          });
+      } catch {}
+    });
   });
 }
 
