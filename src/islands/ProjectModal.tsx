@@ -38,6 +38,19 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const clearTimerRef = useRef<number | null>(null);
   const isOpenRef = useRef<boolean>(false);
+  const scrollLockedRef = useRef<boolean>(false);
+
+  const acquireScrollLock = () => {
+    if (scrollLockedRef.current) return;
+    scrollLockedRef.current = true;
+    window.__smoothScroll?.stop();
+  };
+
+  const releaseScrollLock = () => {
+    if (!scrollLockedRef.current) return;
+    scrollLockedRef.current = false;
+    window.__smoothScroll?.start();
+  };
 
   const selectTab = (next: ModalTab, focusIdx?: number) => {
     setActiveTab(next);
@@ -74,9 +87,9 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   };
 
   const handleDialogClose = () => {
+    releaseScrollLock();
     if (!isOpenRef.current) return;
     isOpenRef.current = false;
-    window.__smoothScroll?.start();
     scheduleClearSelected();
     const trigger = lastTriggerRef.current;
     if (trigger && document.contains(trigger)) {
@@ -108,11 +121,11 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
       isOpenRef.current = true;
       dialogRef.current.showModal();
-      requestAnimationFrame(() => {
-        if (isOpenRef.current) window.__smoothScroll?.stop();
-      });
+      acquireScrollLock();
     }
   }, [selectedId, openSeq]);
+
+  useEffect(() => () => releaseScrollLock(), []);
 
   useEffect(() => {
     const warm = () => {

@@ -970,6 +970,15 @@ async function run() {
         await cleanPage.keyboard.press('Escape');
         await cleanPage.waitForFunction(() => !document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)'), { timeout: 2000 });
       }
+      await cleanPage
+        .waitForFunction(
+          () =>
+            window.__smoothScroll?.getDebugInfo?.().scrollLockCount === 0 &&
+            !document.documentElement.classList.contains('modal-scroll-locked') &&
+            Boolean(document.activeElement?.hasAttribute('data-project-trigger')),
+          { timeout: 2000 }
+        )
+        .catch(() => {});
       const lockState = await cleanPage.evaluate(() => ({
         debug: window.__smoothScroll?.getDebugInfo?.(),
         restoredTrigger: Boolean(document.activeElement?.hasAttribute('data-project-trigger')),
