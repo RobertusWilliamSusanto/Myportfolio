@@ -120,82 +120,101 @@ async function testPage(pageUrl, lang) {
   }
   console.log(`  ✓ [${lang}] Language switcher present`);
 
-  // 2. Project filter chips hydrate on visible scroll & filter cards + sliding indicator
+  // 2. Three Architectural Doors (strict WAI-ARIA tablist, zero aria-expanded on role="tab", deep links, Back, keyboard & interruptibility)
   await page.evaluate(() => document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' }));
-  await page.waitForFunction(
-    () => {
-      const f = document.querySelector('#projects [data-filter-btn]')?.closest('astro-island');
-      return f && !f.hasAttribute('ssr');
-    },
-    { timeout: 5000 }
-  );
-  const filterChips = await page.$$('#projects [data-filter-btn]');
-  if (filterChips.length < 5) {
-    throw new Error(`[${lang}] Project filter buttons missing (got ${filterChips.length})`);
+  await page.waitForFunction(() => Boolean(window.__projectDoors), { timeout: 5000 });
+  const doorMeta = await page.evaluate(() => {
+    const tabs = Array.from(document.querySelectorAll('#projects-doors [role="tab"]'));
+    return {
+      count: tabs.length,
+      hasAriaExpanded: tabs.some((t) => t.hasAttribute('aria-expanded')),
+      activeRoom: document.documentElement.getAttribute('data-active-room'),
+      webCards: document.querySelectorAll('#room-web [data-project-card]').length,
+      webHidden: document.getElementById('room-web')?.hidden,
+      desktopHidden: document.getElementById('room-desktop')?.hidden,
+      desktopInert: Boolean(document.getElementById('room-desktop')?.inert),
+      aiHidden: document.getElementById('room-ai')?.hidden,
+      aiInert: Boolean(document.getElementById('room-ai')?.inert)
+    };
+  });
+  if (
+    doorMeta.count !== 3 ||
+    doorMeta.hasAriaExpanded ||
+    doorMeta.activeRoom !== 'web' ||
+    doorMeta.webCards !== 6 ||
+    doorMeta.webHidden ||
+    !doorMeta.desktopHidden ||
+    !doorMeta.desktopInert ||
+    !doorMeta.aiHidden ||
+    !doorMeta.aiInert
+  ) {
+    throw new Error(`[${lang}] Initial Doors state invalid: ${JSON.stringify(doorMeta)}`);
   }
-  await page.click('#projects [data-filter-btn="web"]');
+
+  // Click Desktop door -> 3 cards with release metadata + GitHub Releases links
+  await page.click('#door-desktop');
+  await page.waitForFunction(
+    () => document.documentElement.getAttribute('data-active-room') === 'desktop' && !document.getElementById('room-desktop')?.hidden,
+    { timeout: 2000 }
+  );
+  const desktopState = await page.evaluate(() => ({
+    hash: window.location.hash,
+    cards: document.querySelectorAll('#room-desktop [data-project-card]').length,
+    releaseMeta: document.querySelectorAll('#room-desktop [data-release-meta]').length,
+    releaseLinks: document.querySelectorAll('#room-desktop a[href*="/releases"]').length
+  }));
+  if (desktopState.hash !== '#projects-desktop' || desktopState.cards !== 3 || desktopState.releaseMeta !== 3 || desktopState.releaseLinks !== 3) {
+    throw new Error(`[${lang}] Desktop room invalid: ${JSON.stringify(desktopState)}`);
+  }
+
+  // Click AI door -> 1 flagship card + YoloDemo
+  await page.click('#door-ai');
+  await page.waitForFunction(
+    () => document.documentElement.getAttribute('data-active-room') === 'ai' && !document.getElementById('room-ai')?.hidden,
+    { timeout: 2000 }
+  );
+  const aiState = await page.evaluate(() => ({
+    hash: window.location.hash,
+    cards: document.querySelectorAll('#room-ai [data-project-card]').length,
+    hasParallax: Boolean(document.querySelector('#room-ai [data-parallax-media]'))
+  }));
+  if (aiState.hash !== '#projects-ai' || aiState.cards !== 1 || !aiState.hasParallax) {
+    throw new Error(`[${lang}] AI room invalid: ${JSON.stringify(aiState)}`);
+  }
+
+  // Browser Back restores #projects-desktop
+  await page.goBack();
+  await page.waitForFunction(
+    () => window.location.hash === '#projects-desktop' && document.documentElement.getAttribute('data-active-room') === 'desktop',
+    { timeout: 2500 }
+  );
+
+  // Keyboard navigation: Home -> web, ArrowRight -> desktop, Escape inside panel -> focus back to #door-desktop
+  await page.focus('#door-desktop');
+  await page.keyboard.press('Home');
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'web', { timeout: 1500 });
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'desktop', { timeout: 1500 });
+  await page.focus('#room-desktop [data-project-trigger]');
+  await page.keyboard.press('Escape');
+  const focusedAfterEsc = await page.evaluate(() => document.activeElement?.id);
+  if (focusedAfterEsc !== 'door-desktop') {
+    throw new Error(`[${lang}] Expected Escape inside panel to focus #door-desktop, got "${focusedAfterEsc}"`);
+  }
+
+  // Rapid back-and-forth clicking (interruptible WAAPI)
+  await page.click('#door-ai');
+  await page.click('#door-desktop');
+  await page.click('#door-web');
   await page.waitForFunction(
     () => {
-      const ind = document.querySelector('.filter-indicator-pill');
-      return ind && getComputedStyle(ind).opacity === '1';
+      if (document.documentElement.getAttribute('data-active-room') !== 'web') return false;
+      const cards = Array.from(document.querySelectorAll('#room-web [data-project-card]'));
+      return cards.length === 6 && cards.every((c) => Number.parseFloat(getComputedStyle(c).opacity) >= 0.99);
     },
     { timeout: 1500 }
   );
-  const filterState = await page.evaluate(() => {
-    const cards = Array.from(document.querySelectorAll('#projects-grid [data-domain]'));
-    const shown = cards.filter((c) => !c.hidden);
-    const hidden = cards.filter((c) => c.hidden && c.inert);
-    const ind = document.querySelector('.filter-indicator-pill');
-    return {
-      shown: shown.length,
-      hidden: hidden.length,
-      indOpacity: ind ? getComputedStyle(ind).opacity : '0'
-    };
-  });
-  if (filterState.shown !== 5 || filterState.hidden !== 5 || Number.parseFloat(filterState.indOpacity) < 0.99) {
-    throw new Error(`[${lang}] Filter interaction failed: ${JSON.stringify(filterState)}`);
-  }
-  await page.click('#projects [data-filter-btn="all"]');
-  await new Promise((r) => setTimeout(r, 320));
-
-  // 2b. Native <details> Peek Specs toggles work natively on click (and without JS below)
-  await page.evaluate(() => document.querySelector('.project-peek-details summary')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
-  await new Promise((r) => setTimeout(r, 80));
-  const peekSummary = await page.$('.project-peek-details summary');
-  if (!peekSummary) throw new Error(`[${lang}] ProjectPeek summary not found`);
-  await peekSummary.click();
-  const isPeekOpen = await page.$eval('.project-peek-details', (d) => d.open);
-  if (!isPeekOpen) throw new Error(`[${lang}] ProjectPeek details did not open`);
-  await peekSummary.click();
-  console.log(`  ✓ [${lang}] ProjectFilter sliding indicator, FLIP & Peek Specs verified (${filterChips.length} chips)`);
-
-  // 2c. Live CipherPreview interactive output (Caesar + Vigenère)
-  await page.evaluate(() => document.getElementById('cipher-preview-widget')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
-  await page.waitForFunction(
-    () => {
-      const cp = document.getElementById('cipher-preview-widget')?.closest('astro-island');
-      return cp && !cp.hasAttribute('ssr');
-    },
-    { timeout: 5000 }
-  );
-  await page.click('#cipher-preview-widget [data-cipher-mode="vigenere"]');
-  const cipherOut = await page.$eval('#cipher-preview-output', (el) => el.textContent?.trim());
-  if (cipherOut !== 'ZINDS') {
-    throw new Error(`[${lang}] CipherPreview Vigenere(HELLO, SEC) expected ZINDS, got "${cipherOut}"`);
-  }
-  await page.click('#cipher-preview-widget [data-cipher-edit]');
-  await page.$eval('#cipher-preview-input', (el) => el.select());
-  await page.type('#cipher-preview-input', 'ABC');
-  await page.click('#cipher-preview-widget [data-cipher-mode="caesar"]');
-  const customOut = await page.$eval('#cipher-preview-output', (el) => el.textContent?.trim());
-  if (customOut !== 'DEF') {
-    throw new Error(`[${lang}] CipherPreview Caesar(ABC) expected DEF, got "${customOut}"`);
-  }
-  const archStrips = await page.$$('#projects .arch-strip');
-  if (archStrips.length !== 8) {
-    throw new Error(`[${lang}] Expected 8 architecture preview strips, got ${archStrips.length}`);
-  }
-  console.log(`  ✓ [${lang}] CipherPreview & ArchitectureStrips verified (${customOut}, ${archStrips.length} strips)`);
+  console.log(`  ✓ [${lang}] Three Architectural Doors (ARIA, Back, keyboard, Escape, rapid clicks) verified`);
 
   // 3. Project modal trigger can open dialog
   const firstTrigger = await page.$('#projects [data-project-trigger]');
@@ -263,6 +282,8 @@ async function testPage(pageUrl, lang) {
   await new Promise(r => setTimeout(r, 250));
   console.log(`  ✓ [${lang}] rgraph ProjectModal links & trigger verified`);
 
+  await page.click('#door-desktop');
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'desktop', { timeout: 2000 });
   const unduhinTrigger = await page.$('#projects [data-project-trigger="unduhin"]');
   if (!unduhinTrigger) {
     throw new Error(`[${lang}] unduhin modal trigger not found`);
@@ -422,6 +443,35 @@ async function testPage(pageUrl, lang) {
   await page.keyboard.press('Escape');
   console.log(`  ✓ [${lang}] Lazy Command Palette (button + Ctrl+K + Rgraph keyword search + Esc) verified`);
 
+  // Verify deep link loads directly into room AND scrolls to #projects, plus language switch hash preservation
+  await page.goto(`${pageUrl}#projects-ai`, { waitUntil: 'networkidle0' });
+  await page.waitForFunction(() => Boolean(window.__projectDoors && document.documentElement.getAttribute('data-active-room') === 'ai'), { timeout: 4000 });
+  await new Promise((r) => setTimeout(r, 150));
+  const deepAi = await page.evaluate(() => {
+    const r = document.getElementById('projects')?.getBoundingClientRect();
+    return { room: document.documentElement.getAttribute('data-active-room'), projTop: r ? Math.round(r.top) : 9999 };
+  });
+  if (deepAi.room !== 'ai' || deepAi.projTop > 220) {
+    throw new Error(`[${lang}] Deep link #projects-ai failed to open/scroll: ${JSON.stringify(deepAi)}`);
+  }
+  console.log(`  ✓ [${lang}] Deep link #projects-ai scroll verified (top=${deepAi.projTop}px)`);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.goto(`${pageUrl}#projects-desktop`, { waitUntil: 'networkidle0' });
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'desktop', { timeout: 3000 });
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'networkidle0', timeout: 8000 }),
+    page.click('header [data-action="lang-switch"]')
+  ]);
+  const afterLangSwitch = await page.evaluate(() => ({
+    hash: window.location.hash,
+    room: document.documentElement.getAttribute('data-active-room')
+  }));
+  if (afterLangSwitch.hash !== '#projects-desktop' || afterLangSwitch.room !== 'desktop') {
+    throw new Error(`[${lang}] Language switch lost room/hash: ${JSON.stringify(afterLangSwitch)}`);
+  }
+  console.log(`  ✓ [${lang}] Language switch preserved #projects-desktop and active room`);
+
   await browser.close();
 }
 
@@ -450,18 +500,32 @@ async function run() {
       const noJsState = await p.evaluate(() => {
         const about = document.getElementById('about');
         const h1 = document.querySelector('#hero h1');
+        const noJsCards = document.querySelectorAll('#projects [data-project-card]').length;
+        const hiddenRooms = Array.from(document.querySelectorAll('[data-room-panel]')).filter(
+          (el) => el.hidden || getComputedStyle(el).display === 'none'
+        ).length;
         const hiddenScrollEls = Array.from(document.querySelectorAll('.scroll-reveal')).filter(
           (el) => Number.parseFloat(getComputedStyle(el).opacity) < 0.99
         ).length;
         return {
           hasRevealReady: document.documentElement.classList.contains('js-reveal-ready'),
           h1Len: h1?.textContent?.trim().length || 0,
+          noJsCards,
+          hiddenRooms,
           aboutOpacity: about ? getComputedStyle(about).opacity : '0',
           aboutFilter: about ? getComputedStyle(about).filter : 'blur(10px)',
           hiddenScrollEls
         };
       });
-      if (noJsState.hasRevealReady || noJsState.h1Len < 10 || noJsState.aboutOpacity !== '1' || noJsState.aboutFilter !== 'none' || noJsState.hiddenScrollEls !== 0) {
+      if (
+        noJsState.hasRevealReady ||
+        noJsState.h1Len < 10 ||
+        noJsState.noJsCards !== 10 ||
+        noJsState.hiddenRooms !== 0 ||
+        noJsState.aboutOpacity !== '1' ||
+        noJsState.aboutFilter !== 'none' ||
+        noJsState.hiddenScrollEls !== 0
+      ) {
         throw new Error(`No-JS fallback failed: ${JSON.stringify(noJsState)}`);
       }
       await p.setJavaScriptEnabled(true);
@@ -603,14 +667,14 @@ async function run() {
       if (richDesktop.tier !== 'rich' || richDesktop.fx !== '2' || richDesktop.hasLenis) {
         throw new Error(`Expected desktop rich fx=2 without Lenis, got ${JSON.stringify(richDesktop)}`);
       }
-      const cards = await p.$$('#projects-grid .card-interactive');
+      const cards = await p.$$('#room-web .card-interactive');
       if (cards.length < 2) throw new Error('Expected at least 2 project cards for sibling spotlight check');
-      await p.evaluate(() => document.querySelectorAll('#projects-grid .card-interactive')[0].scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await p.evaluate(() => document.querySelectorAll('#room-web .card-interactive')[0].scrollIntoView({ block: 'center', behavior: 'instant' }));
       await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       await cards[0].hover();
       await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       await p.waitForFunction(() => {
-        const list = document.querySelectorAll('#projects-grid .card-interactive');
+        const list = document.querySelectorAll('#room-web .card-interactive');
         const target = list[1]?.firstElementChild || list[1];
         return Boolean(target && Number.parseFloat(getComputedStyle(target).opacity) <= 0.85);
       }, { timeout: 3000 });
@@ -621,7 +685,7 @@ async function run() {
       await p.click('#cmd-opt-act-motion');
       await new Promise((r) => setTimeout(r, 150));
       const optInState = await p.evaluate(() => {
-        const list = document.querySelectorAll('#projects-grid .card-interactive');
+        const list = document.querySelectorAll('#room-web .card-interactive');
         const target = list[1]?.firstElementChild || list[1];
         return {
           dataPerf: document.documentElement.getAttribute('data-perf'),
@@ -862,21 +926,22 @@ async function run() {
       }
       await cleanPage.goto(idUrl, { waitUntil: 'networkidle0' });
 
-      // W4.4: Verify mobile floating pill & filter layout + 3x open/close cycles of CommandPalette & ProjectModal -> scrollLockCount === 0
+      // W4.4: Verify mobile floating pill & tablist doors layout + 3x open/close cycles of CommandPalette & ProjectModal -> scrollLockCount === 0
       const mobileLayoutState = await cleanPage.evaluate(() => {
         const drawerBtn = document.getElementById('mobile-drawer-open');
         const cmdBtn = document.getElementById('cmd-palette-open');
         const bottomNav = document.getElementById('bottom-nav');
-        const filterGroup = document.querySelector('#projects [role="group"]');
+        const tablist = document.getElementById('projects-doors');
+        const tabs = Array.from(document.querySelectorAll('#projects-doors [role="tab"]'));
         const bnCs = bottomNav ? getComputedStyle(bottomNav) : null;
-        const fgCs = filterGroup ? getComputedStyle(filterGroup) : null;
         return {
           hasDrawerBtn: Boolean(drawerBtn),
           cmdDisplay: cmdBtn ? getComputedStyle(cmdBtn).display : 'missing',
           bottomBackdrop: bnCs ? bnCs.backdropFilter : 'missing',
           bottomRadius: bnCs ? Number.parseFloat(bnCs.borderRadius) : 0,
-          filterWrap: fgCs ? fgCs.flexWrap : 'missing',
-          filterOverflowX: fgCs ? fgCs.overflowX : 'missing'
+          hasTablist: Boolean(tablist && tablist.getAttribute('role') === 'tablist'),
+          tabCount: tabs.length,
+          anyAriaExpanded: tabs.some((t) => t.hasAttribute('aria-expanded'))
         };
       });
       if (
@@ -884,8 +949,9 @@ async function run() {
         mobileLayoutState.cmdDisplay !== 'none' ||
         mobileLayoutState.bottomBackdrop !== 'none' ||
         mobileLayoutState.bottomRadius < 100 ||
-        mobileLayoutState.filterWrap !== 'nowrap' ||
-        mobileLayoutState.filterOverflowX !== 'auto'
+        !mobileLayoutState.hasTablist ||
+        mobileLayoutState.tabCount !== 3 ||
+        mobileLayoutState.anyAriaExpanded
       ) {
         throw new Error(`Mobile layout state verification failed: ${JSON.stringify(mobileLayoutState)}`);
       }

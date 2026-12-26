@@ -69,16 +69,16 @@ async function checkConsoleAndA11y() {
   }));
   console.log(`Active default tier on /${PAGE_QUERY}: data-perf=${detectedTier.tier} data-fx=${detectedTier.fx || '-'} (osReduce=${detectedTier.osReduce})`);
 
-  // Test interactive filter clicks
-  const filterBtns = await page.$$('#projects button[aria-pressed]');
-  console.log(`Found ${filterBtns.length} filter buttons.`);
-  for (const btn of filterBtns) {
+  // Test interactive door switches
+  const doorBtns = await page.$$('#projects [data-door-btn]');
+  console.log(`Found ${doorBtns.length} architectural door buttons.`);
+  for (const btn of doorBtns) {
     await btn.click();
-    await new Promise(r => setTimeout(r, 100));
+    await new Promise(r => setTimeout(r, 120));
   }
 
-  // Click first button (All) to reset
-  if (filterBtns[0]) await filterBtns[0].click();
+  // Click first door (Web) to reset
+  if (doorBtns[0]) await doorBtns[0].click();
 
   await browser.close();
   return { consoleErrors };
