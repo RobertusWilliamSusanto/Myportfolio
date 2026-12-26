@@ -27,7 +27,7 @@
       "id": "rgraph",
       "title_id": "Rgraph — Mesin Pencari PDF Semantik Lokal",
       "title_en": "Rgraph — Local-First Hybrid PDF Semantic Search",
-      "badge": "NEXT.JS 15 + ONNX",
+      "badge": "Next.js 15 + ONNX",
       "tags": [
         "Next.js 15",
         "React 19",
@@ -47,7 +47,7 @@
       "id": "yolo-object-detection",
       "title_id": "Object Detection dengan YOLO",
       "title_en": "Object Detection with YOLO",
-      "badge": ">90% EVALUATION",
+      "badge": "YOLO + CNN",
       "tags": [
         "YOLO",
         "Computer Vision",
@@ -62,7 +62,7 @@
       "id": "sibarista-tourism-system",
       "title_id": "SIBARISTA Tourism Info System",
       "title_en": "SIBARISTA Tourism Info System",
-      "badge": "RESTful API & RBAC",
+      "badge": "NestJS + Prisma",
       "tags": [
         "NestJS",
         "TypeScript",
@@ -78,7 +78,7 @@
       "id": "classical-cryptography",
       "title_id": "Kriptografi Klasik & Security Tools",
       "title_en": "Classical Cryptography & Security Tools",
-      "badge": "SECURITY",
+      "badge": "React + TypeScript",
       "tags": [
         "React",
         "TypeScript",
@@ -94,7 +94,7 @@
       "id": "robertus-portfolio",
       "title_id": "Robertus Portfolio — Portofolio Statis Astro 7",
       "title_en": "Robertus Portfolio — Astro 7 Static Portfolio",
-      "badge": "Astro 7 & Tailwind",
+      "badge": "Astro 7 + Preact",
       "tags": [
         "Astro 7",
         "Preact",
@@ -110,7 +110,7 @@
       "id": "oplan",
       "title_id": "OPlan — Aplikasi Manajemen Tugas & Jadwal Harian",
       "title_en": "OPlan — Daily Task & Schedule Web App",
-      "badge": "WEB PRODUCTIVITY",
+      "badge": "React + Tailwind",
       "tags": [
         "JavaScript",
         "React/Next.js",
@@ -124,7 +124,7 @@
       "id": "expense-tracker-automation",
       "title_id": "Expense Tracker & Automation Tools",
       "title_en": "Expense Tracker & Automation Tools",
-      "badge": "",
+      "badge": "Python + Web",
       "tags": [
         "Python",
         "Data Management"
@@ -136,7 +136,7 @@
       "id": "partsbin-inventory-bom",
       "title_id": "PartsBin — Katalog Komponen & Kalkulator BOM",
       "title_en": "PartsBin — Component Catalog & BOM Calculator",
-      "badge": "REACT + EXPRESS",
+      "badge": "React + Express",
       "tags": [
         "React",
         "Vite",
@@ -152,7 +152,7 @@
       "id": "unduhin",
       "title_id": "unduhin — Utilitas Media & Konversi Offline",
       "title_en": "unduhin — Offline Media & Conversion Utility",
-      "badge": "TAURI v2 + RUST",
+      "badge": "Tauri v2 + Rust",
       "tags": [
         "Tauri v2",
         "Rust",
@@ -169,7 +169,7 @@
       "id": "cutroom",
       "title_id": "Cutroom — Toolkit Gambar Desktop AI Lokal",
       "title_en": "Cutroom — Local AI Desktop Image Toolkit",
-      "badge": "TAURI v2 + ONNX",
+      "badge": "Tauri v2 + ONNX",
       "tags": [
         "Tauri v2",
         "Rust",
@@ -189,7 +189,7 @@
       "id": "robi",
       "title_id": "Robi — Dynamic Island Native Rust untuk Windows",
       "title_en": "Robi — Native Rust Dynamic Island for Windows",
-      "badge": "RUST + WIN32",
+      "badge": "Rust + Win32",
       "tags": [
         "Rust",
         "Win32 API",
