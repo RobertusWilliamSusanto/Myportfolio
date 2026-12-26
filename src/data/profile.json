@@ -122,7 +122,7 @@
         "public": true
       },
       "category": {
-        "value": "AI · FLAGSHIP",
+        "value": "SEMANTIC SEARCH",
         "public": true
       },
       "flagship": {
@@ -406,7 +406,7 @@
       },
       "assets": {
         "image": {
-          "source": "/images/projects/portfolio.webp",
+          "source": "/images/projects/portfolio-hero.webp",
           "orientation": "landscape",
           "alt": {
             "id": "Tampilan Hero portofolio statis bilingual Robertus William Susanto berbasis Astro 7",
