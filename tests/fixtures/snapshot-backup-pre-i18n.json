@@ -91,19 +91,34 @@
       "description_en": "Web application for encrypting and decrypting text with five classical ciphers: Hill 2×2, Vigenère, Playfair, Affine, and Caesar. Features Hill key matrix validation (determinant and modular inverse), searchable session history, and JSON export/import."
     },
     {
-      "id": "digital-portfolio-web-apps",
-      "title_id": "Digital Portfolio & Web Applications",
-      "title_en": "Digital Portfolio & Web Applications",
-      "badge": "",
+      "id": "robertus-portfolio",
+      "title_id": "Robertus Portfolio — Portofolio Statis Astro 7",
+      "title_en": "Robertus Portfolio — Astro 7 Static Portfolio",
+      "badge": "Astro 7 & Tailwind",
       "tags": [
-        "FRONTEND",
+        "Astro 7",
+        "Preact",
+        "Tailwind CSS",
+        "TypeScript",
+        "Zod",
+        "Vercel"
+      ],
+      "description_id": "Portofolio pribadi statis bilingual (ID/EN) berbasis Astro 7, island Preact selektif, Tailwind CSS v4, dan validasi Zod build-time. Mengusung switcher Three Architectural Doors tanpa JS berlebih, animasi compositor-only dengan dukungan reduced-motion, serta strict hash-pinned CSP di Vercel.",
+      "description_en": "Bilingual (ID/EN) static personal portfolio built with Astro 7, selective Preact islands, Tailwind CSS v4, and build-time Zod validation. Features the lightweight Three Architectural Doors switcher, compositor-only motion with reduced-motion support, and strict hash-pinned CSP on Vercel."
+    },
+    {
+      "id": "oplan",
+      "title_id": "OPlan — Aplikasi Manajemen Tugas & Jadwal Harian",
+      "title_en": "OPlan — Daily Task & Schedule Web App",
+      "badge": "WEB PRODUCTIVITY",
+      "tags": [
         "JavaScript",
         "React/Next.js",
         "Python",
         "Tailwind CSS"
       ],
-      "description_id": "Digital portfolio dan aplikasi To-Do List otomatis yang dikembangkan dengan Python lalu dikonversi menjadi aplikasi web responsif modern menggunakan framework JavaScript, React/Next.js, dan Tailwind CSS.",
-      "description_en": "Personal digital portfolio and automated To-Do list app, developed in Python and converted into modern responsive web applications using JavaScript, React/Next.js, and Tailwind CSS."
+      "description_id": "Aplikasi manajemen tugas dan jadwal harian (Today dan Upcoming) responsif yang bermula dari skrip otomatisasi Python lalu dikembangkan ke antarmuka web modern dengan JavaScript, React/Next.js, dan Tailwind CSS.",
+      "description_en": "Responsive daily task and schedule web app (Today and Upcoming) evolved from Python automation scripts into a modern web interface built with JavaScript, React/Next.js, and Tailwind CSS."
     },
     {
       "id": "expense-tracker-automation",

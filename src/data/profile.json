@@ -365,10 +365,13 @@
       }
     },
     {
-      "id": "digital-portfolio-web-apps",
+      "id": "robertus-portfolio",
       "room": "web",
       "title": {
-        "value": "Digital Portfolio & Web Applications",
+        "value": {
+          "id": "Robertus Portfolio — Portofolio Statis Astro 7",
+          "en": "Robertus Portfolio — Astro 7 Static Portfolio"
+        },
         "public": true
       },
       "badge": {
@@ -376,7 +379,7 @@
         "public": true
       },
       "category": {
-        "value": "FRONTEND & WEB SUITE",
+        "value": "STATIC WEB / SSG",
         "public": true
       },
       "flagship": {
@@ -385,15 +388,79 @@
       },
       "impact": {
         "value": {
-          "id": "Portofolio bilingual Astro 7 berkinerja tinggi dan aplikasi To-Do responsif hasil migrasi alur otomatisasi Python ke web modern.",
-          "en": "High-performance bilingual Astro 7 portfolio and responsive To-Do web app migrated from Python automation workflows."
+          "id": "Portofolio statis bilingual (ID/EN) berbasis Astro 7 dengan skor Lighthouse A11y/BP/SEO 100, strict hash-pinned CSP, dan budget motion terkontrol.",
+          "en": "Bilingual (ID/EN) Astro 7 static portfolio achieving 100 Lighthouse A11y/BP/SEO scores, strict hash-pinned CSP, and tiered motion budgets."
         },
         "public": true
       },
       "description": {
         "value": {
-          "id": "Digital portfolio dan aplikasi To-Do List otomatis yang dikembangkan dengan Python lalu dikonversi menjadi aplikasi web responsif modern menggunakan framework JavaScript, React/Next.js, dan Tailwind CSS.",
-          "en": "Personal digital portfolio and automated To-Do list app, developed in Python and converted into modern responsive web applications using JavaScript, React/Next.js, and Tailwind CSS."
+          "id": "Portofolio pribadi statis bilingual (ID/EN) berbasis Astro 7, island Preact selektif, Tailwind CSS v4, dan validasi Zod build-time. Mengusung switcher Three Architectural Doors tanpa JS berlebih, animasi compositor-only dengan dukungan reduced-motion, serta strict hash-pinned CSP di Vercel.",
+          "en": "Bilingual (ID/EN) static personal portfolio built with Astro 7, selective Preact islands, Tailwind CSS v4, and build-time Zod validation. Features the lightweight Three Architectural Doors switcher, compositor-only motion with reduced-motion support, and strict hash-pinned CSP on Vercel."
+        },
+        "public": true
+      },
+      "tech_stack": {
+        "value": ["Astro 7", "Preact", "Tailwind CSS", "TypeScript", "Zod", "Vercel"],
+        "public": true
+      },
+      "assets": {
+        "image": {
+          "source": "/images/projects/portfolio.webp",
+          "orientation": "landscape",
+          "alt": {
+            "id": "Tampilan Hero portofolio statis bilingual Robertus William Susanto berbasis Astro 7",
+            "en": "Hero view of Robertus William Susanto bilingual Astro 7 static portfolio"
+          },
+          "public": true
+        }
+      },
+      "links": {
+        "live_demo": {
+          "url": "https://myportfolio-zeta-peach-42.vercel.app",
+          "status": "VERIFIED_200",
+          "public": true
+        },
+        "github": {
+          "url": "https://github.com/RobertusWilliamSusanto/Myportfolio",
+          "status": "VERIFIED_200",
+          "public": true
+        }
+      }
+    },
+    {
+      "id": "oplan",
+      "room": "web",
+      "title": {
+        "value": {
+          "id": "OPlan — Aplikasi Manajemen Tugas & Jadwal Harian",
+          "en": "OPlan — Daily Task & Schedule Web App"
+        },
+        "public": true
+      },
+      "badge": {
+        "value": "WEB PRODUCTIVITY",
+        "public": true
+      },
+      "category": {
+        "value": "TASK MANAGEMENT",
+        "public": true
+      },
+      "flagship": {
+        "value": false,
+        "public": true
+      },
+      "impact": {
+        "value": {
+          "id": "Aplikasi manajemen tugas dan jadwal harian (Today/Upcoming) responsif hasil evolusi alur otomatisasi Python ke antarmuka web modern.",
+          "en": "Responsive daily task and schedule manager (Today/Upcoming) evolved from Python automation workflows into a modern web interface."
+        },
+        "public": true
+      },
+      "description": {
+        "value": {
+          "id": "Aplikasi manajemen tugas dan jadwal harian (Today dan Upcoming) responsif yang bermula dari skrip otomatisasi Python lalu dikembangkan ke antarmuka web modern dengan JavaScript, React/Next.js, dan Tailwind CSS.",
+          "en": "Responsive daily task and schedule web app (Today and Upcoming) evolved from Python automation scripts into a modern web interface built with JavaScript, React/Next.js, and Tailwind CSS."
         },
         "public": true
       },
@@ -403,30 +470,26 @@
       },
       "assets": {
         "image": {
-          "source": "/images/projects/portfolio.webp",
-          "orientation": "landscape",
+          "source": "/images/projects/oplan.webp",
+          "orientation": "portrait",
           "alt": {
-            "id": "Pratinjau antarmuka aplikasi manajemen tugas dan portofolio web modern",
-            "en": "Preview of task management and modern web portfolio application interface"
+            "id": "Antarmuka mobile OPlan menampilkan daftar tugas Today dan Upcoming",
+            "en": "OPlan mobile interface showing Today and Upcoming task lists"
           },
           "public": true
         }
       },
       "links": {
-        "portfolio_live": {
-          "url": "https://myportfolio-zeta-peach-42.vercel.app",
-          "status": "VERIFIED_200",
-          "public": true
-        },
-        "todo_live": {
+        "live_demo": {
           "url": "https://oplan-447w0tapl-robertuswilliamsusantos-projects.vercel.app",
           "status": "VERIFIED_200",
           "public": true
         },
         "github": {
-          "url": "https://github.com/RobertusWilliamSusanto/Myportfolio",
-          "status": "VERIFIED_200",
-          "public": true
+          "url": null,
+          "status": "N/A",
+          "note": "Repository link not listed publicly",
+          "public": false
         }
       }
     },
