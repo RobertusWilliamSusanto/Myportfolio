@@ -1,10 +1,7 @@
 ---
 import YoloDemo from '../islands/YoloDemo';
-import CipherPreview from '../islands/CipherPreview';
-import ProjectFilter from '../islands/ProjectFilter';
-import ProjectPeek from './ProjectPeek.astro';
-import ArchitectureStrip from './ArchitectureStrip.astro';
-import { projects, getLocalized, type Lang } from '../data/profile';
+import type { Lang } from '../data/profile';
+import type { ProjectRoom } from '../data/schema';
 import { getPublicProjectCatalog, type ProjectCatalogItem } from '../data/projectCatalog';
 
 interface Props {
@@ -12,581 +9,452 @@ interface Props {
 }
 
 const { lang = 'id' } = Astro.props;
+const isId = lang === 'id';
 const catalog = getPublicProjectCatalog(lang);
-const specByTrigger = Object.fromEntries(catalog.map((c) => [c.triggerId, c])) as Record<string, ProjectCatalogItem>;
 
-const sectionTitle = lang === 'id' ? 'Portofolio Teknis & Sistem' : 'Technical Portfolio & Systems';
-const sectionSubtitle = lang === 'id' ? 'Artefak Teknis & Sistem Pilihan' : 'Selected Technical Artifacts & Systems';
-
-const cardRgraph = projects[0];
-const card1 = projects[1];
-const card2 = projects[2];
-const card3 = projects[3];
-const card4 = projects[4];
-const card5 = projects[5];
-const card6 = projects[6];
-const card7 = projects[7];
-const card8 = projects[8];
-const card9 = projects[9];
-
-const openLiveDemoText = lang === 'id' ? 'Buka Live Demo' : 'Open Live Demo';
-const downloadInstallerText = lang === 'id' ? 'Unduh Installer' : 'Download Installer';
-const sourceCodeText = lang === 'id' ? 'Lihat Source Code' : 'Source Code';
-const archLabel = lang === 'id' ? 'ALUR ARSITEKTUR SISTEM' : 'SYSTEM ARCHITECTURE FLOW';
-
-const archFlows = {
-  rgraph: ['Local PDF.js Worker', 'Dexie (IndexedDB)', 'ONNX Web Worker (MiniLM)', '70/30 Hybrid Rank'],
-  sibarista: ['Public API', 'NestJS + JWT & RBAC', 'Prisma ORM', 'PostgreSQL (Neon) + Cloudinary'],
-  portfolio: ['profile.json + Zod', 'Astro 7 SSG', 'Preact Islands', 'Tailwind CSS'],
-  'expense-tracker': ['Python', 'Data Management', lang === 'id' ? 'Kalkulasi Anggaran' : 'Budget Calculations'],
-  partsbin: [lang === 'id' ? 'Katalog & Laci (Bin)' : 'Catalog & Bins', 'BOM Calculator', 'Supabase PG', 'Workbox PWA'],
-  unduhin: [
-    'Tauri v2 UI (React/TS)',
-    'Rust IPC Commands (Job Object + SHA-256)',
-    'FFmpeg/ffprobe LGPL + pdfjs-dist',
-    'Local Downloads (100% Offline)'
-  ],
-  cutroom: [
-    'Input Image',
-    'Rust Core (EXIF & ICC->sRGB)',
-    'Grid / ONNX DirectML / Palette',
-    'Local File / ZIP'
-  ],
-  robi: [
-    'Win32 UI Shell (GetMessageW)',
-    'Direct2D + DirectComposition (iGPU)',
-    'On-Demand Workers (PDH / WMI / FX / AI)',
-    'WinHTTP + DPAPI + Atomic JSON'
-  ]
+const roomGroups: Record<ProjectRoom, ProjectCatalogItem[]> = {
+  web: catalog.filter((item) => item.room === 'web'),
+  desktop: catalog.filter((item) => item.room === 'desktop'),
+  ai: catalog.filter((item) => item.room === 'ai')
 };
+
+const doors: Array<{
+  id: ProjectRoom;
+  title: string;
+  preview: string;
+  count: number;
+}> = [
+  {
+    id: 'web',
+    title: isId ? 'Aplikasi Web' : 'Web Applications',
+    preview: isId
+      ? 'Rgraph (AI Flagship), SIBARISTA, Kriptografi, PartsBin'
+      : 'Rgraph (AI Flagship), SIBARISTA, Cryptography, PartsBin',
+    count: roomGroups.web.length
+  },
+  {
+    id: 'desktop',
+    title: isId ? 'Aplikasi Desktop' : 'Desktop Apps',
+    preview: isId
+      ? 'unduhin, Cutroom, Robi (Windows Native)'
+      : 'unduhin, Cutroom, Robi (Windows Native)',
+    count: roomGroups.desktop.length
+  },
+  {
+    id: 'ai',
+    title: 'AI & Computer Vision',
+    preview: isId
+      ? 'Object Detection YOLO + demo interaktif'
+      : 'YOLO Object Detection + interactive demo',
+    count: roomGroups.ai.length
+  }
+];
+
+const sectionTitle = isId ? 'Portofolio Teknis & Sistem' : 'Technical Portfolio & Systems';
+const sectionSubtitle = isId ? 'Tiga ruangan karya terpilih' : 'Three rooms of selected work';
+const tablistLabel = isId ? 'Kategori ruangan proyek' : 'Project room categories';
+const detailLabel = isId ? 'Detail' : 'Details';
+const liveDemoLabel = isId ? 'Live Demo' : 'Live Demo';
+const downloadLabel = isId ? 'Unduh' : 'Download';
+const aiProject = roomGroups.ai[0];
+const initialStatus = isId
+  ? `Menampilkan Aplikasi Web (${roomGroups.web.length} proyek)`
+  : `Showing Web Applications (${roomGroups.web.length} projects)`;
 ---
-<!-- SELECTED PROJECTS (BENTO GRID SECTION) -->
-<section id="projects" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-[var(--page-gutter)] py-14 lg:py-20 border-t border-outline-variant/10" aria-label={sectionTitle}>
-  <div class="flex flex-col gap-8">
-    
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<!-- SELECTED PROJECTS (THREE ARCHITECTURAL DOORS) -->
+<section id="projects" class="scroll-reveal relative z-10 w-full max-w-[1280px] mx-auto px-[var(--page-gutter)] py-12 lg:py-16 border-t border-outline-variant/10 scroll-mt-16" aria-label={sectionTitle}>
+  <div class="flex flex-col gap-6 lg:gap-7">
+
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
       <div>
         <span class="fx-kicker-line font-mono text-xs uppercase tracking-widest text-outline font-semibold">SELECTED PROJECTS</span>
-        <h2 class="text-2xl sm:text-3xl font-semibold text-primary mt-1"><span class="fx-heading-mask"><span class="fx-heading-inner">{sectionTitle}</span></span></h2>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-primary mt-1">
+          <span class="fx-heading-mask"><span class="fx-heading-inner">{sectionTitle}</span></span>
+        </h2>
       </div>
       <span class="font-mono text-xs text-outline">{sectionSubtitle}</span>
     </div>
 
-    <!-- I2 Interactive Filter Chips (Hydrated Preact Island on visible) -->
-    <ProjectFilter client:visible lang={lang} />
-
-    <!-- Bento Grid Container with Stagger Group (E4 Ladder A) -->
-    <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-group">
-
-      <!-- Card 0: Flagship Rgraph Card (Full width row 1 on md/lg, balanced 7/5 split) -->
-      <article data-domain="ai web" class="scroll-reveal card-interactive surface-glass group md:col-span-2 lg:col-span-3 min-w-0 rounded-2xl border border-outline-variant/20 border-t-[3px] border-t-accent overflow-clip hover-lift grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        <div class="lg:col-span-7 flex flex-col justify-between min-w-0">
-          <div class="p-5 sm:p-6 lg:p-7 flex flex-col gap-3.5 min-w-0">
-            <div class="flex flex-wrap items-center justify-between gap-2 lg:gap-3">
-              <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-                <span class="fx-blur-target px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold tracking-wide whitespace-nowrap">{getLocalized(cardRgraph.badge, lang)}</span>
-                <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-high text-primary font-mono text-[11px] whitespace-nowrap">{getLocalized(cardRgraph.category, lang)}</span>
-              </div>
-              <button type="button" data-project-trigger="rgraph" class="font-mono text-[11px] text-accent uppercase tracking-wider hover:underline transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'FLAGSHIP — Lihat spesifikasi proyek Rgraph' : 'FLAGSHIP — View Rgraph project specifications'}>
-                <span>FLAGSHIP</span>
-                <span class="text-accent" aria-hidden="true">↗</span>
-              </button>
-            </div>
-
-            <div>
-              <h3 class="text-xl md:text-2xl font-semibold text-primary group-hover:text-secondary transition-colors">
-                <button type="button" data-project-trigger="rgraph" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                  {getLocalized(cardRgraph.title, lang)}
-                </button>
-              </h3>
-              <p class="text-sm md:text-base text-on-surface-variant mt-2 max-w-2xl leading-relaxed">
-                {getLocalized(cardRgraph.description, lang)}
-              </p>
-            </div>
-
-            <div class="flex flex-wrap gap-2 pt-1">
-              {cardRgraph.tech_stack.value.map((tech: string) => (
-                <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">{tech}</span>
-              ))}
-            </div>
-
-            <ArchitectureStrip title={archLabel} nodes={archFlows.rgraph} />
-            {specByTrigger.rgraph && <ProjectPeek item={specByTrigger.rgraph} lang={lang} />}
-          </div>
-          <div class="px-5 sm:px-6 lg:px-7 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/10">
-            <div class="flex flex-wrap items-center gap-3">
-              <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://rgraph-nypst2a29-robertuswilliamsusantos-projects.vercel.app/" target="_blank" rel="noopener noreferrer">
-                <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+    <!-- Three Architectural Doors Switcher (Strict WAI-ARIA tablist) -->
+    <div
+      id="projects-doors"
+      role="tablist"
+      aria-label={tablistLabel}
+      class="grid grid-cols-1 md:grid-cols-3 gap-3 lg:gap-4"
+    >
+      {doors.map((door) => {
+        const isDefault = door.id === 'web';
+        return (
+          <button
+            type="button"
+            role="tab"
+            id={`door-${door.id}`}
+            data-door-btn={door.id}
+            aria-selected={isDefault ? 'true' : 'false'}
+            aria-controls={`room-${door.id}`}
+            tabindex={isDefault ? '0' : '-1'}
+            class={`door-tab group relative flex flex-col justify-between gap-2 text-left rounded-xl px-4 py-3.5 lg:px-5 lg:py-4 min-h-[76px] border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+              isDefault ? 'is-active' : ''
+            }`}
+          >
+            <span class="door-jamb" aria-hidden="true"></span>
+            <div class="flex items-center justify-between gap-3 w-full">
+              <span data-door-title class="text-sm lg:text-[15px] font-semibold text-primary group-hover:text-secondary transition-colors">
+                {door.title}
+              </span>
+              <span class="flex items-center gap-2 shrink-0">
+                <span class="door-count font-mono text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded bg-surface-container-highest text-on-surface">
+                  {door.count}
+                </span>
+                <svg class="door-chevron w-3.5 h-3.5 text-outline shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>{openLiveDemoText}</span>
-              </a>
-              <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/rgraph" target="_blank" rel="noopener noreferrer">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/>
-                </svg>
-                <span>{sourceCodeText}</span>
-              </a>
+              </span>
             </div>
-            <button type="button" data-project-trigger="rgraph" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'LOCAL-FIRST — Lihat rincian teknis Rgraph' : 'LOCAL-FIRST — View Rgraph technical details'}>
-              LOCAL-FIRST
-            </button>
-          </div>
-        </div>
+            <p class="text-xs text-on-surface-variant m-0 line-clamp-1 leading-snug">
+              {door.preview}
+            </p>
+          </button>
+        );
+      })}
+    </div>
 
-        <div class="lg:col-span-5 flex items-center justify-center bg-[#0b101b] border-t lg:border-t-0 lg:border-l border-outline-variant/10 p-3 sm:p-4 lg:p-5 overflow-clip">
-          <img
-            src="/project-rgraph.jpg"
-            alt={getLocalized(cardRgraph.assets?.image?.alt, lang)}
-            width="2000"
-            height="1353"
-            loading="lazy"
-            decoding="async"
-            fetchpriority="low"
-            class="w-full h-auto rounded-lg border border-outline-variant/20 shadow-md object-contain"
-          />
-        </div>
-      </article>
+    <p
+      id="projects-room-status"
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {initialStatus}
+    </p>
 
-      <!-- Card 1: Flagship YOLO Card (Spans 2 cols on lg, balanced 2-col split) -->
-      <article data-domain="ai" class="scroll-reveal card-interactive surface-glass group lg:col-span-2 min-w-0 rounded-2xl border border-outline-variant/20 border-t-[3px] border-t-accent overflow-clip hover-lift grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        <div class="lg:col-span-7 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4 min-w-0">
-          <div class="flex flex-col gap-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 lg:gap-3">
-              <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-                <span id="yolo-precision-counter" class="fx-blur-target px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold tracking-wide whitespace-nowrap">&gt;90% EVALUATION</span>
-                <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-high text-primary font-mono text-[11px] whitespace-nowrap">AI / COMPUTER VISION</span>
+    <!-- Rooms Stage (Rendered without hidden/inert so No-JS displays all 3 rooms intact) -->
+    <div id="projects-rooms" class="flex flex-col gap-10">
+
+      <!-- Room 1: Web Applications (Default active, 3-col desktop grid) -->
+      <div
+        id="room-web"
+        data-room-panel="web"
+        role="tabpanel"
+        aria-labelledby="door-web"
+        class="projects-room-panel"
+      >
+        <h3 class="room-nojs-heading font-mono text-xs font-semibold tracking-wider text-secondary uppercase mb-4">
+          {doors[0].title} ({roomGroups.web.length})
+        </h3>
+        <div class="projects-room-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {roomGroups.web.map((item) => {
+            const isPortrait = item.imageOrientation === 'portrait';
+            const displayTags = item.techStack.slice(0, 4);
+            return (
+              <article
+                data-project-card
+                data-room="web"
+                data-project-id={item.triggerId}
+                class={`card-interactive surface-elevated group min-w-0 rounded-xl border ${
+                  item.flagship
+                    ? 'border-outline-variant/25 border-t-2 border-t-accent'
+                    : 'border-outline-variant/15'
+                } overflow-clip flex flex-col justify-between`}
+              >
+                <div class="flex flex-col flex-1 min-w-0">
+                  <!-- Uniform 16:9 thumbnail frame -->
+                  <div
+                    class={`aspect-video w-full overflow-hidden border-b border-outline-variant/15 relative ${
+                      isPortrait ? 'bg-surface-container-lowest p-2.5 flex items-center justify-center' : 'bg-surface-container-lowest'
+                    }`}
+                  >
+                    {item.image && (
+                      <img
+                        src={item.image}
+                        alt={item.imageAlt}
+                        width={isPortrait ? 387 : 800}
+                        height={isPortrait ? 540 : 450}
+                        loading="lazy"
+                        decoding="async"
+                        class={
+                          isPortrait
+                            ? 'h-full w-auto max-w-full object-contain rounded-md border border-outline-variant/25 shadow-sm'
+                            : 'w-full h-full object-cover object-top img-zoom'
+                        }
+                      />
+                    )}
+                  </div>
+
+                  <!-- Compact HRD Body -->
+                  <div class="p-4 flex flex-col gap-2.5 flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">
+                        {item.flagship ? 'AI • FLAGSHIP' : item.badge}
+                      </span>
+                      <span class="font-mono text-[10px] text-outline whitespace-nowrap">
+                        {item.flagship ? item.badge : item.category}
+                      </span>
+                    </div>
+
+                    <h3 class="text-base font-semibold text-primary leading-snug group-hover:text-secondary transition-colors">
+                      <button
+                        type="button"
+                        data-project-trigger={item.triggerId}
+                        class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0"
+                      >
+                        {item.title}
+                      </button>
+                    </h3>
+
+                    <p class="text-xs sm:text-[13px] text-on-surface-variant leading-relaxed m-0 line-clamp-3">
+                      {item.impact}
+                    </p>
+
+                    <div class="flex flex-wrap gap-1.5 pt-1 mt-auto">
+                      {displayTags.map((tech) => (
+                        <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[10px] whitespace-nowrap">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card Action Footer -->
+                <div class="px-4 py-1.5 border-t border-outline-variant/10 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    data-project-trigger={item.triggerId}
+                    aria-label={`${detailLabel} — ${item.title}`}
+                    class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 px-0 min-h-[44px]"
+                  >
+                    <span>{detailLabel}</span>
+                    <span class="text-secondary" aria-hidden="true">↗</span>
+                  </button>
+                  {item.demoUrl && (
+                    <a
+                      href={item.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${liveDemoLabel} — ${item.title}`}
+                      class="inline-flex items-center gap-1 text-xs font-medium text-secondary hover:text-primary transition-colors min-h-[44px] whitespace-nowrap"
+                    >
+                      <span>{liveDemoLabel}</span>
+                      <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+                      </svg>
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Room 2: Desktop Applications (3-col desktop grid + release meta & download) -->
+      <div
+        id="room-desktop"
+        data-room-panel="desktop"
+        role="tabpanel"
+        aria-labelledby="door-desktop"
+        class="projects-room-panel"
+      >
+        <h3 class="room-nojs-heading font-mono text-xs font-semibold tracking-wider text-secondary uppercase mb-4">
+          {doors[1].title} ({roomGroups.desktop.length})
+        </h3>
+        <div class="projects-room-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {roomGroups.desktop.map((item) => {
+            const displayTags = item.techStack.slice(0, 4);
+            const hasRelease = Boolean(item.releaseUrl);
+            const imgPosClass = item.triggerId === 'unduhin' ? 'object-left-top' : 'object-top';
+            return (
+              <article
+                data-project-card
+                data-room="desktop"
+                data-project-id={item.triggerId}
+                class="card-interactive surface-elevated group min-w-0 rounded-xl border border-outline-variant/15 overflow-clip flex flex-col justify-between"
+              >
+                <div class="flex flex-col flex-1 min-w-0">
+                  <div class="aspect-video w-full overflow-hidden border-b border-outline-variant/15 bg-surface-container-lowest">
+                    {item.image && (
+                      <img
+                        src={item.image}
+                        alt={item.imageAlt}
+                        width="800"
+                        height="450"
+                        loading="lazy"
+                        decoding="async"
+                        class={`w-full h-full object-cover ${imgPosClass} img-zoom`}
+                      />
+                    )}
+                  </div>
+
+                  <div class="p-4 flex flex-col gap-2.5 flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">
+                        {item.badge}
+                      </span>
+                      <span class="font-mono text-[10px] text-outline whitespace-nowrap">
+                        {item.category}
+                      </span>
+                    </div>
+
+                    <h3 class="text-base font-semibold text-primary leading-snug group-hover:text-secondary transition-colors">
+                      <button
+                        type="button"
+                        data-project-trigger={item.triggerId}
+                        class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0"
+                      >
+                        {item.title}
+                      </button>
+                    </h3>
+
+                    <p class="text-xs sm:text-[13px] text-on-surface-variant leading-relaxed m-0 line-clamp-3">
+                      {item.impact}
+                    </p>
+
+                    {hasRelease && item.releaseMeta && (
+                      <div
+                        data-release-meta
+                        class="flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-1.5 rounded-md bg-surface-container-lowest border border-outline-variant/20 font-mono text-[11px] text-on-surface tabular-nums"
+                      >
+                        <span class="text-secondary font-semibold">{item.releaseMeta.version}</span>
+                        <span class="text-outline/50" aria-hidden="true">|</span>
+                        <span>{item.releaseMeta.os}</span>
+                        <span class="text-outline/50" aria-hidden="true">|</span>
+                        <span>{item.releaseMeta.size}</span>
+                      </div>
+                    )}
+
+                    <div class="flex flex-wrap gap-1.5 pt-1 mt-auto">
+                      {displayTags.map((tech) => (
+                        <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[10px] whitespace-nowrap">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="px-4 py-1.5 border-t border-outline-variant/10 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    data-project-trigger={item.triggerId}
+                    aria-label={`${detailLabel} — ${item.title}`}
+                    class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 px-0 min-h-[44px]"
+                  >
+                    <span>{detailLabel}</span>
+                    <span class="text-secondary" aria-hidden="true">↗</span>
+                  </button>
+                  {hasRelease && item.releaseUrl && (
+                    <a
+                      href={item.releaseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${downloadLabel} — ${item.title}`}
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary-container text-secondary-fixed text-xs font-semibold hover:bg-secondary hover:text-on-primary transition-colors min-h-[44px] whitespace-nowrap"
+                    >
+                      <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/>
+                      </svg>
+                      <span>{downloadLabel}</span>
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Room 3: AI & Computer Vision (1-column Flagship Showcase with YoloDemo) -->
+      <div
+        id="room-ai"
+        data-room-panel="ai"
+        role="tabpanel"
+        aria-labelledby="door-ai"
+        class="projects-room-panel"
+      >
+        <h3 class="room-nojs-heading font-mono text-xs font-semibold tracking-wider text-secondary uppercase mb-4">
+          {doors[2].title} ({roomGroups.ai.length})
+        </h3>
+        {aiProject && (
+          <article
+            data-project-card
+            data-room="ai"
+            data-project-id={aiProject.triggerId}
+            class="card-interactive surface-glass group min-w-0 rounded-2xl border border-outline-variant/20 border-t-[3px] border-t-accent overflow-clip grid grid-cols-1 lg:grid-cols-12 items-stretch"
+          >
+            <div class="lg:col-span-6 p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-5 min-w-0">
+              <div class="flex flex-col gap-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="yolo-precision-counter" class="fx-blur-target px-2.5 py-1 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold tracking-wide whitespace-nowrap">
+                      {aiProject.badge}
+                    </span>
+                    <span class="px-2.5 py-1 rounded bg-surface-container-high text-primary font-mono text-[11px] whitespace-nowrap">
+                      {aiProject.category}
+                    </span>
+                  </div>
+                  <span class="font-mono text-[11px] text-accent uppercase tracking-wider font-semibold">
+                    FLAGSHIP
+                  </span>
+                </div>
+
+                <h3 class="text-xl md:text-2xl font-semibold text-primary group-hover:text-secondary transition-colors">
+                  <button
+                    type="button"
+                    data-project-trigger={aiProject.triggerId}
+                    class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0"
+                  >
+                    {aiProject.title}
+                  </button>
+                </h3>
+
+                <p class="text-sm md:text-base text-on-surface-variant m-0 leading-relaxed max-w-xl">
+                  {aiProject.impact}
+                </p>
+
+                <ul class="list-none p-0 m-0 flex flex-col gap-1.5 text-xs sm:text-sm text-on-surface-variant">
+                  {aiProject.highlights.slice(0, 2).map((line) => (
+                    <li class="flex items-start gap-2">
+                      <span class="text-secondary shrink-0 mt-0.5" aria-hidden="true">•</span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  {aiProject.techStack.slice(0, 4).map((tech) => (
+                    <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px] whitespace-nowrap">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <button type="button" data-project-trigger="yolo" class="font-mono text-[11px] text-accent uppercase tracking-wider hover:underline transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'FLAGSHIP — Lihat spesifikasi proyek Object Detection' : 'FLAGSHIP — View Object Detection project specifications'}>
-                <span>FLAGSHIP</span>
-                <span class="text-accent" aria-hidden="true">↗</span>
-              </button>
-            </div>
 
-            <div>
-              <h3 class="text-xl md:text-2xl font-semibold text-primary group-hover:text-secondary transition-colors">
-                <button type="button" data-project-trigger="yolo" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                  {getLocalized(card1.title, lang)}
+              <div class="pt-3 border-t border-outline-variant/10 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  data-project-trigger={aiProject.triggerId}
+                  aria-label={`${detailLabel} — ${aiProject.title}`}
+                  class="btn-interactive inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors cursor-pointer min-h-[44px]"
+                >
+                  <span>{detailLabel}</span>
+                  <span aria-hidden="true">↗</span>
                 </button>
-              </h3>
-              <p class="text-sm md:text-base text-on-surface-variant mt-2 max-w-2xl leading-relaxed">
-                {getLocalized(card1.description, lang)}
-              </p>
+                <span class="font-mono text-[11px] text-outline">
+                  {isId ? 'Geser gambar untuk uji deteksi' : 'Drag slider to inspect detections'}
+                </span>
+              </div>
             </div>
 
-            <div class="flex flex-wrap gap-2 pt-1">
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">YOLO</span>
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">Computer Vision</span>
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">Python</span>
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">CNN</span>
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">Image Processing</span>
+            <div class="fx-media-reveal fx-lqip lg:col-span-6 flex flex-col border-t lg:border-t-0 lg:border-l border-outline-variant/10 overflow-clip">
+              <div data-parallax-media class="w-full h-full">
+                <YoloDemo client:visible lang={lang} />
+              </div>
             </div>
-          </div>
-          {specByTrigger.yolo && <ProjectPeek item={specByTrigger.yolo} lang={lang} />}
-        </div>
-
-        <!-- Visual Preview with responsive picture element & interactive YOLO comparison island -->
-        <div class="fx-media-reveal fx-lqip lg:col-span-5 flex flex-col border-t lg:border-t-0 lg:border-l border-outline-variant/10 overflow-clip">
-          <div data-parallax-media class="w-full h-full">
-            <YoloDemo client:visible lang={lang} />
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 2: SIBARISTA Tourism Information System -->
-      <article data-domain="backend" class="scroll-reveal card-interactive surface-elevated group min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
-        <div class="p-5 sm:p-6 lg:p-6 flex flex-col gap-3.5 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="fx-blur-target px-2.5 py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold">RESTful API &amp; RBAC</span>
-            <button type="button" data-project-trigger="sibarista" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1" aria-label={lang === 'id' ? 'KOTA SEMARANG — Lihat rincian teknis SIBARISTA' : 'KOTA SEMARANG — View SIBARISTA technical details'}>
-              <span>KOTA SEMARANG</span>
-              <span class="text-secondary" aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <div>
-            <h3 class="text-lg md:text-xl font-semibold text-primary group-hover:text-secondary transition-colors">
-              <button type="button" data-project-trigger="sibarista" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                {getLocalized(card2.title, lang)}
-              </button>
-            </h3>
-            <p class="text-xs md:text-sm text-on-surface-variant mt-2 leading-relaxed">
-              {getLocalized(card2.description, lang)}
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">NestJS</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">TypeScript</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">Prisma</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">PostgreSQL</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">JWT</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">Cloudinary</span>
-          </div>
-          <ArchitectureStrip title={archLabel} nodes={archFlows.sibarista} />
-          {specByTrigger.sibarista && <ProjectPeek item={specByTrigger.sibarista} lang={lang} />}
-        </div>
-        <div class="px-5 sm:px-6 lg:px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/10">
-          <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://sibarista-disbudpar.vercel.app" target="_blank" rel="noopener noreferrer">
-            <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
-            </svg>
-            <span>Live Portal</span>
-          </a>
-          <button type="button" data-project-trigger="sibarista" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer" aria-label={lang === 'id' ? 'NEON DB — Lihat rincian teknis SIBARISTA' : 'NEON DB — View SIBARISTA technical details'}>
-            NEON DB
-          </button>
-        </div>
-      </article>
-
-      <!-- Card 3: Classical Cryptography & Security Tools -->
-      <article data-domain="security" class="scroll-reveal card-interactive surface-elevated group min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
-        <div class="p-5 sm:p-6 lg:p-6 flex flex-col gap-4 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="fx-blur-target px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-mono text-[11px]">SECURITY</span>
-            <button type="button" data-project-trigger="kriptografi" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1" aria-label={lang === 'id' ? 'REACT + TS — Buka rincian proyek Kriptografi' : 'REACT + TS — View Cryptography project specifications'}>
-              <span>REACT + TS</span>
-              <span class="text-secondary" aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <div>
-            <h3 class="text-lg md:text-xl font-semibold text-primary group-hover:text-secondary transition-colors">
-              <button type="button" data-project-trigger="kriptografi" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                {getLocalized(card3.title, lang)}
-              </button>
-            </h3>
-            <p class="text-xs md:text-sm text-on-surface-variant mt-2 leading-relaxed">
-              {getLocalized(card3.description, lang)}
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">React</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">TypeScript</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">Tailwind CSS</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">Vite</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">Cryptography</span>
-            <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">Classical Ciphers</span>
-          </div>
-          <CipherPreview client:visible lang={lang} />
-          {specByTrigger.kriptografi && <ProjectPeek item={specByTrigger.kriptografi} lang={lang} />}
-        </div>
-        <div class="px-5 sm:px-6 lg:px-6 py-4 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 lg:gap-y-4 border-t border-outline-variant/10">
-          <div class="flex flex-wrap items-center gap-3">
-            <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://tugas-proyek-kriptografi-klasik.vercel.app" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
-              </svg>
-              <span>{openLiveDemoText}</span>
-            </a>
-            <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/Tugas-Proyek-Kriptografi-Klasik" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/>
-              </svg>
-              <span>{sourceCodeText}</span>
-            </a>
-          </div>
-          <button type="button" data-project-trigger="kriptografi" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'CIPHER CORE — Lihat rincian teknis Kriptografi' : 'CIPHER CORE — View Cryptography technical details'}>
-            CIPHER CORE
-          </button>
-        </div>
-      </article>
-
-      <!-- Card 4: Digital Portfolio & Web Applications (Spans 2 cols on md/lg) -->
-      <article data-domain="web" class="scroll-reveal card-interactive surface-elevated group md:col-span-2 min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
-        <div class="p-5 sm:p-6 lg:p-8 flex flex-col gap-4 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-              <span class="fx-blur-target px-2.5 py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold">{getLocalized(card4.badge, lang)}</span>
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">FRONTEND</span>
-            </div>
-            <button type="button" data-project-trigger="portfolio" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1" aria-label={lang === 'id' ? 'WEB SUITE — Lihat rincian spesifikasi portofolio' : 'WEB SUITE — View Portfolio project specifications'}>
-              <span>WEB SUITE</span>
-              <span class="text-secondary" aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <div>
-            <h3 class="text-lg md:text-xl font-semibold text-primary group-hover:text-secondary transition-colors">
-              <button type="button" data-project-trigger="portfolio" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                {getLocalized(card4.title, lang)}
-              </button>
-            </h3>
-            <p class="text-sm md:text-base text-on-surface-variant mt-2 max-w-xl leading-relaxed">
-              {getLocalized(card4.description, lang)}
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            {card4.tech_stack.value.map((tech: string) => (
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">{tech}</span>
-            ))}
-          </div>
-          <ArchitectureStrip title={archLabel} nodes={archFlows.portfolio} />
-          {specByTrigger.portfolio && <ProjectPeek item={specByTrigger.portfolio} lang={lang} />}
-        </div>
-        <div class="px-5 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 lg:gap-4 border-t border-outline-variant/10">
-          <div class="flex flex-wrap items-center gap-2 lg:gap-3">
-            <a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-bright text-primary text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors min-h-[44px]" href="https://myportfolio-zeta-peach-42.vercel.app" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
-              </svg>
-              <span>Portfolio</span>
-            </a>
-            <a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high text-on-surface text-xs font-medium hover:bg-surface-bright transition-colors min-h-[44px]" href="https://oplan-447w0tapl-robertuswilliamsusantos-projects.vercel.app" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-              </svg>
-              <span>To-Do App</span>
-            </a>
-            <a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high text-on-surface text-xs font-medium hover:bg-surface-bright transition-colors min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/Myportfolio" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/>
-              </svg>
-              <span>{sourceCodeText}</span>
-            </a>
-          </div>
-          <button type="button" data-project-trigger="portfolio" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer" aria-label={lang === 'id' ? 'MODERN WEB STACK — Lihat rincian teknis Portofolio' : 'MODERN WEB STACK — View Portfolio technical details'}>
-            MODERN WEB STACK
-          </button>
-        </div>
-      </article>
-
-      <!-- Card 5: Expense Tracker & Automation Tools -->
-      <article data-domain="web" class="scroll-reveal card-interactive surface-elevated group min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
-        <div class="p-5 sm:p-6 lg:p-6 flex flex-col gap-4 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-mono text-[11px]">TOOLING</span>
-            <button type="button" data-project-trigger="expense-tracker" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1" aria-label={lang === 'id' ? 'PYTHON — Lihat rincian spesifikasi Expense Tracker' : 'PYTHON — View Expense Tracker project specifications'}>
-              <span>PYTHON</span>
-              <span class="text-secondary" aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <div>
-            <h3 class="text-lg md:text-xl font-semibold text-primary group-hover:text-secondary transition-colors">
-              <button type="button" data-project-trigger="expense-tracker" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                {getLocalized(card5.title, lang)}
-              </button>
-            </h3>
-            <p class="text-xs md:text-sm text-on-surface-variant mt-2 leading-relaxed">
-              {getLocalized(card5.description, lang)}
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            {card5.tech_stack.value.map((tech: string) => (
-              <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">{tech}</span>
-            ))}
-          </div>
-          <ArchitectureStrip title={archLabel} nodes={archFlows['expense-tracker']} />
-          {specByTrigger['expense-tracker'] && <ProjectPeek item={specByTrigger['expense-tracker']} lang={lang} />}
-        </div>
-        <div class="px-5 sm:px-6 lg:px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/10">
-          <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://expense-tracker-six-sigma-30.vercel.app" target="_blank" rel="noopener noreferrer">
-            <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
-            </svg>
-            <span>{openLiveDemoText}</span>
-          </a>
-          <button type="button" data-project-trigger="expense-tracker" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer" aria-label={lang === 'id' ? 'AUTOMATION — Lihat rincian teknis Expense Tracker' : 'AUTOMATION — View Expense Tracker technical details'}>
-            AUTOMATION
-          </button>
-        </div>
-      </article>
-
-      <!-- Card 6: PartsBin — Component Catalog & BOM Calculator (Spans 2 cols on lg) -->
-      <article data-domain="web backend" class="scroll-reveal card-interactive surface-elevated group lg:col-span-2 min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-hidden hover-lift flex flex-col justify-between">
-        <div class="p-5 sm:p-6 lg:p-8 flex flex-col gap-4 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-              <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">REACT + EXPRESS</span>
-              <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px] whitespace-nowrap">PWA &amp; INVENTORY</span>
-            </div>
-            <button type="button" data-project-trigger="partsbin" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'BOM CALCULATOR — Lihat rincian spesifikasi PartsBin' : 'BOM CALCULATOR — View PartsBin project specifications'}>
-              <span>BOM CALCULATOR</span>
-              <span class="text-secondary" aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <div>
-            <h3 class="text-lg md:text-xl font-semibold text-primary group-hover:text-secondary transition-colors">
-              <button type="button" data-project-trigger="partsbin" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                {getLocalized(card6.title, lang)}
-              </button>
-            </h3>
-            <p class="text-sm md:text-base text-on-surface-variant mt-2 max-w-2xl leading-relaxed">
-              {getLocalized(card6.description, lang)}
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            {card6.tech_stack.value.map((tech: string) => (
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">{tech}</span>
-            ))}
-          </div>
-          <ArchitectureStrip title={archLabel} nodes={archFlows.partsbin} />
-          {specByTrigger.partsbin && <ProjectPeek item={specByTrigger.partsbin} lang={lang} />}
-        </div>
-        <div class="px-5 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/10">
-          <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://partsbin-web.vercel.app" target="_blank" rel="noopener noreferrer">
-            <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
-            </svg>
-            <span>{openLiveDemoText}</span>
-          </a>
-          <button type="button" data-project-trigger="partsbin" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer" aria-label={lang === 'id' ? 'OFFLINE PWA — Lihat rincian teknis PartsBin' : 'OFFLINE PWA — View PartsBin technical details'}>
-            OFFLINE PWA
-          </button>
-        </div>
-      </article>
-
-      <!-- Card 7: unduhin — Offline Media & Conversion Utility (1 col on md/lg paired with Cutroom) -->
-      <article data-domain="web" class="scroll-reveal card-interactive surface-elevated group min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-clip hover-lift flex flex-col justify-between">
-        <div class="p-5 sm:p-6 lg:p-6 flex flex-col gap-4 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-              <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">{getLocalized(card7.badge, lang)}</span>
-              <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px] whitespace-nowrap">{getLocalized(card7.category, lang)}</span>
-            </div>
-            <button type="button" data-project-trigger="unduhin" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'OPEN SOURCE — Lihat rincian spesifikasi unduhin' : 'OPEN SOURCE — View unduhin project specifications'}>
-              <span>OPEN SOURCE</span>
-              <span class="text-secondary" aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <div>
-            <h3 class="text-lg md:text-xl font-semibold text-primary group-hover:text-secondary transition-colors">
-              <button type="button" data-project-trigger="unduhin" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                {getLocalized(card7.title, lang)}
-              </button>
-            </h3>
-            <p class="text-xs md:text-sm text-on-surface-variant mt-2 leading-relaxed">
-              {getLocalized(card7.description, lang)}
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            {card7.tech_stack.value.map((tech: string) => (
-              <span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">{tech}</span>
-            ))}
-          </div>
-          <ArchitectureStrip title={archLabel} nodes={archFlows.unduhin} />
-          {specByTrigger.unduhin && <ProjectPeek item={specByTrigger.unduhin} lang={lang} />}
-        </div>
-        <div class="px-5 sm:px-6 lg:px-6 py-4 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 border-t border-outline-variant/10">
-          <div class="flex flex-wrap items-center gap-3">
-            <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/unduhin/releases/latest" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/>
-              </svg>
-              <span>{downloadInstallerText}</span>
-            </a>
-            <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/unduhin" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/>
-              </svg>
-              <span>{sourceCodeText}</span>
-            </a>
-          </div>
-          <button type="button" data-project-trigger="unduhin" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'LOCAL-FIRST — Lihat rincian teknis unduhin' : 'LOCAL-FIRST — View unduhin technical details'}>
-            LOCAL-FIRST
-          </button>
-        </div>
-      </article>
-
-      <!-- Card 8: Cutroom — Local AI Desktop Image Toolkit (Spans 2 cols on lg) -->
-      <article data-domain="ai" class="scroll-reveal card-interactive surface-elevated group lg:col-span-2 min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-clip hover-lift flex flex-col justify-between">
-        <div class="p-5 sm:p-6 lg:p-8 flex flex-col gap-4 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-              <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">{getLocalized(card8.badge, lang)}</span>
-              <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px] whitespace-nowrap">{getLocalized(card8.category, lang)}</span>
-            </div>
-            <button type="button" data-project-trigger="cutroom" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'OPEN SOURCE • MIT — Lihat rincian spesifikasi Cutroom' : 'OPEN SOURCE • MIT — View Cutroom project specifications'}>
-              <span>OPEN SOURCE • MIT</span>
-              <span class="text-secondary" aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <div>
-            <h3 class="text-lg md:text-xl font-semibold text-primary group-hover:text-secondary transition-colors">
-              <button type="button" data-project-trigger="cutroom" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                {getLocalized(card8.title, lang)}
-              </button>
-            </h3>
-            <p class="text-sm md:text-base text-on-surface-variant mt-2 max-w-2xl leading-relaxed">
-              {getLocalized(card8.description, lang)}
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            {card8.tech_stack.value.map((tech: string) => (
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">{tech}</span>
-            ))}
-          </div>
-          <ArchitectureStrip title={archLabel} nodes={archFlows.cutroom} />
-          {specByTrigger.cutroom && <ProjectPeek item={specByTrigger.cutroom} lang={lang} />}
-        </div>
-        <div class="px-5 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/10">
-          <div class="flex flex-wrap items-center gap-3">
-            <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/Cutroom/releases/latest" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/>
-              </svg>
-              <span>{downloadInstallerText}</span>
-            </a>
-            <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/Cutroom" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/>
-              </svg>
-              <span>{sourceCodeText}</span>
-            </a>
-          </div>
-          <button type="button" data-project-trigger="cutroom" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'ZERO TELEMETRY — Lihat rincian teknis Cutroom' : 'ZERO TELEMETRY — View Cutroom technical details'}>
-            ZERO TELEMETRY
-          </button>
-        </div>
-      </article>
-
-      <!-- Card 9: Robi — Native Rust Dynamic Island for Windows (Full width row 5 on md/lg) -->
-      <article data-domain="ai" class="scroll-reveal card-interactive surface-elevated group md:col-span-2 lg:col-span-3 min-w-0 rounded-2xl bg-surface-container-low border border-outline-variant/15 overflow-clip hover-lift flex flex-col justify-between">
-        <div class="p-5 sm:p-6 lg:p-8 flex flex-col gap-4 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-              <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">{getLocalized(card9.badge, lang)}</span>
-              <span class="px-2 lg:px-2.5 py-0.5 lg:py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px] whitespace-nowrap">{getLocalized(card9.category, lang)}</span>
-            </div>
-            <button type="button" data-project-trigger="robi" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? 'OPEN SOURCE • MIT — Lihat rincian spesifikasi Robi' : 'OPEN SOURCE • MIT — View Robi project specifications'}>
-              <span>OPEN SOURCE • MIT</span>
-              <span class="text-secondary" aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <div>
-            <h3 class="text-lg md:text-xl font-semibold text-primary group-hover:text-secondary transition-colors">
-              <button type="button" data-project-trigger="robi" class="text-left font-inherit text-inherit hover:text-secondary transition-colors cursor-pointer bg-transparent border-0 p-0">
-                {getLocalized(card9.title, lang)}
-              </button>
-            </h3>
-            <p class="text-sm md:text-base text-on-surface-variant mt-2 max-w-3xl leading-relaxed">
-              {getLocalized(card9.description, lang)}
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            {card9.tech_stack.value.map((tech: string) => (
-              <span class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]">{tech}</span>
-            ))}
-          </div>
-          <ArchitectureStrip title={archLabel} nodes={archFlows.robi} />
-          {specByTrigger.robi && <ProjectPeek item={specByTrigger.robi} lang={lang} />}
-        </div>
-        <div class="px-5 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/10">
-          <div class="flex flex-wrap items-center gap-3">
-            <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/Robi/releases/latest" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current text-secondary" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/>
-              </svg>
-              <span>{downloadInstallerText}</span>
-            </a>
-            <a class="inline-flex items-center gap-1.5 text-xs text-primary hover:text-secondary transition-colors font-medium min-h-[44px]" href="https://github.com/RobertusWilliamSusanto/Robi" target="_blank" rel="noopener noreferrer">
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/>
-              </svg>
-              <span>{sourceCodeText}</span>
-            </a>
-          </div>
-          <button type="button" data-project-trigger="robi" class="font-mono text-[11px] text-outline hover:text-secondary transition-colors cursor-pointer shrink-0 whitespace-nowrap" aria-label={lang === 'id' ? '0.0% IDLE CPU — Lihat rincian teknis Robi' : '0.0% IDLE CPU — View Robi technical details'}>
-            0.0% IDLE CPU
-          </button>
-        </div>
-      </article>
+          </article>
+        )}
+      </div>
 
     </div>
   </div>

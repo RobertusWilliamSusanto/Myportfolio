@@ -337,6 +337,9 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
         d.setAttribute('data-perf', 'lite');
       }
       d.classList.add('js');
+      const roomMap = { '#projects-web': 'web', '#projects-desktop': 'desktop', '#projects-ai': 'ai' };
+      const initRoom = Object.prototype.hasOwnProperty.call(roomMap, window.location.hash) ? roomMap[window.location.hash] : 'web';
+      d.setAttribute('data-active-room', initRoom);
     })();
   </script>
 
@@ -363,6 +366,7 @@ const skipToContentText = lang === 'id' ? 'Lewati ke konten utama' : 'Skip to ma
   <script>
     import '../scripts/smoothMotion';
     import '../scripts/commandPaletteLoader';
+    import '../scripts/projectDoorsLoader';
   </script>
 </body>
 </html>

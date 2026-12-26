@@ -23,6 +23,7 @@ const { lang = 'id' } = Astro.props;
 const projectCatalog = getPublicProjectCatalog(lang);
 const modalCatalog = projectCatalog.map((c) => ({
   triggerId: c.triggerId,
+  room: c.room,
   title: c.title,
   badge: c.badge,
   category: c.category,
@@ -30,8 +31,11 @@ const modalCatalog = projectCatalog.map((c) => ({
   techStack: c.techStack,
   metrics: c.metrics,
   modalHighlights: c.modalHighlights,
+  archFlow: c.archFlow,
   demoUrl: c.demoUrl,
-  repoUrl: c.repoUrl
+  repoUrl: c.repoUrl,
+  releaseUrl: c.releaseUrl,
+  releaseMeta: c.releaseMeta
 }));
 const modalTriggerIds = modalCatalog.map((c) => c.triggerId);
 

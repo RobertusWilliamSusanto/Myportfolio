@@ -594,11 +594,11 @@ html:not([data-perf="lite"]):not([data-motion="reduced"]) .card-interactive:focu
   }
 
   /* Desktop sibling spotlight via :has() [UNVERIFIED on Safari/Firefox] */
-  html:not([data-perf="lite"]):not([data-motion="reduced"]) #projects-grid .card-interactive > * {
+  html:not([data-perf="lite"]):not([data-motion="reduced"]) .projects-room-grid .card-interactive > * {
     transition: opacity var(--duration-base) ease;
   }
 
-  html:not([data-perf="lite"]):not([data-motion="reduced"]) #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
+  html:not([data-perf="lite"]):not([data-motion="reduced"]) .projects-room-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
     opacity: 0.72;
   }
 }
@@ -617,23 +617,85 @@ html[data-perf="rich"][data-fx="2"] .skill-chip:active {
   transition-duration: var(--duration-instant);
 }
 
-/* --- I2: Project Filter Transitions --- */
-#projects-grid [data-domain][hidden],
-#projects-grid[data-active-filter="ai"] [data-domain]:not([data-domain~="ai"]),
-#projects-grid[data-active-filter="backend"] [data-domain]:not([data-domain~="backend"]),
-#projects-grid[data-active-filter="security"] [data-domain]:not([data-domain~="security"]),
-#projects-grid[data-active-filter="web"] [data-domain]:not([data-domain~="web"]) {
+/* --- Three Architectural Doors (Pre-Paint Anti-CLS + Compositor Threshold) --- */
+html[data-active-room="web"] [data-room-panel]:not([data-room-panel="web"]),
+html[data-active-room="desktop"] [data-room-panel]:not([data-room-panel="desktop"]),
+html[data-active-room="ai"] [data-room-panel]:not([data-room-panel="ai"]) {
   display: none;
 }
 
-@keyframes filter-card-in {
-  0% { opacity: 0; transform: translateY(10px) scale(0.985); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+html.js .room-nojs-heading {
+  display: none;
 }
 
-#projects-grid [data-domain].filter-enter {
-  animation: filter-card-in var(--duration-base) var(--ease-standard) both;
-  animation-delay: var(--filter-stagger, 0ms);
+.door-tab {
+  background-color: var(--surface-container-low);
+  border-color: color-mix(in srgb, var(--outline-variant) 25%, transparent);
+  overflow: clip;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.door-tab:hover {
+  background-color: var(--surface-container);
+  border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+}
+
+.door-tab.is-active {
+  background-color: var(--surface-container);
+  border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+}
+
+.door-jamb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    opacity var(--duration-fast) ease;
+  pointer-events: none;
+}
+
+.door-tab.is-active .door-jamb {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.door-tab.is-active .door-count {
+  background-color: var(--secondary-container);
+  color: var(--secondary-fixed);
+}
+
+.door-chevron {
+  transform: rotate(-90deg);
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    color var(--duration-fast) ease;
+}
+
+.door-tab.is-active .door-chevron {
+  transform: rotate(0deg);
+  color: var(--accent);
+}
+
+.projects-room-panel {
+  transform-origin: center top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door-tab,
+  .door-jamb,
+  .door-chevron {
+    transition: none !important;
+  }
 }
 
 /* --- Unified Interactive Button & Link States --- */
@@ -698,31 +760,6 @@ button:disabled {
 .nav-indicator-top {
   bottom: auto;
   top: 0;
-}
-
-.filter-indicator-pill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 2.5px;
-  border-radius: 9999px;
-  background-color: var(--secondary);
-  transform-origin: left center;
-  transform: translate3d(0, 0, 0) scaleX(0);
-  opacity: 0;
-  z-index: 5;
-  transition: transform var(--duration-base) var(--ease-standard), opacity var(--duration-fast) ease;
-}
-
-.project-peek-details summary::-webkit-details-marker {
-  display: none;
-}
-.peek-chevron {
-  transition: transform var(--duration-fast) var(--ease-standard);
-}
-.project-peek-details[open] .peek-chevron {
-  transform: rotate(45deg);
 }
 
 /* --- Skill Matrix Chips --- */
@@ -848,8 +885,7 @@ html[data-motion="reduced"] .hero-word-inner,
 html[data-motion="reduced"] .hero-mono-typing,
 html[data-motion="reduced"] .hero-settle,
 html[data-motion="reduced"] .scroll-reveal,
-html[data-motion="reduced"] .timeline-draw-line,
-html[data-motion="reduced"] #projects-grid [data-domain].filter-enter {
+html[data-motion="reduced"] .timeline-draw-line {
   animation: none !important;
   opacity: 1 !important;
   filter: none !important;
@@ -869,7 +905,9 @@ html[data-motion="reduced"] .skill-marquee {
   display: none !important;
 }
 html[data-motion="reduced"] .scroll-reveal,
-html[data-motion="reduced"] .peek-chevron,
+html[data-motion="reduced"] .door-tab,
+html[data-motion="reduced"] .door-jamb,
+html[data-motion="reduced"] .door-chevron,
 html[data-motion="reduced"] .cta-arrow,
 html[data-motion="reduced"] #hero-scroll-cue,
 html[data-motion="reduced"] [data-magnetic],
@@ -904,8 +942,7 @@ html[data-motion="reduced"] .fx-blur-pop {
   transform: none !important;
   clip-path: none !important;
 }
-html[data-motion="reduced"] .nav-indicator,
-html[data-motion="reduced"] .filter-indicator-pill {
+html[data-motion="reduced"] .nav-indicator {
   transition: none !important;
 }
 html[data-motion="reduced"] .card-interactive,
@@ -913,8 +950,8 @@ html[data-motion="reduced"] .hover-lift {
   transform: none !important;
   will-change: auto !important;
 }
-html[data-motion="reduced"] #projects-grid .card-interactive > *,
-html[data-motion="reduced"] #projects-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
+html[data-motion="reduced"] .projects-room-grid .card-interactive > *,
+html[data-motion="reduced"] .projects-room-grid:has(.card-interactive:hover) .card-interactive:not(:hover) > * {
   transition: none !important;
   opacity: 1 !important;
 }
