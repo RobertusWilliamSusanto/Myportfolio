@@ -186,10 +186,10 @@ const initialStatus = isId
                   <div class="p-4 flex flex-col gap-2.5 flex-1 min-w-0">
                     <div class="flex flex-wrap items-center justify-between gap-1.5">
                       <span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">
-                        {item.flagship ? 'AI • FLAGSHIP' : item.badge}
+                        {item.badge}
                       </span>
-                      <span class="font-mono text-[10px] text-outline whitespace-nowrap">
-                        {item.flagship ? item.badge : item.category}
+                      <span class={`font-mono text-[10px] uppercase tracking-wider whitespace-nowrap ${item.flagship ? 'text-accent font-semibold' : 'text-outline'}`}>
+                        {item.category}
                       </span>
                     </div>
 
@@ -292,7 +292,7 @@ const initialStatus = isId
                       <span class="px-2 py-0.5 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">
                         {item.badge}
                       </span>
-                      <span class="font-mono text-[10px] text-outline whitespace-nowrap">
+                      <span class="font-mono text-[10px] uppercase tracking-wider text-outline whitespace-nowrap">
                         {item.category}
                       </span>
                     </div>
@@ -387,15 +387,15 @@ const initialStatus = isId
               <div class="flex flex-col gap-3.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span id="yolo-precision-counter" class="fx-blur-target px-2.5 py-1 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold tracking-wide whitespace-nowrap">
+                    <span class="px-2.5 py-1 rounded bg-surface-container-high text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">
                       {aiProject.badge}
                     </span>
-                    <span class="px-2.5 py-1 rounded bg-surface-container-high text-primary font-mono text-[11px] whitespace-nowrap">
-                      {aiProject.category}
+                    <span id="yolo-precision-counter" class="fx-blur-target px-2.5 py-1 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold tracking-wide whitespace-nowrap">
+                      &gt;90% EVALUATION
                     </span>
                   </div>
-                  <span class="font-mono text-[11px] text-accent uppercase tracking-wider font-semibold">
-                    FLAGSHIP
+                  <span class="font-mono text-[11px] text-accent uppercase tracking-wider font-semibold whitespace-nowrap">
+                    {aiProject.category}
                   </span>
                 </div>
 

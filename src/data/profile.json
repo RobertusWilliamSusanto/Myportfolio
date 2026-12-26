@@ -118,11 +118,11 @@
         "public": true
       },
       "badge": {
-        "value": "NEXT.JS 15 + ONNX",
+        "value": "Next.js 15 + ONNX",
         "public": true
       },
       "category": {
-        "value": "AI / SEMANTIC SEARCH",
+        "value": "AI · FLAGSHIP",
         "public": true
       },
       "flagship": {
@@ -184,11 +184,11 @@
         "public": true
       },
       "badge": {
-        "value": ">90% EVALUATION",
+        "value": "YOLO + CNN",
         "public": true
       },
       "category": {
-        "value": "AI / COMPUTER VISION",
+        "value": "AI · FLAGSHIP",
         "public": true
       },
       "flagship": {
@@ -243,7 +243,7 @@
         "public": true
       },
       "badge": {
-        "value": "RESTful API & RBAC",
+        "value": "NestJS + Prisma",
         "public": true
       },
       "category": {
@@ -309,7 +309,7 @@
         "public": true
       },
       "badge": {
-        "value": "REACT + TS",
+        "value": "React + TypeScript",
         "public": true
       },
       "category": {
@@ -375,7 +375,7 @@
         "public": true
       },
       "badge": {
-        "value": "Astro 7 & Tailwind",
+        "value": "Astro 7 + Preact",
         "public": true
       },
       "category": {
@@ -439,11 +439,11 @@
         "public": true
       },
       "badge": {
-        "value": "WEB PRODUCTIVITY",
+        "value": "React + Tailwind",
         "public": true
       },
       "category": {
-        "value": "TASK MANAGEMENT",
+        "value": "PRODUCTIVITY",
         "public": true
       },
       "flagship": {
@@ -501,11 +501,11 @@
         "public": true
       },
       "badge": {
-        "value": "TOOLING & AUTOMATION",
+        "value": "Python + Web",
         "public": true
       },
       "category": {
-        "value": "TOOLING",
+        "value": "FINANCE TOOL",
         "public": true
       },
       "flagship": {
@@ -566,7 +566,7 @@
         "public": true
       },
       "badge": {
-        "value": "REACT + EXPRESS",
+        "value": "React + Express",
         "public": true
       },
       "category": {
@@ -632,7 +632,7 @@
         "public": true
       },
       "badge": {
-        "value": "TAURI v2 + RUST",
+        "value": "Tauri v2 + Rust",
         "public": true
       },
       "category": {
@@ -704,11 +704,11 @@
         "public": true
       },
       "badge": {
-        "value": "TAURI v2 + ONNX",
+        "value": "Tauri v2 + ONNX",
         "public": true
       },
       "category": {
-        "value": "AI DESKTOP TOOLKIT",
+        "value": "AI DESKTOP",
         "public": true
       },
       "flagship": {
@@ -776,11 +776,11 @@
         "public": true
       },
       "badge": {
-        "value": "RUST + WIN32",
+        "value": "Rust + Win32",
         "public": true
       },
       "category": {
-        "value": "NATIVE DESKTOP UTILITY",
+        "value": "NATIVE UTILITY",
         "public": true
       },
       "flagship": {

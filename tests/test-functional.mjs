@@ -422,7 +422,7 @@ async function testPage(pageUrl, lang) {
   await page.keyboard.up('Control');
   await page.waitForSelector('#cmd-palette-dialog[open]', { timeout: 3000 });
   await page.focus('#cmd-palette-input');
-  for (const kw of ['Next.js', 'AI', 'PDF', 'IndexedDB', 'Web Worker', 'Semantic Search']) {
+  for (const kw of ['Next.js', 'AI', 'PDF', 'IndexedDB', 'Web Worker', lang === 'id' ? 'semantik' : 'Semantic Search']) {
     await page.$eval('#cmd-palette-input', (el) => {
       el.select();
     });
