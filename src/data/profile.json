@@ -651,7 +651,7 @@
         "public": true
       },
       "release_meta": {
-        "version": "v1.0.0",
+        "version": "v1.1.0",
         "os": "Windows",
         "size": "~4,2 MB",
         "public": true
@@ -688,7 +688,7 @@
         "release": {
           "url": "https://github.com/RobertusWilliamSusanto/unduhin/releases/latest",
           "status": "VERIFIED_200",
-          "note": "Windows v1.0.0 installer release (~4.2 MB)",
+          "note": "Windows v1.1.0 installer release (~4.2 MB)",
           "public": true
         }
       }
@@ -723,7 +723,7 @@
         "public": true
       },
       "release_meta": {
-        "version": "v1.0.0",
+        "version": "v1.0.1",
         "os": "Windows 10/11 (x64)",
         "size": "< 15 MB",
         "public": true
@@ -754,13 +754,13 @@
         "github": {
           "url": "https://github.com/RobertusWilliamSusanto/Cutroom",
           "status": "VERIFIED_200",
-          "note": "Public open-source MIT repository for Cutroom (v1.0.0, 2026)",
+          "note": "Public open-source MIT repository for Cutroom (v1.0.1, 2026)",
           "public": true
         },
         "release": {
           "url": "https://github.com/RobertusWilliamSusanto/Cutroom/releases/latest",
           "status": "VERIFIED_200",
-          "note": "Windows 10/11 (x64) v1.0.0 NSIS installer release (< 15 MB core)",
+          "note": "Windows 10/11 (x64) v1.0.1 NSIS installer release (< 15 MB core)",
           "public": true
         }
       }
@@ -776,7 +776,7 @@
         "public": true
       },
       "badge": {
-        "value": "Rust + Win32",
+        "value": "Rust + Kotlin",
         "public": true
       },
       "category": {
@@ -795,8 +795,8 @@
         "public": true
       },
       "release_meta": {
-        "version": "v0.2.0",
-        "os": "Windows 10/11 (x64)",
+        "version": "v0.6.0",
+        "os": "Windows + Android",
         "size": "~603 KB",
         "public": true
       },
@@ -808,7 +808,7 @@
         "public": true
       },
       "tech_stack": {
-        "value": ["Rust", "Win32 API", "Direct2D / DirectComposition", "DirectWrite", "WinHTTP", "Windows DPAPI", "WMI & DDC/CI", "Gemini / Ollama"],
+        "value": ["Rust", "Win32 API", "Kotlin (Android)", "ChaCha20-Poly1305", "Direct2D / DirectComposition", "DirectWrite", "WinHTTP", "Windows DPAPI", "WMI & DDC/CI", "Gemini / Ollama"],
         "public": true
       },
       "assets": {
@@ -832,7 +832,7 @@
         "release": {
           "url": "https://github.com/RobertusWilliamSusanto/Robi/releases/latest",
           "status": "VERIFIED_200",
-          "note": "Windows 10/11 (x64) v0.2.0 portable robi.exe release (< 1 MB, ~603 KB) with SHA-256",
+          "note": "Windows + Android v0.6.0 release (portable robi.exe + Android Companion) with SHA-256",
           "public": true
         }
       }

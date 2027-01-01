@@ -152,6 +152,17 @@ async function testPage(pageUrl, lang) {
   }
 
   // Click Desktop door -> 3 cards with release metadata + GitHub Releases links
+  const doorPreviewCheck = await page.evaluate(() => ({
+    webText: document.getElementById('door-web')?.textContent || '',
+    desktopText: document.getElementById('door-desktop')?.textContent || ''
+  }));
+  if (doorPreviewCheck.webText.includes('AI Flagship')) {
+    throw new Error(`[${lang}] #door-web must not include "AI Flagship": ${doorPreviewCheck.webText}`);
+  }
+  if (!doorPreviewCheck.desktopText.includes('Robi (Windows & Android)')) {
+    throw new Error(`[${lang}] #door-desktop must include "Robi (Windows & Android)": ${doorPreviewCheck.desktopText}`);
+  }
+
   await page.click('#door-desktop');
   await page.waitForFunction(
     () => document.documentElement.getAttribute('data-active-room') === 'desktop' && !document.getElementById('room-desktop')?.hidden,
@@ -161,9 +172,21 @@ async function testPage(pageUrl, lang) {
     hash: window.location.hash,
     cards: document.querySelectorAll('#room-desktop [data-project-card]').length,
     releaseMeta: document.querySelectorAll('#room-desktop [data-release-meta]').length,
-    releaseLinks: document.querySelectorAll('#room-desktop a[href*="/releases"]').length
+    releaseLinks: document.querySelectorAll('#room-desktop a[href*="/releases"]').length,
+    unduhinMeta: document.querySelector('#room-desktop [data-project-id="unduhin"] [data-release-meta]')?.textContent || '',
+    cutroomMeta: document.querySelector('#room-desktop [data-project-id="cutroom"] [data-release-meta]')?.textContent || '',
+    robiMeta: document.querySelector('#room-desktop [data-project-id="robi"] [data-release-meta]')?.textContent || ''
   }));
-  if (desktopState.hash !== '#projects-desktop' || desktopState.cards !== 3 || desktopState.releaseMeta !== 3 || desktopState.releaseLinks !== 3) {
+  if (
+    desktopState.hash !== '#projects-desktop' ||
+    desktopState.cards !== 3 ||
+    desktopState.releaseMeta !== 3 ||
+    desktopState.releaseLinks !== 3 ||
+    !desktopState.unduhinMeta.includes('v1.1.0') ||
+    !desktopState.cutroomMeta.includes('v1.0.1') ||
+    !desktopState.robiMeta.includes('v0.6.0') ||
+    !desktopState.robiMeta.includes('Windows + Android')
+  ) {
     throw new Error(`[${lang}] Desktop room invalid: ${JSON.stringify(desktopState)}`);
   }
 
@@ -391,9 +414,43 @@ async function testPage(pageUrl, lang) {
   if (!robiDialogState.title.includes('Robi') || !hasRobiRepo || !hasRobiRelease) {
     throw new Error(`[${lang}] robi ProjectModal verification failed: ${JSON.stringify(robiDialogState)}`);
   }
+  await page.click('#modal-tab-architecture');
+  await new Promise(r => setTimeout(r, 220));
+  const robiModalLayout = await page.evaluate(() => {
+    const dlg = document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)');
+    const panel = document.getElementById('project-modal-tabpanel');
+    const footer = dlg?.querySelector('[data-modal-footer]');
+    if (!dlg || !panel || !footer) return { ok: false, reason: 'missing dlg/panel/footer' };
+    const dlgRect = dlg.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const footerRect = footer.getBoundingClientRect();
+    const panelStyle = getComputedStyle(panel);
+    const footerStyle = getComputedStyle(footer);
+    return {
+      ok: true,
+      overflowY: panelStyle.overflowY,
+      footerBg: footerStyle.backgroundColor,
+      panelBottom: Math.round(panelRect.bottom),
+      footerTop: Math.round(footerRect.top),
+      footerBottom: Math.round(footerRect.bottom),
+      dlgBottom: Math.round(dlgRect.bottom),
+      panelScrollHeight: panel.scrollHeight,
+      panelClientHeight: panel.clientHeight
+    };
+  });
+  if (
+    !robiModalLayout.ok ||
+    (robiModalLayout.overflowY !== 'auto' && robiModalLayout.overflowY !== 'scroll') ||
+    robiModalLayout.footerBg === 'rgba(0, 0, 0, 0)' ||
+    robiModalLayout.footerBg === 'transparent' ||
+    robiModalLayout.panelBottom > robiModalLayout.footerTop + 1 ||
+    robiModalLayout.footerBottom > robiModalLayout.dlgBottom + 1
+  ) {
+    throw new Error(`[${lang}] robi modal 3-part layout/scroll invalid: ${JSON.stringify(robiModalLayout)}`);
+  }
   await page.keyboard.press('Escape');
   await new Promise(r => setTimeout(r, 250));
-  console.log(`  ✓ [${lang}] robi ProjectModal links & trigger verified`);
+  console.log(`  ✓ [${lang}] robi ProjectModal links, trigger & 3-part scroll layout verified`);
 
   // 4. Copy email button functional
   const emailBtn = await page.$('button[data-action="copy-email"]');
@@ -562,6 +619,42 @@ async function run() {
       await p.waitForFunction(() => document.documentElement.classList.contains('modal-scroll-locked'), { timeout: 2000 });
       await p.keyboard.press('Escape');
       await p.waitForFunction(() => !document.documentElement.classList.contains('modal-scroll-locked'), { timeout: 2000 });
+      // Verify mobile 390x844 Robi Architecture tab scrolls internally without overlapping footer
+      await p.click('#door-desktop');
+      await p.waitForFunction(() => document.documentElement.getAttribute('data-active-room') === 'desktop', { timeout: 2000 });
+      await p.click('#projects [data-project-trigger="robi"]');
+      await p.waitForSelector('dialog.project-dialog[open]', { timeout: 3000 });
+      await p.click('#modal-tab-architecture');
+      await new Promise((r) => setTimeout(r, 220));
+      const mobileRobiModal = await p.evaluate(() => {
+        const dlg = document.querySelector('dialog.project-dialog[open]:not(#cmd-palette-dialog)');
+        const panel = document.getElementById('project-modal-tabpanel');
+        const footer = dlg?.querySelector('[data-modal-footer]');
+        if (!dlg || !panel || !footer) return { ok: false };
+        const dlgRect = dlg.getBoundingClientRect();
+        const panelRect = panel.getBoundingClientRect();
+        const footerRect = footer.getBoundingClientRect();
+        return {
+          ok: true,
+          scrollHeight: panel.scrollHeight,
+          clientHeight: panel.clientHeight,
+          panelBottom: Math.round(panelRect.bottom),
+          footerTop: Math.round(footerRect.top),
+          footerBottom: Math.round(footerRect.bottom),
+          dlgBottom: Math.round(dlgRect.bottom)
+        };
+      });
+      if (
+        !mobileRobiModal.ok ||
+        mobileRobiModal.scrollHeight <= mobileRobiModal.clientHeight ||
+        mobileRobiModal.panelBottom > mobileRobiModal.footerTop + 1 ||
+        mobileRobiModal.footerBottom > mobileRobiModal.dlgBottom + 1
+      ) {
+        throw new Error(`Mobile 390x844 Robi Architecture modal scroll/overlap check failed: ${JSON.stringify(mobileRobiModal)}`);
+      }
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => !document.documentElement.classList.contains('modal-scroll-locked'), { timeout: 2000 });
+      console.log('  ✓ [mobile 390x844] Robi Architecture modal internal scroll & non-overlapping footer verified');
       await p.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
       await p.goto(idUrl, { waitUntil: 'load' });
       for (const w of [360, 390, 768, 1440]) {

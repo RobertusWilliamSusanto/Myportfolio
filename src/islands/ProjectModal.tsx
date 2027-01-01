@@ -54,6 +54,7 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
 
   const selectTab = (next: ModalTab, focusIdx?: number) => {
     setActiveTab(next);
+    if (panelRef.current) panelRef.current.scrollTop = 0;
     if (typeof focusIdx === 'number') {
       tabRefs.current[focusIdx]?.focus();
     }
@@ -119,6 +120,7 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   useEffect(() => {
     if (selectedId && dialogRef.current && !dialogRef.current.open) {
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
+      if (panelRef.current) panelRef.current.scrollTop = 0;
       isOpenRef.current = true;
       dialogRef.current.showModal();
       acquireScrollLock();
@@ -208,7 +210,7 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
   return (
     <dialog
       ref={dialogRef}
-      class="project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/20 rounded-2xl p-0 max-w-2xl w-[calc(100vw-2*var(--page-gutter))] lg:w-[92vw] text-on-surface shadow-2xl m-auto z-[200] focus:outline-none"
+      class="project-dialog backdrop:bg-black/85 bg-surface-container border border-outline-variant/20 rounded-2xl p-0 max-w-2xl w-[calc(100vw-2*var(--page-gutter))] lg:w-[92vw] max-h-[88dvh] overflow-hidden text-on-surface shadow-2xl m-auto z-[200] focus:outline-none"
       onClose={handleDialogClose}
       onKeyDown={handleDialogKeyDown}
       onClick={(e) => {
@@ -218,76 +220,78 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
       aria-labelledby={project ? 'project-dialog-title' : undefined}
     >
       {project && (
-        <div class="p-4 sm:p-6 lg:p-8 flex flex-col gap-5 lg:gap-6 max-h-[85dvh] lg:max-h-[85vh] overflow-y-auto">
-          {/* Header */}
-          <div class="flex items-start justify-between gap-4 border-b border-outline-variant/20 pb-4">
-            <div class="flex flex-col gap-1.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
-                <span class="px-2.5 py-0.5 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold whitespace-nowrap">
-                  {project.badge}
-                </span>
-                <span class="font-mono text-[11px] text-outline uppercase tracking-wider whitespace-nowrap">
-                  {project.category}
-                </span>
+        <div class="flex flex-col max-h-[88dvh] overflow-hidden">
+          {/* Header & Modal Section Tabs (Fixed) */}
+          <div class="shrink-0 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 pb-4 flex flex-col gap-4 bg-surface-container">
+            <div class="flex items-start justify-between gap-4 border-b border-outline-variant/20 pb-4">
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 lg:gap-2">
+                  <span class="px-2.5 py-0.5 rounded bg-secondary-container text-secondary-fixed font-mono text-[11px] font-semibold whitespace-nowrap">
+                    {project.badge}
+                  </span>
+                  <span class="font-mono text-[11px] text-outline uppercase tracking-wider whitespace-nowrap">
+                    {project.category}
+                  </span>
+                </div>
+                <h2 id="project-dialog-title" class="text-xl md:text-2xl font-bold text-primary">
+                  {project.title}
+                </h2>
               </div>
-              <h2 id="project-dialog-title" class="text-xl md:text-2xl font-bold text-primary">
-                {project.title}
-              </h2>
+              <button
+                type="button"
+                onClick={closeModal}
+                class="w-11 h-11 min-w-[44px] min-h-[44px] lg:w-10 lg:h-10 lg:min-w-[40px] lg:min-h-[40px] rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:bg-surface-bright flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                aria-label={closeAria}
+              >
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                </svg>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={closeModal}
-              class="w-11 h-11 min-w-[44px] min-h-[44px] lg:w-10 lg:h-10 lg:min-w-[40px] lg:min-h-[40px] rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:bg-surface-bright flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              aria-label={closeAria}
+
+            {/* Modal Section Tabs (WAI-ARIA APG) */}
+            <div
+              role="tablist"
+              aria-label={lang === 'id' ? 'Detail proyek' : 'Project details'}
+              class="inline-flex flex-wrap gap-1.5 p-1 rounded-lg bg-surface-container-low border border-outline-variant/30 self-start"
             >
-              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-              </svg>
-            </button>
+              {tabs.map((tab, idx) => {
+                const isSelected = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`modal-tab-${tab.key}`}
+                    data-modal-tab={tab.key}
+                    aria-selected={isSelected}
+                    aria-controls="project-modal-tabpanel"
+                    tabIndex={isSelected ? 0 : -1}
+                    onClick={() => selectTab(tab.key)}
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    class={`px-2.5 sm:px-3.5 py-1.5 rounded-md font-mono text-xs transition-colors min-h-[40px] lg:min-h-[38px] cursor-pointer ${
+                      isSelected
+                        ? 'bg-secondary-container text-secondary-fixed font-semibold border border-secondary/35'
+                        : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-high border border-transparent'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Modal Section Tabs (WAI-ARIA APG) */}
-          <div
-            role="tablist"
-            aria-label={lang === 'id' ? 'Detail proyek' : 'Project details'}
-            class="inline-flex flex-wrap gap-1.5 p-1 rounded-lg bg-surface-container-low border border-outline-variant/30 self-start"
-          >
-            {tabs.map((tab, idx) => {
-              const isSelected = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  ref={(el) => {
-                    tabRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`modal-tab-${tab.key}`}
-                  data-modal-tab={tab.key}
-                  aria-selected={isSelected}
-                  aria-controls="project-modal-tabpanel"
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => selectTab(tab.key)}
-                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  class={`px-2.5 sm:px-3.5 py-1.5 rounded-md font-mono text-xs transition-colors min-h-[40px] lg:min-h-[38px] cursor-pointer ${
-                    isSelected
-                      ? 'bg-secondary-container text-secondary-fixed font-semibold border border-secondary/35'
-                      : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-high border border-transparent'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Tab Panel */}
+          {/* Active Tab Panel (Scrollable) */}
           <div
             ref={panelRef}
             id="project-modal-tabpanel"
             role="tabpanel"
             aria-labelledby={`modal-tab-${activeTab}`}
-            class="min-h-[140px] flex flex-col gap-5"
+            class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 pt-1 pb-6 flex flex-col gap-5"
           >
             {activeTab === 'overview' && (
               <>
@@ -352,8 +356,11 @@ export default function ProjectModal({ lang = 'id', triggerIds, catalog }: Props
             )}
           </div>
 
-          {/* Links & Actions */}
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-outline-variant/20">
+          {/* Links & Actions (Fixed Solid Footer) */}
+          <div
+            data-modal-footer
+            class="shrink-0 relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-4 border-t border-outline-variant/20 bg-surface-container"
+          >
             <div class="flex flex-wrap items-center gap-2.5 lg:gap-3">
               {primaryActionUrl && (
                 <a

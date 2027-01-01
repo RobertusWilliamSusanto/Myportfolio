@@ -189,10 +189,12 @@
       "id": "robi",
       "title_id": "Robi — Dynamic Island Native Rust untuk Windows",
       "title_en": "Robi — Native Rust Dynamic Island for Windows",
-      "badge": "Rust + Win32",
+      "badge": "Rust + Kotlin",
       "tags": [
         "Rust",
         "Win32 API",
+        "Kotlin (Android)",
+        "ChaCha20-Poly1305",
         "Direct2D / DirectComposition",
         "DirectWrite",
         "WinHTTP",
