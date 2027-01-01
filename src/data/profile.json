@@ -645,8 +645,8 @@
       },
       "impact": {
         "value": {
-          "id": "Utilitas Windows 100% offline berbasis Tauri v2 dan Rust untuk unduhan YouTube serta konversi 2 arah media dan PDF dalam installer ~4,2 MB.",
-          "en": "100% offline Windows utility in Tauri v2 and Rust for YouTube downloads and two-way media/PDF conversion in a ~4.2 MB installer."
+          "id": "Toolkit Tauri v2 + Rust 100% lokal tanpa telemetry: unduh YouTube, konversi media/PDF 2 arah, dan gabung/potong PDF, DOCX, XLSX offline.",
+          "en": "100% local, zero-telemetry Tauri v2 + Rust toolkit: YouTube downloads, two-way media/PDF conversion, and offline PDF/DOCX/XLSX tools."
         },
         "public": true
       },
@@ -658,8 +658,8 @@
       },
       "description": {
         "value": {
-          "id": "Aplikasi desktop Windows (Tauri v2: Rust, React, TypeScript) untuk unduhan YouTube dan konversi 2 arah 100% offline. Memproses video/audio lewat FFmpeg LGPL & ffprobe serta gambar/PDF lewat Rust image/pdf-writer dan pdfjs-dist lokal, dilengkapi installer ~4,2 MB, verifikasi SHA-256, dan isolasi Windows Job Object.",
-          "en": "Local-first Windows desktop utility built with Tauri v2 (Rust, React, TypeScript) for YouTube URL downloads and 100% offline two-way conversion. Handles video/audio via FFmpeg LGPL & ffprobe and Image/PDF via Rust image/pdf-writer and local pdfjs-dist, with a ~4.2 MB installer, SHA-256 verification, and Windows Job Object isolation."
+          "id": "Toolkit media dan dokumen desktop Tauri v2 berbasis Rust, React 19, dan TypeScript yang berjalan 100% lokal tanpa telemetry, iklan, atau ekstraksi cookie. Installer NSIS zero-bundling mengunduh yt-dlp, Deno, dan FFmpeg LGPL secara lazy berverifikasi SHA-256. Empat panelnya mencakup unduh YouTube strict HTTPS, konversi media 2 arah via ffprobe dan auto stream-copy, konversi Gambar/PDF offline, serta gabung/potong PDF, DOCX, XLSX 100% Pure Rust plus opsional System Bridge PDF ↔ DOCX.",
+          "en": "100% local desktop media and document toolkit in Tauri v2, Rust, React 19, and TypeScript with zero telemetry, ads, or cookie extraction. Its zero-bundling NSIS installer runs lazy SHA-256 verified downloads for yt-dlp, Deno, and FFmpeg LGPL. Four panels cover strict HTTPS YouTube downloads, two-way ffprobe media conversion with auto stream-copy, offline Image/PDF conversion, and Pure Rust PDF, DOCX, XLSX merge/split plus an optional PDF ↔ DOCX System Bridge."
         },
         "public": true
       },
@@ -789,8 +789,8 @@
       },
       "impact": {
         "value": {
-          "id": "Dynamic Island native Rust (Win32 + DirectComposition) berukuran ~603 KB dengan 0,0% idle CPU dan 5 modul utilitas on-demand.",
-          "en": "Native Rust (Win32 + DirectComposition) Dynamic Island packing ~603 KB at 0.0% idle CPU with 5 on-demand utility modules."
+          "id": "Utilitas Windows native Rust (0,0% idle CPU) + Android Kotlin: 6 modul, GamingHud, lirik SMTC, dan Robi Link LAN E2EE.",
+          "en": "Native Rust Windows utility (0.0% idle CPU) + Kotlin Android: 6 modules, GamingHud, SMTC lyrics, and E2EE Robi Link LAN sync."
         },
         "public": true
       },
@@ -802,8 +802,8 @@
       },
       "description": {
         "value": {
-          "id": "Utilitas desktop Windows 10/11 (x64) single-process berbasis native Rust (Win32, Direct2D, DirectWrite, DirectComposition, dan WinHTTP) tanpa browser engine maupun async runtime, dengan biner < 1 MB dan idle CPU 0,0%. Menyediakan 5 modul on-demand: Pomodoro, Hardware Monitor (PDH aman hybrid-GPU), Kontrol Brightness (WMI & DDC/CI), Kurs Mata Uang (Frankfurter v2), serta Quick Translate & Ask AI (Gemini DPAPI atau Ollama lokal).",
-          "en": "Single-process Windows 10/11 (x64) desktop utility in native Rust (Win32, Direct2D, DirectWrite, DirectComposition, and WinHTTP) with zero browser engines or async runtimes, packing a < 1 MB binary at 0.0% idle CPU. Ships 5 on-demand modules: Pomodoro, hybrid-GPU-safe Hardware Monitor (PDH), Display Brightness (WMI & DDC/CI), Currency FX (Frankfurter v2), and Quick Translate & Ask AI (Gemini DPAPI or local Ollama)."
+          "id": "Utilitas desktop Windows native berbasis Pure Rust dan Win32/DirectComposition yang berpasangan dengan Native Kotlin Android Companion. Arsitektur zero-bloat tanpa browser engine maupun runtime tokio menjaga idle CPU pada 0,0% lewat event loop blocking GetMessageW. Aplikasi ini mencakup 6 modul utilitas, overlay GamingHud click-through, lirik tersinkronisasi SMTC dan LRCLIB, serta Robi Link untuk sinkronisasi clipboard dua arah dan streaming file 64 KB lewat LAN lokal berenkripsi ChaCha20-Poly1305 dan HKDF-SHA256.",
+          "en": "Native Windows desktop utility in Pure Rust with Win32 and DirectComposition, paired with a native Kotlin Android Companion. Its zero-bloat design skips browser engines and tokio, holding idle CPU at 0.0% via a blocking GetMessageW loop. It packs 6 utility modules, a click-through GamingHud, SMTC and LRCLIB synced lyrics, plus Robi Link for bidirectional clipboard sync and 64 KB file streaming over local LAN with ChaCha20-Poly1305 and HKDF-SHA256."
         },
         "public": true
       },

@@ -242,31 +242,33 @@ const SPECS_MAP: Record<
   },
   unduhin: {
     metrics: {
-      id: 'Installer ~4,2 MB, konversi 2 arah 100% offline, lazy download SHA-256 & Windows Job Object',
-      en: '~4.2 MB installer, 100% offline two-way conversion, SHA-256 lazy downloads & Windows Job Object'
+      id: '100% lokal (0 telemetry/iklan/cookie) • NSIS zero-bundling SHA-256 • 4 panel: Media, Gambar/PDF, & Dokumen Pure Rust',
+      en: '100% local (zero telemetry/ads/cookies) • Zero-bundling NSIS SHA-256 • 4 panels: Media, Image/PDF, & Pure Rust Docs'
     },
     highlights: {
       id: [
-        'Video/audio via FFmpeg LGPL shared & ffprobe; gambar/PDF via Rust image/pdf-writer & pdfjs-dist lokal',
-        'Tema sidebar Warm Cream, lazy engine terverifikasi SHA-256, & isolasi proses Windows Job Object'
+        'Installer NSIS zero-bundling: lazy download yt-dlp, Deno, & FFmpeg LGPL Shared terverifikasi SHA-256 tanpa telemetry, iklan, atau ekstraksi cookie',
+        'Unduh YouTube strict HTTPS (isolasi Windows Job Object) & konversi media 2 arah dengan inspeksi ffprobe nyata, auto stream-copy, dan validasi format ganda',
+        'Gambar & PDF 2 arah offline (Rust image/pdf-writer + worker pdfjs-dist lokal 0 network request) serta gabung/potong PDF, DOCX, XLSX Pure Rust + System Bridge 0 MB'
       ],
       en: [
-        'Video/audio via FFmpeg LGPL shared & ffprobe; Image/PDF via Rust image/pdf-writer & local pdfjs-dist',
-        'Warm Cream sidebar UI, SHA-256 verified lazy engine downloads, & Windows Job Object isolation'
+        'Zero-bundling NSIS installer: SHA-256 verified lazy downloads for yt-dlp, Deno, & FFmpeg LGPL Shared with zero telemetry, ads, or cookie extraction',
+        'Strict HTTPS YouTube downloads (Windows Job Object isolation) & two-way media conversion with real ffprobe inspection, auto stream-copy, and dual-format validation',
+        'Offline two-way Image & PDF (Rust image/pdf-writer + local pdfjs-dist worker, 0 network requests) plus Pure Rust PDF/DOCX/XLSX merge/split & 0 MB System Bridge'
       ]
     },
     modalHighlights: {
       id: [
-        'Antarmuka desktop Windows Tauri v2 (React + TypeScript) dengan tema sidebar Warm Cream dan unduhan URL YouTube',
-        'Konversi 2 arah 100% offline untuk Video/Audio melalui FFmpeg LGPL shared & ffprobe lokal',
-        'Konversi 2 arah 100% offline untuk Gambar/PDF memakai Rust image/pdf-writer dan pdfjs-dist lokal',
-        'Distribusi installer ringan ~4,2 MB, lazy download engine terverifikasi SHA-256, dan isolasi pohon proses Windows Job Object'
+        'Zero-Bundling Lazy Engine & privasi lokal: Tauri v2 (Rust + React 19, TypeScript, Vite) dengan installer NSIS ringan yang mengunduh yt-dlp, Deno, dan FFmpeg LGPL Shared secara lazy berverifikasi SHA-256 tanpa telemetry, iklan, maupun ekstraksi cookie browser',
+        'Panel Unduh URL & Konversi Media 2 Arah: unduhan YouTube strict HTTPS dengan isolasi pohon proses Windows Job Object, serta konversi video/audio berbasis inspeksi stream ffprobe nyata, remux stream-copy otomatis, dan validasi format ganda',
+        'Panel Gambar & PDF 2 Arah Offline: konversi Gambar → Gambar/PDF via Pure Rust (image + pdf-writer) dan PDF → Gambar melalui worker pdfjs-dist lokal dengan 0 network request dalam UI 2-kolom Warm Cream',
+        'Panel Gabung & Potong Dokumen Offline: pemrosesan PDF, DOCX, dan XLSX 100% Pure Rust (lopdf, quick-xml, calamine, rust_xlsxwriter) tanpa instalasi Office/LibreOffice, ditambah opsional System Bridge 0 MB PDF ↔ DOCX (LibreOffice / MS Word COM)'
       ],
       en: [
-        'Windows desktop app built with Tauri v2 (React + TypeScript), Warm Cream sidebar UI, and YouTube URL downloader',
-        '100% offline two-way Video/Audio conversion powered by local FFmpeg LGPL shared & ffprobe',
-        '100% offline two-way Image/PDF conversion using Rust image/pdf-writer and local pdfjs-dist',
-        'Lightweight ~4.2 MB installer, SHA-256 verified lazy engine downloads, and Windows Job Object process-tree isolation'
+        'Zero-Bundling Lazy Engine & local privacy: Tauri v2 (Rust + React 19, TypeScript, Vite) ships a lightweight NSIS installer that performs SHA-256 verified lazy downloads of yt-dlp, Deno, and FFmpeg LGPL Shared with zero telemetry, zero ads, and zero browser cookie extraction',
+        'URL Download & Two-Way Media Panels: strict HTTPS YouTube downloads with Windows Job Object process-tree isolation, plus two-way media conversion using real ffprobe stream inspection, automatic stream-copy remuxing, and dual-format validation',
+        'Offline Two-Way Image & PDF Panel: Image → Image/PDF conversion in Pure Rust (image + pdf-writer) and PDF → Image rendering via a local pdfjs-dist worker with 0 network requests inside a Warm Cream 2-column UI',
+        'Offline Document Merge & Split Panel: 100% Pure Rust processing for PDF, DOCX, and XLSX (lopdf, quick-xml, calamine, rust_xlsxwriter) without Office or LibreOffice, paired with an optional 0 MB PDF ↔ DOCX System Bridge (LibreOffice / MS Word COM)'
       ]
     }
   },
@@ -304,33 +306,33 @@ const SPECS_MAP: Record<
   },
   robi: {
     metrics: {
-      id: 'Open-Source MIT • Biner native < 1 MB (~603 KB), idle CPU 0,0%, 0 frame idle, verifikasi SHA-256',
-      en: 'Open-Source MIT • Native binary < 1 MB (~603 KB), 0.0% idle CPU, 0 idle frames, SHA-256 verified'
+      id: 'Open-Source MIT • 0,0% idle CPU (GetMessageW), zero browser engine/tokio, 6 modul + HUD/lirik + Robi Link LAN E2EE',
+      en: 'Open-Source MIT • 0.0% idle CPU (GetMessageW), zero browser engine/tokio, 6 modules + HUD/lyrics + E2EE Robi Link LAN'
     },
     highlights: {
       id: [
-        'Event loop blocking GetMessageW + worker thread on-demand (Arc<AtomicBool> & generation ID) tanpa PeekMessageW busy loop atau tokio',
-        'Pipeline grafis Direct3D 11 iGPU (DXGI_GPU_PREFERENCE_MINIMUM_POWER) -> Direct2D -> DirectComposition dengan pemulihan device-lost',
-        'Penyimpanan atomik (MoveFileExW), mode portabel (robi.portable), enkripsi API key Windows DPAPI, dan auto-hide layar penuh (SetWinEventHook)'
+        'Pure Rust Win32, Direct2D, DirectWrite, DirectComposition, & WinHTTP (0,0% idle CPU via blocking GetMessageW) + Kotlin Android Companion tanpa Compose/WebView',
+        '6 modul utilitas (Pomodoro, PDH + Top 5 proses, Quick Controls, Kurs desimal eksak, AI Gemini DPAPI/Ollama, 5-slot Notes + AI Summarize) + GamingHud & lirik SMTC/LRCLIB',
+        'Robi Link LAN lokal (RFC 1918, off secara default): E2EE ChaCha20-Poly1305 + HKDF-SHA256, QR ephemeral 120 dtk, DPAPI/Keystore, clipboard sync, & streaming file 64 KB SHA-256'
       ],
       en: [
-        'Blocking GetMessageW event loop + on-demand worker threads (Arc<AtomicBool> & generation ID) with no PeekMessageW busy loops or tokio',
-        'Direct3D 11 iGPU (DXGI_GPU_PREFERENCE_MINIMUM_POWER) -> Direct2D -> DirectComposition render pipeline with device-lost recovery',
-        'Atomic disk writes (MoveFileExW), portable mode (robi.portable), Windows DPAPI key encryption, and fullscreen auto-hide (SetWinEventHook)'
+        'Pure Rust Win32, Direct2D, DirectWrite, DirectComposition, & WinHTTP (0.0% idle CPU via blocking GetMessageW) + native Kotlin Android Companion with zero Compose/WebView',
+        '6 utility modules (Pomodoro, PDH + Top 5 processes, Quick Controls, exact-decimal FX, Gemini DPAPI/Ollama AI, 5-slot Notes + AI Summarize) + GamingHud & SMTC/LRCLIB lyrics',
+        'Opt-in local LAN Robi Link (RFC 1918): ChaCha20-Poly1305 + HKDF-SHA256 E2EE, 120s ephemeral QR pairing, DPAPI/Keystore secrets, clipboard sync, & 64 KB SHA-256 file streaming'
       ]
     },
     modalHighlights: {
       id: [
-        '4 lapisan tanpa bloat (UI Shell, Render Engine, Module Controllers, Platform Services): hanya memakai crate windows + serde/serde_json tanpa Electron, Tauri, WebView2, atau async runtime',
-        'Model thread & IPC aman: UI thread COM STA berhenti di GetMessageW (0,0% CPU idle), sementara worker Brightness (COM MTA), Hardware (PDH 1 dtk saat tab aktif), Currency, dan AI melapor lewat VecDeque<WorkerEvent> + WM_APP_WORKER_EVENT',
-        'Render DirectComposition ramah laptop hybrid-GPU: swap chain fixed-size dengan IDCompositionRectangleClip, dirty-flag WM_PAINT (0 Present saat idle), serta owned popup HWND EDIT agar input teks tetap mendukung IME tanpa merusak WS_EX_NOREDIRECTIONBITMAP',
-        'Keamanan & persistensi lokal: kunci Gemini dienkripsi lewat Windows DPAPI (CryptProtectData) dan dikirim hanya pada header x-goog-api-key, konfigurasi/cache disimpan atomik via MoveFileExW, serta rilis portabel robi.exe (~603 KB) disertai checksum SHA-256'
+        'Fondasi zero-bloat lintas platform: desktop Windows Pure Rust (Win32, Direct2D, DirectWrite, DirectComposition, WinHTTP) tanpa browser engine maupun tokio dengan 0,0% idle CPU via blocking GetMessageW, dipasangkan dengan Kotlin Android Companion (minSdk 29–targetSdk 35, tanpa Compose/WebView)',
+        '6 modul utilitas inti: Pomodoro, Hardware Monitor PDH (GPU/CPU/RAM + Top 5 proses), Quick Controls & Brightness (WMI/DDC-CI, Core Audio, WinRT Radios), Currency Converter desimal eksak, AI & Translate (Gemini DPAPI / Ollama lokal), serta 5-slot Notes + AI Summarize',
+        'Overlay real-time: GamingHud click-through dengan intipan notifikasi toast via UserNotificationListener serta pil Synced Lyrics melalui WinRT SMTC + LRCLIB dengan cache lokal 50 lagu',
+        'Robi Link (LAN lokal Rp0, off secara default): filter RFC 1918 dengan 0,0% idle CPU saat nonaktif, enkripsi E2EE ChaCha20-Poly1305 + kunci per-sesi HKDF-SHA256, pairing QR ephemeral 120 detik, penyimpanan rahasia Windows DPAPI & Android Keystore, sinkronisasi clipboard dua arah (eksklusi password manager), dan transfer file streaming chunk 64 KB langsung ke disk terverifikasi SHA-256'
       ],
       en: [
-        'Four lean layers (UI Shell, Render Engine, Module Controllers, Platform Services): depends only on windows + serde/serde_json with zero Electron, Tauri, WebView2, or async runtime overhead',
-        'Thread & IPC isolation: COM STA UI thread parks on GetMessageW (0.0% idle CPU), while Brightness (COM MTA), Hardware (1s PDH on active tab only), Currency, and AI workers post results via VecDeque<WorkerEvent> + WM_APP_WORKER_EVENT',
-        'Hybrid-GPU-safe DirectComposition pipeline: fixed-size swap chain clipped with IDCompositionRectangleClip, dirty-flag WM_PAINT (0 idle Present calls), plus an owned popup HWND EDIT preserving native IME and focus rules on WS_EX_NOREDIRECTIONBITMAP',
-        'Local security & atomic persistence: Gemini keys stay encrypted with Windows DPAPI (CryptProtectData) and travel only in x-goog-api-key headers, JSON state writes atomically via MoveFileExW, and portable robi.exe (~603 KB) ships with a SHA-256 checksum'
+        'Cross-platform zero-bloat core: Pure Rust Windows shell (Win32, Direct2D, DirectWrite, DirectComposition, WinHTTP) without browser engines or tokio, holding 0.0% idle CPU via blocking GetMessageW, paired with a native Kotlin Android Companion (minSdk 29–targetSdk 35, zero Compose/WebView)',
+        '6 core utility modules: Pomodoro, PDH Hardware Monitor (GPU/CPU/RAM + Top 5 processes), Quick Controls & Brightness (WMI/DDC-CI, Core Audio, WinRT Radios), exact-decimal Currency Converter, AI & Translate (DPAPI-encrypted Gemini / local Ollama), and 5-slot Notes + AI Summarize',
+        'Real-time overlays: click-through GamingHud with toast notification peek via UserNotificationListener, plus a Synced Lyrics pill driven by WinRT SMTC + LRCLIB with a 50-track local cache',
+        'Robi Link (zero-cloud local LAN, off by default): RFC 1918 filtering with 0.0% idle CPU when disabled, ChaCha20-Poly1305 E2EE + HKDF-SHA256 per-session keys, 120s ephemeral QR pairing, Windows DPAPI & Android Keystore secret storage, bidirectional clipboard sync (excluding password managers), and SHA-256 verified 64 KB chunked streaming file transfers directly to disk'
       ]
     }
   }
@@ -358,10 +360,10 @@ const ARCH_FLOW_MAP: Record<string, (lang: Lang) => string[]> = {
   'expense-tracker': (lang) => ['Python', 'Data Management', lang === 'id' ? 'Kalkulasi Anggaran' : 'Budget Calculations'],
   partsbin: (lang) => [lang === 'id' ? 'Katalog & Laci (Bin)' : 'Catalog & Bins', 'BOM Calculator', 'Supabase PG', 'Workbox PWA'],
   unduhin: () => [
-    'Tauri v2 UI (React/TS)',
-    'Rust IPC Commands (Job Object + SHA-256)',
-    'FFmpeg/ffprobe LGPL + pdfjs-dist',
-    'Local Downloads (100% Offline)'
+    'Tauri v2 + React 19 (Warm Cream)',
+    'Lazy Engine (yt-dlp/Deno/FFmpeg)',
+    'Pure Rust Media & Doc Core',
+    'Local Output + 0 MB Bridge'
   ],
   cutroom: () => [
     'Input Image',
@@ -370,10 +372,10 @@ const ARCH_FLOW_MAP: Record<string, (lang: Lang) => string[]> = {
     'Local File / ZIP'
   ],
   robi: () => [
-    'Win32 UI Shell (GetMessageW)',
-    'Direct2D + DirectComposition (iGPU)',
-    'On-Demand Workers (PDH / WMI / FX / AI)',
-    'WinHTTP + DPAPI + Atomic JSON'
+    'Win32 + Direct2D/DComp (Rust)',
+    '6 Modules + GamingHud & Lyrics',
+    'Robi Link LAN (ChaCha20 + HKDF)',
+    'Kotlin Android Companion'
   ]
 };
 
